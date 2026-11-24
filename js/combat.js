@@ -97,7 +97,8 @@ function rushComposition(n) {
 }
 
 function spawnZombie(type, H, opts = {}) {
-  const Z = ZTYPES[type], hp = Z.hp * hpMult(H.n) * Endgame.hpMultEv();
+  // chefes não entram na horda concentrada: a vida deles não leva o crowd
+  const Z = ZTYPES[type], hp = Z.hp * hpMult(H.n) * Endgame.hpMultEv() / (Z.boss ? crowd(H.n) : 1);
   const z = {
     id: S.zid++, type, hp, maxHp: hp, state: 'walk', t: 0, hits: 0, spits: 0,
     x: (opts.x ?? WORLD.SPAWN_X + Math.random() * 10) + (Z.boss ? 15 : 0),
@@ -156,7 +157,7 @@ function killZombie(z, src) {
   if (z.dead) return;
   if (z.dummy) { Debug.dummyHit(z, z.maxHp, src, { kill: true }); return; }   // abate direto no boneco
   const H = S.horde, Z = ZTYPES[z.type];
-  const loot = src === 'wall' ? 0 : Math.round(Z.loot * Endgame.lootMult());
+  const loot = src === 'wall' ? 0 : Math.round(Z.loot * Endgame.lootMult() * crowdLoot(z.type, H.n));
   z.hp = 0; z.dead = true;
   S.res.sucata += loot;
   S.kills++; H.kills++; H.loot += loot;
@@ -192,8 +193,29 @@ function acidBurst(z) {
 }
 
 // Comida e munição de quem foi abatido: saqueadores carregam suprimentos; a Horda Furiosa rende comida
+// Saves de antes do WAVE_CAP: horda em andamento com fila gigante. Quem ainda não entrou na cena nasceria com a
+// vida concentrada (crowd), então a fila é cortada para caber no teto. Ficam os especiais e os chefes; o resto é sorteado.
+function trimHorde() {
+  const H = S.horde;
+  if (!H || !H.active || !H.queue || H.train) return;
+  const room = Math.max(0, WAVE_CAP - (H.zs ? H.zs.filter(z => !z.dead).length : 0));
+  if (H.queue.length <= room) return;
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const common = t => t === 'normal' || t === 'corredor', boss = t => ZTYPES[t] && ZTYPES[t].boss;
+  const bosses = H.queue.filter(boss).slice(0, room);
+  const specials = H.queue.filter(t => !common(t) && !boss(t)).slice(0, room - bosses.length);
+  const pool = shuffle(H.queue.filter(common)).slice(0, room - bosses.length - specials.length);
+  const before = H.queue.length;
+  H.queue = [...shuffle([...pool, ...specials]), ...bosses];   // chefes continuam no fim da onda
+  H.noCrowd = true;   // esta horda termina como era (sem a vida concentrada); as próximas já vêm no teto
+  addLog(`🧟 A horda desta noite encolheu: ${fmt(before)} zumbis na fila viraram ${H.queue.length}. A partir da próxima, as hordas grandes vêm com menos zumbis, só que mais fortes.`, 'warn');
+}
+
+// horda concentrada (acima de WAVE_CAP): cada zumbi comum vale pelos que ele representa; chefes não mudam
+const crowdLoot = (type, n) => (ZTYPES[type].boss ? 1 : crowd(n));
+
 function bountyOf(type, H, k = 1) {
-  const Z = ZTYPES[type], ev = Endgame.event(), m = Endgame.lootMult();
+  const Z = ZTYPES[type], ev = Endgame.event(), m = Endgame.lootMult() * crowdLoot(type, H.n);
   const food = Math.round(((Z.food || 0) + ((ev && ev.food) || 0)) * m) * k, ammo = Math.round((Z.ammo || 0) * m) * k;
   if (food) { S.res.comida += food; H.food = (H.food || 0) + food; }
   if (ammo) { S.res.municao += ammo; H.ammo = (H.ammo || 0) + ammo; }
@@ -506,7 +528,7 @@ function resolveGroups(groups) {
 // k zumbis do mesmo tipo abatidos de uma vez: saque, recompensas, amostras e conquistas
 function killGroup(t, k, H, next) {
   const Z = ZTYPES[t];
-  const loot = Math.round(Z.loot * Endgame.lootMult()) * k;
+  const loot = Math.round(Z.loot * Endgame.lootMult() * crowdLoot(t, H.n)) * k;
   S.res.sucata += loot; S.kills += k; H.kills += k; H.loot += loot;
   bountyOf(t, H, k);
   countKill(t, k);
@@ -558,7 +580,7 @@ function wallDamage(d, y) {
     S.overflow += over;
     // Cada X de dano além do muro alcança 1 pessoa (morte, ferimento ou mordida).
     // Ao vivo os zumbis entram no abrigo; isto vale para o dano que sobra e para a onda resolvida de uma vez.
-    const per = DMG_PER_DEATH * dmgMult(S.horde.n || S.wave);
+    const per = DMG_PER_DEATH * baseDmg(S.horde.n || S.wave);
     while (S === st && S.overflow >= per) {
       S.overflow -= per;
       if (!Invasion.victim(WORLD.WALL_X - 20, 172)) { S.overflow = 0; break; }

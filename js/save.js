@@ -69,6 +69,7 @@ function load() {
       if (!S.meta.wins || typeof S.meta.wins !== 'object') S.meta.wins = {};
       Endgame.migrateHeroes();
       syncPeople();
+      trimHorde();
       offlineProgress();
       if (restored) {
         addLog('💾 O save deste espaço estava corrompido. Abrimos a cópia de segurança mais recente (pode faltar o último minuto de jogo).', 'warn');

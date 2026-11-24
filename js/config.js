@@ -1,11 +1,11 @@
 'use strict';
 
-const VERSION = '1.09.000';
+const VERSION = '1.10.000';
 const SAVE_KEY = 'ultimoAbrigo.v1';   // save único das versões até a 1.06 (migrado para o espaço 1)
 const SLOT_COUNT = 3;                 // espaços de salvamento
 const REPO_URL = 'https://github.com/FernandoFiorini/Void-Fall';
 // Desenvolvimento: true libera o menu de debug (F9), mas só rodando localmente. Deixe false ao publicar.
-const DEV_MODE = false;
+const DEV_MODE = true;
 // Reportar bug (js/bugreport.js): com uma chave do Web3Forms (grátis em web3forms.com, ligada ao seu e-mail),
 // os relatórios chegam no seu e-mail direto do jogo. Vazio: o jogador baixa o relatório e abre uma issue no GitHub.
 // A chave pode ficar no código público: ela só permite enviar mensagens para o seu e-mail.
@@ -24,7 +24,12 @@ const DMG_PER_DEATH = 10;           // dano que passa do muro necessário para m
 // Esperança ao evacuar: (melhor onda − 5)^HOPE_EXP × dificuldade × desafios × (1 + bônus de extração)
 // bônus: HOPE_SURV por sobrevivente que embarca (até HOPE_SURV_MAX) e HOPE_BOSS por chefe derrotado neste abrigo (até HOPE_BOSS_MAX)
 const HOPE_EXP = 1.5, HOPE_SURV = 0.02, HOPE_SURV_MAX = 0.5, HOPE_BOSS = 0.05, HOPE_BOSS_MAX = 0.5;
-const EVAC_WAVE = 10;              // onda mínima sobrevivida para poder evacuar
+// Teto de zumbis numa onda (~1 min de horda). Acima disso, a onda fica com WAVE_CAP zumbis mais fortes (ver crowd, em state.js)
+// CROWD_EXP: quanto do excesso vira força (1 = tudo, a horda inteira chega em 1 min; 0.5 = a raiz, mais gradual)
+const WAVE_CAP = 500, CROWD_EXP = 0.5;
+// Depois de liberar a evacuação, lembra de evacuar a cada EVAC_REMIND ondas (enquanto houver Esperança para levar)
+const EVAC_REMIND = 2;
+const EVAC_WAVE = 10;             // onda mínima sobrevivida para poder evacuar
 const EVENT_FIRST = 150;            // segundos até o primeiro dilema da cidade
 const EVENT_GAP = [200, 340];       // intervalo entre dilemas (mín., máx.)
 const MERCHANT_FIRST = 240;         // segundos até o primeiro comerciante
@@ -674,7 +679,7 @@ const HALL_OF_FAME = [
 // Os sobreviventes homenageados (HONORED) e as lendas do Hall da Fama entram sozinhos no fim.
 const CREDITS = [
   { titulo: 'Criação, design e programação', nomes: ['Fernando Fiorini'] },
-  { titulo: 'Testadores', nomes: ['Erik', 'Roney', 'Valde', 'Natalia', 'Pig'], nota: 'que ajudaram a testar e a desenvolver as funcionalidades do jogo' },
+  { titulo: 'Testadores', nomes: ['Erik', 'Roney', 'Valde', 'Natalia', 'Pig', 'Nardi'], nota: 'que ajudaram a testar e a desenvolver as funcionalidades do jogo' },
   { titulo: 'Arte', linhas: ['Pixel art desenhada em código no Canvas 2D', 'Sem nenhum arquivo de imagem'] },
   { titulo: 'Música e efeitos sonoros', linhas: ['Sintetizados em tempo real com a Web Audio API', 'Sem nenhum arquivo de áudio'] },
   { titulo: 'Tecnologia', linhas: ['JavaScript puro, sem frameworks nem bibliotecas'] },

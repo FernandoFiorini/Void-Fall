@@ -6,6 +6,17 @@ As versões seguem o formato `MAIOR.MÉDIA.PEQUENA`:
 - **Média** (`1.00.000` → `1.01.000`): novos recursos ou mudanças grandes.
 - **Maior** (`1.00.000` → `2.00.000`): as maiores atualizações, que mudam o jogo como um todo.
 
+## 1.10.000
+
+Hordas com teto, lembrete de evacuar e novos sobreviventes homenageados.
+
+- **Hordas com tamanho máximo:** uma onda tem no máximo **500 zumbis** (mais ou menos 1 minuto de horda). Antes, depois da onda 35 ou 40, as hordas cresciam tanto que uma única onda podia durar horas e o jogo parecia travado. Agora, passando do teto, a horda se concentra: vêm menos zumbis, mas cada um com mais vida, mais dano no muro e mais saque, e a ameaça continua subindo a cada onda. Toda cidade tem um fim: uma hora o abrigo não aguenta. Os chefes não ganham a vida extra.
+- **Aviso de horda no máximo:** na primeira onda acima do teto, um aviso explica que a horda não vai crescer muito mais em número, só em força.
+- **Lembrete de evacuar:** depois da onda 10, a cada 2 ondas, um aviso mostra quanta ✨ Esperança você leva se evacuar agora, com um botão para a aba Evacuar. Evacue no auge, com o grupo vivo.
+- **Saves com uma horda gigante em andamento:** ao abrir, a fila da horda é encurtada para caber no teto, e essa última horda termina como era. As próximas já vêm no formato novo.
+- **Novos homenageados:** **Sid** (programador que nunca largou o Ext JS: de vez em quando programa o abrigo e rende +1 🔬 de pesquisa), **Bruno** (líder... dos Legendários: com ele no grupo, a produção cai 2%) e **Café** (fala tanto que os guardas cansam 2% mais). Cada um tem frases, falas de horda e história próprias.
+- **Loja de skins:** saiu a seção "🚧 Em breve", porque as roupas do líder, dos sobreviventes e dos heróis já estão na loja.
+
 ## 1.09.000
 
 Nova Esperança: a evacuação agora vale pelo quão longe você chegou e por quem você salvou.
@@ -195,7 +206,7 @@ Apocalipse, saves e vitória.
   - ⭐ **Trajes dos heróis de campo** (mantêm rosto, cabelo e o detalhe de cada um): Profeta do Deserto, Protótipo Dourado, Gala do Circo, Jaleco da Pesquisa, Volta ao Espaço e Turnê de Metal. Valem no telhado e nos retratos.
   - As roupas de vitória (Escoteiro, Veterano...) continuam no perfil; uma roupa da loja vestida tem prioridade.
 - **Loja de skins organizada:** navegação compacta que fica presa no topo ao rolar: categorias (🔫 Armas; 🧍 Líder e 👥 Sobreviventes "em breve"), uma fileira de ícones das armas (com quantas você tem e ✔ na que tem skin equipada) e, ao lado do nome da arma, o filtro por raridade (Lendárias, Épicas, Raras, Comuns), com as mais raras primeiro.
-- **Menu principal novo:** o abrigo à noite, ao vivo, em pixel art (cidade com o horizonte vermelho, lua, farol varrendo o céu, fogueira, **o seu personagem no telhado** e zumbis de olhos vermelhos vindo até o muro, com cinzas caindo). O menu virou uma transmissão do **Rádio do Abrigo**: logo VOIDFALL em pixel art com tinta escorrendo, mensagens de rádio datilografadas e as opções em letras de máquina de escrever. A **música do menu** agora toca (antes o som só era ligado ao entrar no jogo). Os Créditos viraram **Sobre**, com um agradecimento especial a **Erik, Roney, Valde e Natalia**, que ajudaram a testar e a desenvolver as funcionalidades do jogo.
+- **Menu principal novo:** o abrigo à noite, ao vivo, em pixel art (cidade com o horizonte vermelho, lua, farol varrendo o céu, fogueira, **o seu personagem no telhado** e zumbis de olhos vermelhos vindo até o muro, com cinzas caindo). O menu virou uma transmissão do **Rádio do Abrigo**: logo VOIDFALL em pixel art com tinta escorrendo, mensagens de rádio datilografadas e as opções em letras de máquina de escrever. A **música do menu** agora toca (antes o som só era ligado ao entrar no jogo). Os Créditos viraram **Sobre**, com um agradecimento especial a **Erik, Roney, Valde, Nardi e Natalia**, que ajudaram a testar e a desenvolver as funcionalidades do jogo.
 - **Crie o seu personagem** ao começar um jogo (tela Novo jogo, com prévia ao vivo): **sexo** (masculino ou feminino), **tom de pele** (7), **cabelo** (curto, comprido, coque, afro, moicano ou careca), **cor do cabelo** (11, inclusive azul, rosa e verde) e, no masculino, barba ou bigode. O personagem fica no save (também no Novo Mundo) e pode ser mudado depois em Configurações › Visual › Personagem e skin. As **skins agora trocam só a roupa** (camisa, calça, boné, capacete, capa, coroa); a ☣️ Pesadelo também tinge o cabelo de branco e a 🎨 Personalizada usa a cor de cabelo escolhida. Saves antigos começam com o personagem padrão.
 - **Mulheres e homens no visual:** os sobreviventes no cenário seguem a proporção de mulheres do grupo (pelos nomes): elas aparecem com cabelo comprido ou coque e roupas de outras cores; eles com cabelo curto e, às vezes, barba, bigode ou careca.
 - **Pausa revista:** pausado, não dá para mexer nos sobreviventes (funções, recrutar, expedições e ataques a distritos); o aviso de pausa treme e explica. No ☣️ Pesadelo e no 🔥 Apocalipse a pausa dura no máximo **30 segundos** (o jogo volta sozinho, com contagem no aviso) e só pode ser usada de novo **2 minutos** depois.

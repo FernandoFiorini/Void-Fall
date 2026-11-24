@@ -142,7 +142,16 @@ const nbsp = s => String(s).replace(/(<[^>]*>)| |–/g, (m, tag) => tag || (m ==
 const keepSegs = s => String(s).split(' · ').map(nbsp).join(' · ');
 // Pressão inicial (Apocalipse): +amt na primeira onda, diminuindo a cada onda
 const surgeMult = (n, amt) => (amt ? 1 + amt * Math.exp(-(n - 1) / (D().surgeTau || 5)) : 1);
-const waveSize = n => Math.round((6 * D().count * Math.pow(D().grow, n - 1) * surgeMult(n, D().surge) + n) * (hasMod('horda') ? 1.25 : 1) * (1 + CITY_COUNT * cityThreat()));
+// Tamanho "cheio" da onda (cresce sem limite). Acima de WAVE_CAP, a onda vem com WAVE_CAP zumbis e o excesso
+// vira vida, dano e saque de cada um (crowd = excesso^CROWD_EXP): a onda dura ~1 min em vez de horas, e a ameaça
+// continua subindo a cada onda (com a raiz, de forma gradual: a onda inteira chega em menos tempo para a defesa).
+const rawWaveSize = n => Math.round((6 * D().count * Math.pow(D().grow, n - 1) * surgeMult(n, D().surge) + n) * (hasMod('horda') ? 1.25 : 1) * (1 + CITY_COUNT * cityThreat()));
+const waveSize = n => Math.min(WAVE_CAP, rawWaveSize(n));
+function crowd(n) {
+  // a horda que já estava em andamento num save de antes do teto termina sem a concentração (trimHorde)
+  if (S && S.horde && S.horde.noCrowd && S.horde.active && S.horde.n === n) return 1;
+  return Math.pow(Math.max(1, rawWaveSize(n) / WAVE_CAP), CROWD_EXP);
+}
 // Esperança ao evacuar: mede a extração, não os abates (que crescem sem limite com o tamanho das ondas).
 // base: (melhor onda − 5)^HOPE_EXP · bônus de extração (com teto): quem embarca vivo e chefes derrotados neste abrigo
 function hopeParts() {
@@ -156,7 +165,7 @@ const hopeGain = () => hopeParts().total;
 // Zumbis ficam mais resistentes e mais fortes a cada onda.
 // Nas 6 primeiras ondas eles são um pouco mais fracos, para compensar os tiros errados do começo.
 const siegeMult = n => 1 + SIEGE_HP * Math.max(0, n - SIEGE_WAVE);
-const hpMult = n => D().hp * (1 + D().hpGrow * (n - 1)) * Math.min(1, (D().ramp0 ?? 0.7) + 0.05 * (n - 1)) * surgeMult(n, D().surgeHp) * (1 + CITY_HP * cityThreat()) * siegeMult(n);
+const hpMult = n => D().hp * (1 + D().hpGrow * (n - 1)) * Math.min(1, (D().ramp0 ?? 0.7) + 0.05 * (n - 1)) * surgeMult(n, D().surgeHp) * (1 + CITY_HP * cityThreat()) * siegeMult(n) * crowd(n);
 // Chance de acerto de guardas e torres: melhora com treinamento, pesquisa, talentos e o herói Atirador
 // base: precisão própria do tipo de torre (sem ela, a da torre média)
 function accuracy(src, base = src === 'tower' ? TOWER_ACC : GUARD_ACC) {
@@ -169,7 +178,9 @@ const guardFire = () => 1 - FAT_FIRE * (S.fatigue || 0);
 const fatigueShot = () => FAT_SHOT * (1 - 0.15 * Endgame.tl('turnos')) * (typeof Honored !== 'undefined' ? Honored.tireMult() : 1);
 const restRate = () => (1 + 0.3 * (S.build.alojamento || 0)) * (1 + Champions.val('rest')) * Pets.restMult() / FAT_TAU;
 const tire = shots => { if (S.jobs.guarda > 0) S.fatigue = Math.min(1, (S.fatigue || 0) + shots * fatigueShot() / S.jobs.guarda); };
-const dmgMult = n => D().dmg * (1 + 0.04 * (n - 1));
+// baseDmg: sem a horda concentrada (crowd), para medir o dano que mata alguém lá dentro do abrigo
+const baseDmg = n => D().dmg * (1 + 0.04 * (n - 1));
+const dmgMult = n => baseDmg(n) * crowd(n);
 // A horda inteira chega em ~30s: hordas maiores = mais zumbis por segundo
 const spawnGap = n => Math.min(1, Math.max(0.12, 30 / waveSize(n)));
 

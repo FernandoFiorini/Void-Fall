@@ -592,6 +592,21 @@ const Debug = (() => {
         cidade: ['🏙️ Cidade +1', () => { S.meta.city++; note(`cidade ${S.meta.city}: zumbis mais duros.`); }, 'só a ameaça dos zumbis sobe'],
         cidadeMenos: ['🏙️ Cidade −1', () => { S.meta.city = Math.max(1, S.meta.city - 1); }, 'só a ameaça dos zumbis desce'],
       }],
+      // teto de zumbis por onda (WAVE_CAP) e lembrete de evacuar
+      ['Evacuação e horda concentrada', {
+        avisoEvac: ['🚁 Ver aviso de evacuar', () => { setTimeout(() => evacRemind(Math.max(S.wave, EVAC_WAVE + EVAC_REMIND), true)); return true; },
+          `o lembrete que aparece a cada ${EVAC_REMIND} ondas depois da ${EVAC_WAVE} (sem Esperança para levar, mostra +123 de exemplo)`],
+        avisoTeto: ['🧟 Ver aviso de horda no máximo', () => { setTimeout(() => capNotice(S.wave, true)); return true; },
+          `o aviso único da primeira onda acima de ${WAVE_CAP} zumbis`],
+        teto: ['⏭️ Ir para a onda do teto', () => {
+          let n = S.wave; while (!atCap(n) && n < 300) n++;
+          S.wave = n; S.best = Math.max(S.best, n - 1); S.capShown = false;
+          note(`próxima onda: ${n} (${fmt(rawWaveSize(n))} zumbis → ${waveSize(n)}, força ×${crowd(n).toFixed(2)}). Os avisos aparecem de verdade nela.`);
+        }, 'pula para a primeira onda acima do teto (melhor onda junto, para liberar a evacuação)'],
+        tetoInfo: ['📏 Teto nesta onda', () => {
+          note(`onda ${S.wave}: ${fmt(rawWaveSize(S.wave))} zumbis no tamanho cheio → ${waveSize(S.wave)} na horda, força ×${crowd(S.wave).toFixed(2)} (vida, dano no muro e saque).`);
+        }, 'quantos zumbis a onda teria e quanto mais forte cada um vem'],
+      }],
     ]],
   ];
   const ACTIONS = {};

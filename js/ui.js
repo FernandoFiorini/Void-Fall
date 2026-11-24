@@ -184,7 +184,12 @@ function buildUI() {
   $('pause-badge').onclick = () => togglePause(false);
   setupKeys();
   Tutorial.setup();
-  listeners.push((t, d) => { if (t === 'waveEnd' && d.n === EVAC_WAVE) heliPrompt(); });
+  listeners.push((t, d) => {
+    if (t === 'waveStart' && atCap(d.n)) capNotice(d.n);
+    if (t !== 'waveEnd') return;
+    if (d.n === EVAC_WAVE) heliPrompt();
+    else if (d.n > EVAC_WAVE && (d.n - EVAC_WAVE) % EVAC_REMIND === 0) evacRemind(d.n);
+  });
   $('btn-menu').onclick = () => Slots.toMenu();
   $('btn-bug').onclick = () => BugReport.open();
 }
@@ -241,6 +246,34 @@ function heliPrompt() {
     buttons: [{ label: '🚁 Evacuar agora', cls: 'primary', onClick: () => evacuate() }],
     cancel: 'Ficar mais um pouco',
   });
+}
+
+// a onda n já passou do teto de zumbis (WAVE_CAP): não cresce mais em número, só em força
+const atCap = n => rawWaveSize(n) > WAVE_CAP;
+
+// Depois da onda 10, a cada EVAC_REMIND ondas: lembra que evacuar é o caminho (a horda só fica mais forte)
+// preview: debug (mostra mesmo sem Esperança para levar, com um valor de exemplo)
+function evacRemind(n, preview) {
+  if (!preview && (simulating || (typeof document !== 'undefined' && document.hidden))) return;
+  const g = hopeGain() || (preview ? 123 : 0);
+  if (!g) return;
+  const cap = atCap(n + 1);
+  addLog(`🚁 O helicóptero ainda espera: evacuar agora rende ✨ ${g} de Esperança. Cada onda daqui em diante é mais perigosa.`, 'warn');
+  toast({ icon: '🚁', label: 'Recomendado: evacuar', name: `Evacuar agora: +${g} ✨ Esperança`,
+    desc: (cap ? `A horda chegou ao tamanho máximo (${WAVE_CAP} zumbis) e não vai crescer muito mais em número, mas cada zumbi fica mais forte a cada onda. `
+      : 'Os zumbis ficam mais fortes a cada onda. ') +
+      'Evacue no auge, com o grupo vivo (cada sobrevivente que embarca vale mais Esperança).',
+    btn: 'Ver evacuação', onBtn: () => openTab('evacuacao'), time: 10000 });
+}
+
+// Uma vez por abrigo: a primeira onda acima do teto avisa que a horda parou de crescer em número e começou a se concentrar
+function capNotice(n, preview) {
+  if (!preview && (S.capShown || simulating || (typeof document !== 'undefined' && document.hidden))) return;
+  if (!preview) S.capShown = true;
+  addLog(`🧟 A horda chegou ao tamanho máximo: daqui em diante vêm até ${WAVE_CAP} zumbis por onda, cada vez mais fortes.`, 'warn');
+  toast({ icon: '🧟', label: 'A horda se concentrou', name: `No máximo ${WAVE_CAP} zumbis por onda`,
+    desc: 'A horda não vai crescer muito mais em número: a partir de agora, cada zumbi fica mais resistente e bate mais forte a cada onda. Uma hora o abrigo não aguenta: evacue antes disso.',
+    btn: hopeGain() ? 'Ver evacuação' : null, onBtn: () => openTab('evacuacao'), time: 10000 });
 }
 
 // "🔒 Em breve: ..." no fim de uma lista, no lugar das linhas travadas
