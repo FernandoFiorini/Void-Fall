@@ -395,6 +395,16 @@ const Debug = (() => {
   // ---------- abas e ações
   // cada ação: [rótulo, função(dlg), descrição curta]. Ações que devolvem true fecham o menu (para ver o efeito na cena).
   // cada aba: [id, título, [[subtítulo, ações], ...]]
+  // fontes para testar nos títulos (Google Fonts, carregadas só quando escolhidas). scale: algumas desenham menor/maior
+  const FONT_TESTS = {
+    padrao: { nome: '↩️ Padrão (Segoe UI)', desc: 'volta à fonte atual do jogo' },
+    elite: { nome: '⌨️ Special Elite', g: 'Special+Elite', family: '"Special Elite", "Courier New", monospace', scale: 0.95,
+      desc: 'máquina de escrever gasta, combina com o rádio do menu' },
+    vt323: { nome: '📟 VT323', g: 'VT323', family: '"VT323", monospace', scale: 1.25, desc: 'terminal antigo em pixel, combina com a pixel art' },
+    pixel: { nome: '👾 Pixelify Sans', g: 'Pixelify+Sans:wght@400;700', family: '"Pixelify Sans", sans-serif', scale: 1, desc: 'pixel moderno, mais fácil de ler' },
+    silk: { nome: '🔠 Silkscreen', g: 'Silkscreen:wght@400;700', family: '"Silkscreen", sans-serif', scale: 0.85, desc: 'pixel em caixa alta, bom para rótulos curtos' },
+    stencil: { nome: '🪖 Black Ops One', g: 'Black+Ops+One', family: '"Black Ops One", sans-serif', scale: 1, desc: 'estêncil militar, de caixote de munição' },
+  };
   const TABS = [
     ['cenarios', '🎬 Cenários', [
       [null, {
@@ -546,6 +556,19 @@ const Debug = (() => {
         vfAll: ['🔓 Liberar todos (nesta sessão)', () => { VFilter.debugAll = true; note('todos os filtros liberados até recarregar a página.'); }, 'para escolher nas Configurações › Visual sem vencer'],
         vfLock: ['🔒 Voltar ao desbloqueio normal', () => { VFilter.debugAll = false; note('filtros só pelas vitórias de novo (um filtro bloqueado escolhido volta a Nenhum).'); }, 'segue as vitórias do perfil'],
       }],
+      // teste de fonte: troca só a fonte das abas e dos títulos do painel lateral (var --title-font no style.css)
+      ['Fonte dos títulos (teste, até recarregar)', Object.fromEntries(Object.entries(FONT_TESTS).map(([k, f]) => ['font_' + k, [f.nome, () => {
+        if (f.g && !document.getElementById('font-test-' + k)) {
+          const l = document.createElement('link');
+          l.id = 'font-test-' + k; l.rel = 'stylesheet';
+          l.href = `https://fonts.googleapis.com/css2?family=${f.g}&display=swap`;
+          document.head.appendChild(l);
+        }
+        const r = document.documentElement.style;
+        if (f.family) { r.setProperty('--title-font', f.family); r.setProperty('--title-scale', f.scale || 1); }
+        else { r.removeProperty('--title-font'); r.removeProperty('--title-scale'); }
+        note(`fonte dos títulos: ${f.nome}. Veja as abas e os títulos das seções (feche o menu).`);
+      }, f.desc]]))],
     ]],
     // ranking do Hall da Fama (Podium, em slots.js): simula a posição do jogador para ver skins de pódio e título
     ['ranking', '🏆 Ranking', [

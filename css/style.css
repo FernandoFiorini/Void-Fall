@@ -41,6 +41,10 @@ header {
 }
 h1 { margin: 0; font-size: 19px; color: var(--accent); letter-spacing: 1px; }
 h3 { margin: 14px 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+/* teste de fonte (debug › Filtros): --title-font troca só a fonte das abas e dos títulos do painel lateral */
+.side > .tabs .tab, .panes h3 { font-family: var(--title-font, inherit); }
+.side > .tabs .tab { font-size: calc(13px * var(--title-scale, 1)); }
+.panes h3 { font-size: calc(13px * var(--title-scale, 1)); }
 
 .resources { display: flex; flex-wrap: wrap; gap: 8px; }
 
@@ -129,25 +133,39 @@ h3 { margin: 14px 0 8px; font-size: 13px; text-transform: uppercase; letter-spac
   overflow: hidden;
 }
 
+/* abas: cada uma é uma "pastilha" separada; a ativa tem a cor do painel, uma faixa verde em cima e se encaixa nele */
 .tabs {
   display: grid;
   grid-template-columns: repeat(4, 1fr);   /* até 7 abas: 2 linhas no fim do jogo */
+  gap: 4px;
+  padding: 6px 6px 0;
   border-bottom: 1px solid var(--border);
-  background: #161916;
+  background: #121512;
 }
 .tab {
-  border: none;
-  border-radius: 0;
-  background: transparent;
-  padding: 9px 2px;
+  border: 1px solid #2a312a;
+  border-bottom: none;
+  border-radius: 7px 7px 0 0;
+  background: #181c18;
+  padding: 8px 2px;
   font-size: 13px;
   color: var(--muted);
-  border-bottom: 2px solid transparent;
   position: relative;
   white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
 }
-.tab:hover:not(:disabled) { background: #1e231e; color: var(--text); border-color: transparent; }
-.tab.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--panel); }
+.tab:hover:not(:disabled) { background: #222822; color: var(--text); border-color: #3a443a; }
+.tab.active {
+  z-index: 1;
+  margin-bottom: -1px;                     /* cobre a linha de baixo: a aba "encaixa" no painel */
+  padding-bottom: 9px;
+  color: var(--accent);
+  font-weight: 700;
+  background: var(--panel);
+  border-color: #4c6a38;
+  box-shadow: inset 0 3px 0 var(--accent);
+}
+.tab.active:hover:not(:disabled) { background: var(--panel); color: var(--accent); border-color: #5a7d42; }
 /* aba recém-liberada: brilha até ser aberta */
 .tab.is-new { color: #ffe066; animation: tabNew 1.4s ease-in-out infinite; }
 .tab.is-new::after { content: 'NOVO'; position: absolute; top: 2px; right: 4px; padding: 0 4px; font-size: 8.5px; font-weight: 800; line-height: 13px; color: #1a1400; background: #ffd84a; border-radius: 3px; }
@@ -595,7 +613,7 @@ body.cb {
 button.speed.active { background: #12324a; border-color: #4aa3ff; color: #bfe0ff; }
 
 #dialog-body h3:first-child { margin-top: 0; }
-.set-tabs { grid-template-columns: repeat(4, 1fr); margin: 0 0 12px; background: transparent; }
+.set-tabs { grid-template-columns: repeat(4, 1fr); margin: 0 0 12px; padding: 0; background: transparent; }
 .set-tabs .tab { font-size: 12.5px; }
 .cfg-tabs { grid-template-columns: repeat(5, auto); justify-content: stretch; }   /* Configurações: as 5 abas numa linha */
 .cfg-tabs .tab { white-space: nowrap; padding: 9px 8px; }
@@ -1772,6 +1790,7 @@ button.person.pet small { opacity: .6; font-size: 10px; }
 .side > .tabs.compact { grid-template-columns: repeat(var(--tabs, 7), 1fr); }
 .side > .tabs.compact .tab-name, .side > .tabs.compact .hk { display: none; }
 .side > .tabs.compact .tab { font-size: 16px; padding: 8px 0; }
+.side > .tabs.compact .tab.active { padding-bottom: 9px; }
 .side > .tabs.compact .tab .badge { font-size: 11px; }
 button.danger-solid { background: #a8322a; border-color: #d0483e; color: #fff; font-weight: 700; }
 button.danger-solid:hover:not(:disabled) { background: #c23a30; border-color: #ff6a5a; color: #fff; }
