@@ -111,7 +111,7 @@ function showLocker(tab = 'armas', focus = null) {
   if (inGame) S.meta.lockSeen = lockerOwned();
   if (!inGame) tab = 'lider';
   const weaponsHtml = () => Object.keys(LWEAPONS).map(w => {
-    const W = LWEAPONS[w], all = WSkins.DEFS.filter(d => d.w === w), mine = all.filter(d => WSkins.owned(d.id)), cur = WSkins.equipped(w);
+    const W = LWEAPONS[w], all = WSkins.DEFS.filter(d => d.w === w && WSkins.visible(d)), mine = all.filter(d => WSkins.owned(d.id)), cur = WSkins.equipped(w);
     const opt = (id, nome, rar) => `<button class="lk-opt${(cur ? cur.id : null) === id ? ' on' : ''}${rar ? ' r-' + rar : ''}" data-eq="${w}|${id || ''}" title="${nome}">
         <canvas width="${WSkins.SW}" height="${WSkins.SH}" data-prev="${w}|${id || ''}"></canvas><span>${nome}</span></button>`;
     // ainda não comprada: aparece bloqueada; o clique leva à loja, na aba desta arma
@@ -137,7 +137,7 @@ function showLocker(tab = 'armas', focus = null) {
   };
   const outfitsHtml = cat => !O ? '' : cat === 'herois'
     ? Object.keys(CHAMPS).filter(k => O.CATS.herois.some(d => d.k === k)).map(k => outfitRow('herois', k, `${CHAMPS[k].icon} ${CHAMPS[k].nome}`, O.CATS.herois.filter(d => d.k === k))).join('')
-    : outfitRow(cat, null, cat === 'lider' ? '🛒 Roupas da loja' : '👥 Uniforme do grupo', O.CATS[cat]);
+    : outfitRow(cat, null, cat === 'lider' ? '🛒 Roupas da loja' : '👥 Uniforme do grupo', O.CATS[cat].filter(O.visible));
   const paintOutfits = rootEl => {
     if (!O || !rootEl) return;
     O.paintPreviews(rootEl);
@@ -449,11 +449,18 @@ const MenuScene = (() => {
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, gy);
     for (const [x, y, p] of stars) if (Math.sin(t * 1.3 + p) > -0.3) R(Math.sin(t * 2 + p) > 0.7 ? '#e8e4d0' : '#7a768a', x, y);
     // lua com halo
-    const mx = Math.round(W * 0.82), my = Math.round(H * 0.17), mr = Math.max(6, Math.round(H * 0.05));
-    const halo = ctx.createRadialGradient(mx, my, mr, mx, my, mr * 4); halo.addColorStop(0, 'rgba(230,220,190,0.18)'); halo.addColorStop(1, 'rgba(230,220,190,0)');
+    const hw = typeof Season !== 'undefined' && Season.current() === 'halloween';   // evento de Halloween: lua laranja, morcegos, abóboras
+    const mx = Math.round(W * 0.82), my = Math.round(H * 0.17), mr = Math.max(6, Math.round(H * (hw ? 0.065 : 0.05)));
+    const halo = ctx.createRadialGradient(mx, my, mr, mx, my, mr * 4);
+    halo.addColorStop(0, hw ? 'rgba(255,150,50,0.3)' : 'rgba(230,220,190,0.18)'); halo.addColorStop(1, hw ? 'rgba(255,150,50,0)' : 'rgba(230,220,190,0)');
     ctx.fillStyle = halo; ctx.fillRect(mx - mr * 4, my - mr * 4, mr * 8, mr * 8);
-    ctx.fillStyle = '#d8d2bc'; ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
-    R('#b8b09a', mx - 2, my - 1, 2, 2); R('#b8b09a', mx + 2, my + 2, 2, 1); R('#c4bca6', mx - 1, my + 3, 1, 1);
+    ctx.fillStyle = hw ? '#ffa840' : '#d8d2bc'; ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
+    const crater = hw ? '#e88a2a' : '#b8b09a';
+    R(crater, mx - 2, my - 1, 2, 2); R(crater, mx + 2, my + 2, 2, 1); R(hw ? '#ffd08a' : '#c4bca6', mx - 1, my + 3, 1, 1);
+    if (hw) for (let i = 0; i < 5; i++) {   // morcegos cruzando o céu
+      const x = W + 10 - ((t * (10 + i * 3) + i * 70) % (W + 40)), y = H * 0.12 + i * H * 0.05 + Math.sin(t * 1.6 + i) * 4, up = Math.sin(t * (15 + i) + i) > 0;
+      R('#140e18', x - 1, y, 3, 2); R('#140e18', x - 4, y + (up ? -2 : 1), 3, 1); R('#140e18', x + 2, y + (up ? -2 : 1), 3, 1);
+    }
     // farol do abrigo varrendo o céu
     const ang = -Math.PI / 2 + Math.sin(t * 0.35) * 0.9, bx = sx + 6, by = gy - 30;
     ctx.save(); ctx.globalAlpha = 0.07; ctx.fillStyle = '#fff4c8'; ctx.beginPath(); ctx.moveTo(bx, by);
@@ -461,7 +468,7 @@ const MenuScene = (() => {
     // prédios ao longe, com janelas que às vezes piscam
     for (const b of far) { R('#1a1424', b.x, gy - b.h, b.w, b.h); for (const [wx, wy, p] of b.win) if (p < 0.35 && Math.sin(t * 0.5 + p * 40) > -0.6) R(p < 0.12 ? '#c89a4a' : '#5a4a3a', b.x + wx, gy - b.h + wy); }
     // névoa
-    ctx.globalAlpha = 0.18; for (let i = 0; i < 3; i++) { const y = gy - 14 - i * 9, off = (t * (3 + i * 2)) % W; ctx.fillStyle = '#3a2a3a'; ctx.fillRect(-off, y, W, 5); ctx.fillRect(W - off, y, W, 5); } ctx.globalAlpha = 1;
+    ctx.globalAlpha = hw ? 0.24 : 0.18; for (let i = 0; i < 3; i++) { const y = gy - 14 - i * 9, off = (t * (3 + i * 2)) % W; ctx.fillStyle = hw ? '#4a2a5a' : '#3a2a3a'; ctx.fillRect(-off, y, W, 5); ctx.fillRect(W - off, y, W, 5); } ctx.globalAlpha = 1;
     for (const b of near) { R('#0e0c14', b.x, gy - b.h, b.w, b.h); if (b.jag) { R('#07070d', b.x + b.w * 0.3, gy - b.h, b.w * 0.3, 3); } }
     // chão e rua
     R('#100f0c', 0, gy, W, H - gy); R('#1a1814', 0, gy, W, 1);
@@ -480,6 +487,16 @@ const MenuScene = (() => {
     for (let i = 0; i < 5; i++) R('#5a4e38', ax + aw + 1 + (i % 3) * 4, gy - 3 - Math.floor(i / 3) * 3, 4, 3);
     // muro à direita do abrigo
     R('#3a3630', ax + aw + 14, gy - 16, 4, 16); R('#4a443c', ax + aw + 14, gy - 16, 4, 1);
+    if (hw) {   // abóboras com vela: em cima do muro, nos cantos do telhado e na porta
+      const lit = Math.sin(t * 9) > -0.7;
+      for (const [px, py] of [[ax + aw + 13, gy - 20], [ax + 1, ay - 6], [ax + aw - 6, ay - 6], [ax + 15, gy - 4]]) {
+        R('#e07820', px, py, 5, 4); R('#b85a10', px + 2, py, 1, 4); R('#3a7a2a', px + 2, py - 1, 1, 1);
+        if (lit) { R('#ffe066', px + 1, py + 1, 1, 1); R('#ffe066', px + 3, py + 1, 1, 1); R('#ffd040', px + 1, py + 2, 3, 1); }
+        const gl = ctx.createRadialGradient(px + 2, py + 2, 0, px + 2, py + 2, 9); gl.addColorStop(0, 'rgba(255,170,60,0.25)'); gl.addColorStop(1, 'rgba(255,170,60,0)');
+        ctx.fillStyle = gl; ctx.fillRect(px - 8, py - 8, 20, 20);
+      }
+      for (let i = 0; i < 5; i++) { R('rgba(220,220,235,0.5)', ax + i, ay + 2 + i); R('rgba(220,220,235,0.5)', ax + aw - 1 - i, ay + 2 + i); }   // teias nos cantos
+    }
     // o seu personagem no telhado
     if (leader) ctx.drawImage(leader, ax + aw / 2 - 8 | 0, ay - 2 - 23);
     // fogueira na frente do abrigo
@@ -655,6 +672,8 @@ const Menu = (() => {
       const any = Slots.list().some(Boolean);
       return `
         <div class="mm-radio"><span class="mm-rec">● REC</span> Rádio do Abrigo · 87,3 FM</div>
+        ${typeof Season !== 'undefined' && Season.current() ? (k => `<div class="mm-season">${SEASONS[k].icon} Evento <b>${SEASONS[k].nome}</b> até ${Season.until(k)}</div>`)(Season.current()) : ''}
+        ${typeof Season !== 'undefined' ? Season.badgeHtml(L && !L.broken ? L.name : null) : ''}
         <h1 class="mm-logo"><canvas id="mm-logo" aria-label="Voidfall"></canvas></h1>
         <p class="mm-tx" id="mm-tx" aria-live="polite"></p>
         <nav class="mm-list" aria-label="Menu principal">
@@ -726,7 +745,9 @@ const Menu = (() => {
       if (!DIFFS[hallTab] || (!count(hallTab) && all.length)) hallTab = order.find(count) || order[0];
       // menos tempo jogado até a Cura na frente; empate (ou sem tempo registrado): quem venceu primeiro (Podium.list)
       const list = Podium.list(hallTab);
-      const you = w => (Podium.mine(w) ? ' <small class="hall-you">você</small>' : '');
+      // as suas vitórias mostram também os títulos de evento (prêmio do Halloween)
+      const evT = typeof Season !== 'undefined' ? Season.titles() : [];
+      const you = w => (Podium.mine(w) ? ` <small class="hall-you">você</small>${evT.map(t => ` <small class="hall-evt">${escHtml(t)}</small>`).join('')}` : '');
       const myTitle = Podium.title();
       const medal = i => ['🥇', '🥈', '🥉'][i] || `${i + 1}º`;
       const num = v => (v == null ? '—' : fmt(v));

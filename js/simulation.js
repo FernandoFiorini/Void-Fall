@@ -2,6 +2,7 @@
 
 function tick(dt, live) {
   const st = S;
+  Season.sync();   // evento sazonal começou ou acabou (converte a moeda que sobrou)
   S.res.comida += S.jobs.forrageiro * 0.6 * foodMult() * dt;
   S.res.sucata += S.jobs.coletor * 0.5 * scrapMult() * dt;
 

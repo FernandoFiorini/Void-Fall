@@ -61,6 +61,45 @@ const OSkins = (() => {
       body(R, dy) { R(GOLD, -2, -10 + dy, 1, 1); R([240, 240, 240], 1, -10 + dy, 2, 1); R([16, 16, 18], 2, -11 + dy, 1, 2); R([30, 30, 30], -4, -7 + dy, 1, 2); R(GOLD, -1, -6 + dy, 1, 1); },
       head(R, dy, o, hx) { R([24, 32, 62], hx - 1, -19 + dy, 6, 2); R([24, 32, 62], hx, -20 + dy, 5, 1); R([10, 10, 12], hx + 3, -17 + dy, 3, 1); R(GOLD, hx + 1, -19 + dy, 1, 1); R([30, 30, 30], hx + 2, -14 + dy, 3, 1); R([20, 20, 20], hx + 3, -14 + dy, 1, 1); },
       desc: 'Farda azul-marinho com distintivo dourado, rádio no ombro, cinto preto com coldre, quepe com brasão e óculos escuros.' },
+
+    // ---------- evento de Halloween (season: só na 🎃 Barraca de Doces, durante o evento) ----------
+    { id: 'hw_dracula', season: 'halloween', nome: 'Conde Drácula', tema: 'Halloween · vampiro', rar: 'lendaria', look: { shirt: [24, 22, 28], pants: [20, 18, 24], hair: [16, 14, 18], cape: [130, 16, 28], belt: [16, 14, 18], boots: [12, 12, 14], eye: [200, 30, 40] },
+      body(R, dy) { R([236, 232, 224], -1, -11 + dy, 2, 4); R([130, 16, 28], -3, -11 + dy, 1, 2); R([130, 16, 28], 2, -11 + dy, 1, 2); R(GOLD, 0, -8 + dy, 1, 1); },
+      head(R, dy, o, hx) { R([16, 14, 18], hx, -17 + dy, 5, 2); R([16, 14, 18], hx + 2, -15 + dy, 1, 1); R([130, 16, 28], hx - 1, -13 + dy, 1, 3); R([250, 250, 250], hx + 3, -12 + dy, 1, 1); R([200, 30, 40], hx + 3, -14 + dy, 1, 1); },
+      desc: 'Fraque preto, camisa branca, gola alta vermelha, medalhão dourado, capa de forro vermelho, cabelo com bico de viúva, olhos vermelhos e uma presa à mostra.' },
+    { id: 'hw_mumia', season: 'halloween', nome: 'Múmia', tema: 'Halloween · Egito amaldiçoado', rar: 'epica', noHair: true, look: { shirt: [214, 204, 176], pants: [200, 190, 160], sleeve: [214, 204, 176], glove: [214, 204, 176], boots: [150, 140, 110], belt: [170, 160, 130] },
+      body(R, dy) { for (let y = -11; y <= -7; y += 2) R([170, 160, 130], -3, y + dy, 6, 1); R([170, 160, 130], -2, -4, 1, 1); R([170, 160, 130], 1, -3, 1, 1); R([214, 204, 176], 3, -8 + dy, 2, 1); },
+      head(R, dy, o, hx) { R([214, 204, 176], hx, -17 + dy, 5, 6); for (let y = -17; y <= -12; y += 2) R([170, 160, 130], hx, y + dy, 5, 1); R([20, 16, 12], hx + 2, -14 + dy, 3, 1); R([255, 220, 80], hx + 3, -14 + dy, 1, 1); R([214, 204, 176], hx - 2, -15 + dy, 2, 1); },
+      desc: 'Enrolado em faixas de linho da cabeça aos pés, com uma ponta solta balançando e um olho amarelo brilhando pela fresta.' },
+    { id: 'hw_bruxo', season: 'halloween', nome: 'Bruxo da Meia-Noite', tema: 'Halloween · bruxaria', rar: 'lendaria', look: { shirt: [70, 34, 100], pants: [50, 24, 70], belt: [200, 160, 60], sleeve: [70, 34, 100] },
+      body(R, dy) { R([70, 34, 100], -3, -5, 6, 3); R([120, 220, 80], -1, -9 + dy, 2, 2); R([200, 255, 160], -1, -9 + dy, 1, 1); },
+      head(R, dy, o, hx) { const H = [46, 20, 66]; R(H, hx - 3, -17 + dy, 11, 1); R(H, hx - 1, -19 + dy, 7, 2); R(H, hx, -21 + dy, 5, 2); R(H, hx + 1, -23 + dy, 3, 2); R(H, hx + 2, -25 + dy, 2, 1); R(H, hx + 3, -26 + dy, 2, 1); R([200, 160, 60], hx - 1, -18 + dy, 7, 1); R([240, 210, 90], hx + 2, -18 + dy, 1, 1); },
+      desc: 'Chapéu pontudo com a ponta dobrada e fivela dourada, túnica roxa até os pés e um frasco de poção verde no peito.' },
+    { id: 'hw_lobisomem', season: 'halloween', nome: 'Lobisomem', tema: 'Halloween · lua cheia', rar: 'lendaria', noHair: true, look: { shirt: [70, 60, 90], pants: [60, 70, 100], glove: [110, 80, 50], sleeve: [110, 80, 50], boots: [90, 64, 40] },
+      body(R, dy) { R([110, 80, 50], -1, -11 + dy, 2, 3); R([110, 80, 50], -3, -7 + dy, 1, 1); R([110, 80, 50], 2, -9 + dy, 1, 1); R([110, 80, 50], 2, -5, 1, 1); },
+      head(R, dy, o, hx) { const F = [110, 80, 50], D = [80, 56, 34]; R(F, hx - 1, -17 + dy, 6, 6); R(F, hx - 1, -19 + dy, 2, 2); R(F, hx + 3, -19 + dy, 2, 2); R(D, hx, -18 + dy, 1, 1); R(D, hx + 4, -18 + dy, 1, 1);
+        R(F, hx + 5, -14 + dy, 2, 2); R([30, 20, 16], hx + 6, -14 + dy, 1, 1); R([240, 240, 240], hx + 5, -12 + dy, 1, 1); R([255, 200, 40], hx + 3, -15 + dy, 1, 1); R(D, hx - 2, -16 + dy, 1, 4); },
+      desc: 'Cabeça de lobo com orelhas, focinho, presas e olhos amarelos; braços peludos e camisa rasgada no meio da transformação.' },
+    { id: 'hw_espantalho', season: 'halloween', nome: 'Espantalho', tema: 'Halloween · milharal', rar: 'rara', noHair: true, look: { shirt: [150, 60, 50], pants: [80, 90, 120], belt: [140, 110, 60], glove: [220, 190, 110] },
+      body(R, dy) { for (const [x, y] of [[-3, -10], [-1, -8], [1, -10], [2, -7], [-2, -6]]) R([110, 40, 36], x, y + dy, 1, 1); R([200, 160, 80], -2, -9 + dy, 2, 2); R([230, 200, 110], -2, -1, 1, 1); R([230, 200, 110], 2, -1, 1, 1); },
+      head(R, dy, o, hx) { const S0 = [200, 170, 120]; R(S0, hx, -16 + dy, 5, 5); R([40, 30, 20], hx + 1, -14 + dy, 1, 1); R([40, 30, 20], hx + 3, -14 + dy, 1, 1);
+        for (let x = hx + 1; x <= hx + 4; x++) R(x % 2 ? [40, 30, 20] : [120, 80, 40], x, -12 + dy, 1, 1);
+        R([200, 170, 90], hx - 3, -17 + dy, 11, 1); R([200, 170, 90], hx, -19 + dy, 5, 2); R([150, 60, 50], hx, -18 + dy, 5, 1); R([230, 200, 110], hx - 1, -11 + dy, 1, 1); R([230, 200, 110], hx + 5, -11 + dy, 1, 1); },
+      desc: 'Rosto de saco de juta costurado, chapéu de palha com fita, camisa xadrez remendada e palha saindo da gola e das botas.' },
+    { id: 'hw_ceifador', season: 'halloween', nome: 'Ceifador', tema: 'Halloween · a morte em pessoa', rar: 'lendaria', noHair: true, look: { shirt: [20, 18, 22], pants: [20, 18, 22], boots: [20, 18, 22], glove: [220, 220, 210], sleeve: [28, 26, 30], belt: [20, 18, 22] },
+      body(R) { R([20, 18, 22], -3, -5, 6, 4); },
+      head(R, dy, o, hx) { R([20, 18, 22], hx - 1, -18 + dy, 7, 8); R([230, 228, 216], hx + 1, -15 + dy, 4, 4); R([16, 14, 18], hx + 2, -14 + dy, 1, 1); R([16, 14, 18], hx + 4, -14 + dy, 1, 1); R([16, 14, 18], hx + 3, -12 + dy, 1, 1); },
+      front(R, dy, o) { if (o.pose === 'aim') return; R([90, 70, 50], 5, -20 + dy, 1, 20); R([200, 204, 212], 1, -21 + dy, 5, 1); R([200, 204, 212], 0, -20 + dy, 2, 1); R([235, 238, 244], 2, -21 + dy, 2, 1); },
+      desc: 'Manto preto com capuz até o chão, rosto de caveira e a foice ao lado (mirando, ela fica nas costas).' },
+    { id: 'hw_abobora', season: 'halloween', nome: 'Cabeça de Abóbora', tema: "Halloween · jack-o'-lantern", rar: 'epica', noHair: true, look: { shirt: [40, 60, 40], pants: [30, 30, 36], belt: [20, 20, 20] },
+      body(R, dy) { R([60, 100, 50], -1, -11 + dy, 2, 1); R([60, 100, 50], 1, -11 + dy, 1, 1); },
+      head(R, dy, o, hx) { const O = [230, 120, 30], OD = [180, 80, 20], g = [255, 220, 90]; R(O, hx - 1, -18 + dy, 7, 7); R(OD, hx + 1, -18 + dy, 1, 7); R(OD, hx + 4, -18 + dy, 1, 7); R([60, 100, 50], hx + 2, -20 + dy, 2, 2);
+        R(g, hx + 2, -16 + dy, 1, 1); R(g, hx + 4, -16 + dy, 1, 1); R(g, hx + 1, -14 + dy, 5, 1); R(OD, hx + 2, -14 + dy, 1, 1); R(OD, hx + 4, -14 + dy, 1, 1); },
+      desc: 'Uma abóbora entalhada no lugar da cabeça, com o rosto aceso por dentro, cabinho verde e terno verde-escuro com folhas na gola.' },
+    { id: 'hw_frankenstein', season: 'halloween', nome: 'Criatura de Frankenstein', tema: 'Halloween · terror clássico', rar: 'epica', noHair: true, look: { skin: [130, 170, 110], shirt: [40, 40, 46], pants: [50, 50, 56], boots: [20, 20, 20], sleeve: [40, 40, 46], belt: [30, 30, 34] },
+      body(R, dy) { R([130, 170, 110], -1, -11 + dy, 2, 1); R([90, 90, 98], -3, -11 + dy, 1, 5); R([90, 90, 98], 2, -11 + dy, 1, 5); },
+      head(R, dy, o, hx) { R([20, 20, 24], hx, -18 + dy, 5, 2); R([20, 20, 24], hx, -16 + dy, 1, 1); R([110, 110, 120], hx - 1, -12 + dy, 1, 2); R([110, 110, 120], hx + 5, -12 + dy, 1, 2); R([60, 80, 50], hx + 1, -15 + dy, 3, 1); R([40, 50, 36], hx + 2, -15 + dy, 1, 1); },
+      desc: 'Pele verde, cabelo reto de corte quadrado, cicatriz costurada na testa, parafusos no pescoço e paletó apertado.' },
   ];
 
   // ---------- sobreviventes: job(função) → cores e acessórios; head: chapéu do uniforme ----------
@@ -86,6 +125,25 @@ const OSkins = (() => {
     { id: 'inverno', nome: 'Inverno', tema: 'Frio', rar: 'comum', job: j => ({ shirt: [[160, 50, 50], [60, 90, 150], [90, 90, 96], [80, 96, 60], [236, 236, 236], [120, 80, 140]][ji(j)], pants: [60, 56, 64], scarf: [[240, 240, 240], [230, 180, 40], [200, 40, 40], [240, 240, 240], [200, 40, 40], [230, 180, 40]][ji(j)], cross: j === 'medico' }),
       head: (R, dy, o, hx) => { R(o.scarf, hx - 1, -18 + dy, 6, 2); R([240, 240, 240], hx + 1, -19 + dy, 2, 1); },
       desc: 'Casacos grossos, cachecóis e gorros de lã com pompom.' },
+    // evento de Halloween: cada função com uma fantasia (o médico mantém a cruz)
+    { id: 'hw_fantasia', season: 'halloween', nome: 'Festa à Fantasia', tema: 'Halloween · uniforme do grupo', rar: 'rara',
+      job: j => ({
+        forrageiro: { costume: 'fantasma', shirt: [236, 236, 240], pants: [236, 236, 240], noHair: true },
+        coletor: { costume: 'abobora', shirt: [230, 120, 30], pants: [40, 40, 46], noHair: true },
+        armeiro: { costume: 'esqueleto', shirt: [24, 24, 28], pants: [24, 24, 28],
+          body: (R, dy) => { for (let y = -10; y <= -7; y++) R([230, 228, 216], -2, y + dy, 4, 1); R([24, 24, 28], 0, -10 + dy, 1, 4); R([230, 228, 216], -1, -2, 1, 1); R([230, 228, 216], 1, -3, 1, 1); } },
+        guarda: { costume: 'vampiro', shirt: [24, 22, 28], pants: [20, 18, 24], body: (R, dy) => { R([130, 16, 28], -4, -11 + dy, 1, 7); R([130, 16, 28], -3, -11 + dy, 1, 1); } },
+        medico: { costume: 'mumia', shirt: [214, 204, 176], pants: [200, 190, 160], noHair: true, cross: true },
+        cientista: { costume: 'bruxa', shirt: [70, 34, 100], pants: [50, 24, 70] },
+      }[j] || { costume: 'fantasma', shirt: [236, 236, 240], pants: [236, 236, 240], noHair: true }),
+      head: (R, dy, o, hx) => {
+        if (o.costume === 'fantasma') { R([236, 236, 240], hx - 1, -18 + dy, 7, 8); R([20, 20, 24], hx + 2, -15 + dy, 1, 2); R([20, 20, 24], hx + 4, -15 + dy, 1, 2); }
+        if (o.costume === 'abobora') { R([230, 120, 30], hx - 1, -18 + dy, 7, 7); R([255, 220, 90], hx + 2, -16 + dy, 1, 1); R([255, 220, 90], hx + 4, -16 + dy, 1, 1); R([255, 220, 90], hx + 1, -14 + dy, 5, 1); R([60, 100, 50], hx + 2, -20 + dy, 2, 2); }
+        if (o.costume === 'mumia') { R([214, 204, 176], hx, -17 + dy, 5, 6); R([170, 160, 130], hx, -16 + dy, 5, 1); R([170, 160, 130], hx, -13 + dy, 5, 1); R([20, 16, 12], hx + 3, -14 + dy, 1, 1); }
+        if (o.costume === 'bruxa') { const H = [46, 20, 66]; R(H, hx - 2, -17 + dy, 9, 1); R(H, hx, -19 + dy, 5, 2); R(H, hx + 1, -21 + dy, 3, 2); R(H, hx + 2, -22 + dy, 2, 1); }
+        if (o.costume === 'vampiro') { R([130, 16, 28], hx - 1, -13 + dy, 1, 3); R([250, 250, 250], hx + 3, -12 + dy, 1, 1); }
+      },
+      desc: 'Cada função de uma fantasia: fantasma de lençol (forrageiro), abóbora (coletor), esqueleto (armeiro), vampiro de capa (guarda), múmia com a cruz de médico (médico) e bruxa (cientista).' },
   ];
 
   // ---------- heróis: k (herói) · alt (o que muda) · body/head/front ----------
@@ -121,13 +179,20 @@ const OSkins = (() => {
     const m = M(), id = cat === 'herois' ? (m.herois || {})[k] : m[cat];
     return id && byId[id] && owned(id) ? byId[id] : null;
   }
+  // roupas de evento (season): só à venda durante o evento, pela moeda dele; fora do evento, só aparecem para quem já tem
+  const visible = d => !d.season || owned(d.id);
   function buy(id) {
     const d = byId[id];
-    if (!d || owned(id) || caps() < PRICE[d.rar]) return false;
-    S.meta.champ.caps -= PRICE[d.rar];
+    if (!d || owned(id)) return false;
+    if (d.season) {
+      if (typeof Season === 'undefined' || Season.current() !== d.season || !Season.spend(PRICE[d.rar])) return false;
+    } else {
+      if (caps() < PRICE[d.rar]) return false;
+      S.meta.champ.caps -= PRICE[d.rar];
+    }
     M().own.push(id);
     equip(id, true);
-    addLog(`🏷️ Roupa comprada e vestida: ${d.nome}.`, 'good');
+    addLog(`${d.season ? SEASONS[d.season].coin.icon : '🏷️'} Roupa comprada e vestida: ${d.nome}.`, 'good');
     return true;
   }
   // equipa (ou tira, se já estiver em uso; force: sempre veste)
@@ -145,7 +210,7 @@ const OSkins = (() => {
   // líder: roupa comprada equipada (ou null: vale a skin de roupa do perfil)
   function leaderLook(base, id) { const d = id ? byId[id] : equipped('lider'); return d ? dress(base, d) : null; }
   // sobreviventes: chamado pela cena ao vestir alguém; devolve true se o uniforme foi aplicado
-  const SURV_KEYS = ['scarf', 'vest', 'hardhat', 'beret', 'mask', 'body', 'head', 'boots', 'belt', 'helmet', 'cross', 'apron', 'glasses'];
+  const SURV_KEYS = ['scarf', 'vest', 'hardhat', 'beret', 'mask', 'body', 'head', 'boots', 'belt', 'helmet', 'cross', 'apron', 'glasses', 'costume', 'noHair'];
   function applySurvivor(p, job, id) {
     const d = id ? byId[id] : equipped('sobrev');
     if (!d) return false;
@@ -180,5 +245,5 @@ const OSkins = (() => {
     });
   }
 
-  return { CATS, byId, PRICE, RAR, owned, equipped, buy, equip, unequip, caps, leaderLook, applySurvivor, heroLook, previewHtml, paintPreviews };
+  return { CATS, byId, PRICE, RAR, owned, visible, equipped, buy, equip, unequip, caps, leaderLook, applySurvivor, heroLook, previewHtml, paintPreviews };
 })();

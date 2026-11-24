@@ -184,7 +184,7 @@ const Weapons = (() => {
   }
   // chefe derrotado: quantidades garantidas (cada chefe deixa um saque) · expedição que voltou: chances por lugar
   function bossLoot(type) {
-    const t = SPECIAL_DROPS.boss[type] || SPECIAL_DROPS.boss.chefe;
+    const t = SPECIAL_DROPS.boss[zbase(type)] || SPECIAL_DROPS.boss.chefe;
     for (const kind in t) gainSpecial(kind, t[kind], `dos restos ${Bosses.ofThe(type)}`);
   }
   function expLoot(loc, where) {

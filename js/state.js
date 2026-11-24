@@ -97,10 +97,10 @@ function fixJobs() {
 }
 // Vasculhar rende mais conforme o abrigo cresce
 const scavGain = () => {
-  const base = 2 + Math.floor(S.wave / 2);
+  const base = 2 + Math.floor(S.wave / 2), sv = 1 + (typeof Champions !== 'undefined' ? Champions.val('scav') : 0);   // Simpatia do achado (Dona Zica)
   return {
-    comida: Math.round(SCAV_GAIN * Math.max(base, S.jobs.forrageiro * 0.6 * foodMult() * 5)),
-    sucata: Math.round(SCAV_GAIN * Math.max(base, S.jobs.coletor * 0.5 * scrapMult() * 5)),
+    comida: Math.round(SCAV_GAIN * Math.max(base, S.jobs.forrageiro * 0.6 * foodMult() * 5) * sv),
+    sucata: Math.round(SCAV_GAIN * Math.max(base, S.jobs.coletor * 0.5 * scrapMult() * 5) * sv),
   };
 };
 // cargas de vasculhar (um ponto só para futuras melhorias mexerem)
@@ -158,8 +158,9 @@ function hopeParts() {
   const base = Math.pow(Math.max(0, S.best - 5), HOPE_EXP);
   const surv = Math.min(HOPE_SURV_MAX, HOPE_SURV * Math.max(0, S.survivors));
   const boss = Math.min(HOPE_BOSS_MAX, HOPE_BOSS * (S.bossKills || 0));
-  const total = S.best >= EVAC_WAVE ? Math.floor(base * D().hope * (1 + modBonus()) * (1 + surv + boss)) : 0;
-  return { base, surv, boss, total };
+  const goals = typeof Goals !== 'undefined' ? HOPE_GOAL * Goals.done() : 0;
+  const total = S.best >= EVAC_WAVE ? Math.floor(base * D().hope * (1 + modBonus()) * (1 + surv + boss + goals)) : 0;
+  return { base, surv, boss, goals, total };
 }
 const hopeGain = () => hopeParts().total;
 // Zumbis ficam mais resistentes e mais fortes a cada onda.
@@ -320,13 +321,14 @@ function removeSurvivors(n, cause) {
       forgetPerson(name);
       out.push(name);
       if (cause) remember(name, cause);
-    } else if (cause) S.meta.fallen = (S.meta.fallen || 0) + 1;
+    } else if (cause) { S.meta.fallen = (S.meta.fallen || 0) + 1; if (typeof Goals !== 'undefined') Goals.count('lost'); }
   }
   syncPeople();
   return out;
 }
 function remember(name, cause) {
   const m = S.meta;
+  if (typeof Goals !== 'undefined') Goals.count('lost');   // objetivo "sem perder ninguém"
   m.fallen = (m.fallen || 0) + 1;
   if (!Array.isArray(m.memorial)) m.memorial = [];
   const q = typeof Honored !== 'undefined' ? Honored.lastWords(name) : null;   // últimas palavras de um homenageado

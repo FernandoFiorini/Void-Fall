@@ -1,11 +1,11 @@
 'use strict';
 
-const VERSION = '1.10.000';
+const VERSION = '2.00.000';
 const SAVE_KEY = 'ultimoAbrigo.v1';   // save único das versões até a 1.06 (migrado para o espaço 1)
 const SLOT_COUNT = 3;                 // espaços de salvamento
 const REPO_URL = 'https://github.com/FernandoFiorini/Void-Fall';
 // Desenvolvimento: true libera o menu de debug (F9), mas só rodando localmente. Deixe false ao publicar.
-const DEV_MODE = false;
+const DEV_MODE = true;
 // Reportar bug (js/bugreport.js): com uma chave do Web3Forms (grátis em web3forms.com, ligada ao seu e-mail),
 // os relatórios chegam no seu e-mail direto do jogo. Vazio: o jogador baixa o relatório e abre uma issue no GitHub.
 // A chave pode ficar no código público: ela só permite enviar mensagens para o seu e-mail.
@@ -24,6 +24,29 @@ const DMG_PER_DEATH = 10;           // dano que passa do muro necessário para m
 // Esperança ao evacuar: (melhor onda − 5)^HOPE_EXP × dificuldade × desafios × (1 + bônus de extração)
 // bônus: HOPE_SURV por sobrevivente que embarca (até HOPE_SURV_MAX) e HOPE_BOSS por chefe derrotado neste abrigo (até HOPE_BOSS_MAX)
 const HOPE_EXP = 1.5, HOPE_SURV = 0.02, HOPE_SURV_MAX = 0.5, HOPE_BOSS = 0.05, HOPE_BOSS_MAX = 0.5;
+// Eventos sazonais (season.js): valem pela data do computador do jogador e voltam todo ano.
+// de / ate: [mês, dia] · coin: moeda do evento (só ganha jogando ao vivo; no fim vira 🏷️ Tampinhas, SEASON_CAPS por 1)
+// costume: zumbi temático e quanto da horda ele ocupa (costumeRate; na noite especial, nightRate) · night: noite especial do evento
+// drop: moeda por zumbi temático e por chefe (dobra na noite especial)
+const SEASONS = {
+  halloween: {
+    nome: 'Noite das Bruxas', icon: '🎃', de: [10, 20], ate: [11, 3], coin: { icon: '🍬', nome: 'Doces' },
+    costume: 'fantasiado', costumeRate: 0.05, night: 'bruxas', nightRate: 0.35, nightWave: 8, nightChance: 0.3, drop: { costume: 1, boss: 10 },
+    bosses: { saltador: 'mula', cuspideira: 'bruxa', reiuivador: 'lobisomem' }, bossRate: 0.5, newBossRate: 0.3,
+    // metas do evento (contam só jogando ao vivo): cada uma dá moeda; as 5 juntas dão uma skin lendária do evento à escolha
+    // k: fantasiado (abates) · noite (noites especiais sobrevividas) · chefes · objetivos (de cidade) · onda (melhor onda)
+    goals: [
+      { k: 'fantasiado', icon: '🧟', n: 150, coin: 30, txt: n => `Abata ${n} Zumbis Fantasiados` },
+      { k: 'noite', icon: '🌙', n: 2, coin: 40, txt: n => `Sobreviva a ${n} Noites das Bruxas` },
+      { k: 'chefes', icon: '👹', n: 3, coin: 30, txt: n => `Derrote ${n} chefes` },
+      { k: 'objetivos', icon: '🎯', n: 3, coin: 40, txt: n => `Complete ${n} objetivos de cidade` },
+      { k: 'onda', icon: '🌊', n: 25, coin: 50, txt: n => `Chegue à onda ${n}` },
+    ],
+  },
+};
+const SEASON_CAPS = 5;
+// Objetivos da cidade (goals.js): quantos são sorteados em cada cidade e quanto cada um cumprido soma na Esperança
+const GOAL_COUNT = 3, HOPE_GOAL = 0.15;
 // Teto de zumbis numa onda (~1 min de horda). Acima disso, a onda fica com WAVE_CAP zumbis mais fortes (ver crowd, em state.js)
 // CROWD_EXP: quanto do excesso vira força (1 = tudo, a horda inteira chega em 1 min; 0.5 = a raiz, mais gradual)
 const WAVE_CAP = 500, CROWD_EXP = 0.5;
@@ -114,6 +137,8 @@ const CURE_CHANCE = 0.25;    // chance de quem foi liberado resistir à infecç�
 const ZTYPES = {
   normal: { nome: 'Zumbi', hp: 1, speed: 13, scale: 1, dmg: 2.5, hits: 2, loot: 1 },
   corredor: { nome: 'Corredor', hp: 1, speed: 24, scale: 0.95, dmg: 2.5, hits: 2, loot: 1 },
+  // evento de Halloween (season.js): igual ao comum, só fantasiado (lençol, chapéu de bruxa ou abóbora); solta 🍬 Doces
+  fantasiado: { nome: 'Zumbi Fantasiado', hp: 1, speed: 13, scale: 1, dmg: 2.5, hits: 2, loot: 1, season: 'halloween' },
   tanque: { nome: 'Brutamontes', hp: 4, speed: 8, scale: 1.4, dmg: 5, hits: 2, loot: 4 },
   cuspidor: {
     nome: 'Cuspidor', hp: 2, speed: 11, scale: 1, dmg: 2.5, hits: 2, loot: 3, acidBurst: true,
@@ -211,8 +236,63 @@ const ZTYPES = {
   cria: { nome: 'Cria', hp: 0.5, speed: 22, scale: 0.7, dmg: 1.5, hits: 2, loot: 1, res: { fire: 3 } },
   broto: { nome: 'Broto', hp: 6, speed: 8, scale: 1.5, dmg: 4, hits: 3, loot: 8, split: { type: 'normal', n: 3 }, onDeath: 'harden', res: { fire: 2 } },
 };
+// chefes de evento: cópia exata de um chefe que já existe (vida, dano, velocidade, IA e saque); muda só o nome, o visual e o som.
+// Durante o evento, metade das vezes em que o chefe base for aparecer vem a versão temática (Season.modifyQueue).
+const SEASON_BOSSES = {
+  mula: { base: 'saltador', season: 'halloween', nome: 'Mula sem Cabeça', art: 'a', icon: '🔥', tip: 'Ela vai pular no muro! Acerte-a enquanto se agacha para interromper' },
+  bruxa: { base: 'cuspideira', season: 'halloween', nome: 'Bruxa do Caldeirão', art: 'a', icon: '🧙', tip: 'Fica longe e arremessa poções que corroem o muro. Use armas de longo alcance' },
+  lobisomem: { base: 'reiuivador', season: 'halloween', nome: 'Lobisomem Alfa', art: 'o', icon: '🐺', tip: 'O uivo dele cura e acelera a horda. Ao morrer, atordoa todos!' },
+};
+for (const k in SEASON_BOSSES) ZTYPES[k] = { ...ZTYPES[SEASON_BOSSES[k].base], ...SEASON_BOSSES[k] };
+// chefes de evento com mecânica nova (só aparecem durante o evento; força equivalente à dos chefes da mesma onda)
+// Dama de Branco: alterna sólida/translúcida; translúcida, nada a fere; ao reaparecer, já está mais perto e o grito cansa os guardas.
+// Vida menor que a dos chefes da onda 20 porque só leva dano ~metade do tempo.
+ZTYPES.dama = {
+  nome: 'Dama de Branco', art: 'a', icon: '👻', hp: 18, speed: 6, scale: 1.9, dmg: 10, hits: 4, loot: 45, boss: true, ai: 'phantom', wave: 20, season: 'halloween',
+  phantom: { solid: 2.2, fade: 2.4, blink: 26, scream: 0.03 }, leak: 45, off: 2,
+  tip: 'Translúcida, as balas a atravessam. Atire quando ela ficar sólida!'
+};
+// Boitatá: cobra de fogo em segmentos. A vida total é a de um chefe da onda 30; o dano vai tirando segmentos da cauda e a
+// cabeça (head: fração da vida) só cai quando sobra ela. Fogo não faz efeito; explosões pegam vários segmentos (blast).
+// Cada segmento perdido a deixa mais rápida (haste), então o fim da luta é o mais perigoso.
+ZTYPES.boitata = {
+  nome: 'Boitatá', art: 'o', icon: '🐍', hp: 26, speed: 5, scale: 1.6, dmg: 11, hits: 4, loot: 50, boss: true, ai: 'segments', wave: 30, season: 'halloween',
+  segments: { n: 6, head: 0.2, haste: 0.12, blast: 2.5, sway: 9 }, leak: 55, off: 1.2,
+  tip: 'Destrua os segmentos de fogo um a um: cada um a menos a deixa mais rápida. Fogo não a fere!'
+};
+// Ilusionista: de tempos em tempos (cd) se divide em cópias e embaralha as faixas. Só ele é de verdade (vida de chefe da
+// onda 20); as cópias somem com um tiro (gastam munição e tempo), não batem no muro e não têm sombra.
+ZTYPES.ilusionista = {
+  nome: 'Ilusionista', art: 'o', icon: '🎩', hp: 28, speed: 6, scale: 1.9, dmg: 11, hits: 4, loot: 45, boss: true, ai: 'illusion', wave: 20, season: 'halloween',
+  illusion: { first: 3, cd: 7, fakes: 2, far: 50 }, leak: 50, off: 1.3,
+  tip: 'Cria cópias falsas! A verdadeira tem sombra no chão; as cópias piscam roxo e somem com um tiro'
+};
+// Necromante: fica no fundo da rua e, a cada cd segundos, levanta n zumbis comuns abatidos nesta onda (do lugar onde caíram),
+// com metade da vida e sem saque. Frágil (vida abaixo dos chefes da onda 30); o total levantado é limitado (count lançamentos).
+// Depois dos lançamentos, vai até o muro como os outros chefes.
+ZTYPES.necromante = {
+  nome: 'Necromante', art: 'o', icon: '💀', hp: 22, speed: 5, scale: 1.9, dmg: 11, hits: 4, loot: 50, boss: true, ai: 'raise', wave: 30, season: 'halloween',
+  raise: { stop: 150, cd: 5, n: 3, count: 5, hp: 0.5, rise: 0.9 }, leak: 50, off: 1.4,
+  tip: 'Levanta os zumbis abatidos! Derrube-o logo, antes que a horda volte'
+};
+// Senhor do Breu: enquanto vivo, o campo fica escuro: guardas e torres acertam menos (acc) quem está longe do muro.
+// Perto do muro (lit) e ele mesmo, com a lanterna, continuam visíveis. Vida e dano abaixo dos chefes da onda 40.
+ZTYPES.breu = {
+  nome: 'Senhor do Breu', art: 'o', icon: '🕯️', hp: 20, speed: 5, scale: 2, dmg: 8, hits: 4, loot: 55, boss: true, ai: 'dark', wave: 40, season: 'halloween',
+  dark: { acc: 0.55, lit: 45 }, leak: 45, off: 1.3,
+  tip: 'Apagou a luz: guardas e torres erram mais. A lanterna o entrega: derrube-o para a luz voltar!'
+};
+// Saci: não ataca o muro. Chega num redemoinho, vai pulando até perto do muro e apronta: amarra uma torre (para de atirar
+// por alguns segundos) e esconde munição. Depois de `count` travessuras foge com a munição; abatido, ela volta.
+ZTYPES.saci = {
+  nome: 'Saci', art: 'o', icon: '🌪️', hp: 14, speed: 16, scale: 1.5, dmg: 0, hits: 1, loot: 50, boss: true, ai: 'saci', wave: 40, season: 'halloween',
+  saci: { whirl: 0.8, stop: 34, trick: 1.4, tie: 7, ammo: 0.1, ammoMin: 3, count: 4 }, leak: 0, off: 1.3,
+  tip: 'Não ataca o muro: amarra torres e esconde munição. Derrube-o para recuperar o que ele pegou!'
+};
+// tipo "de verdade" de um chefe de evento (tabelas de saque, sons e conquistas do chefe base)
+const zbase = t => (ZTYPES[t] && ZTYPES[t].base) || t;
 // chefes que podem aparecer nas ondas múltiplas de 10 (o Chefe Saqueador só vem com os saqueadores)
-const BOSS_POOL = Object.keys(ZTYPES).filter(k => ZTYPES[k].boss && ZTYPES[k].wave);
+const BOSS_POOL = Object.keys(ZTYPES).filter(k => ZTYPES[k].boss && ZTYPES[k].wave && !ZTYPES[k].season);
 // Quantos chefes vêm, por dificuldade. Ondas múltiplas de 10: onda/10 × mult (arredondado, mínimo 1).
 // half: a partir dessa onda, as ondas 15, 25, 35... também trazem chefes (um terço da conta, mínimo 1). max: teto por onda.
 //                 onda:  10  15  20  25  30  35  40  45  50

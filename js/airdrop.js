@@ -80,6 +80,7 @@ const Airdrop = (() => {
     st.dropCover = Math.max(st.dropCover || 0, r.cover || 0);
     if (!r.has) return;
     st.drops = (st.drops || 0) + 1;
+    Goals.count('drops'); Goals.check();
     const txt = reward(d);
     S.horde.drop = null;
     addLog(`📦 ${r.n} voltou com o airdrop! ${txt}`, 'good');

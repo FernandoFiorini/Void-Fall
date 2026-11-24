@@ -355,6 +355,78 @@ const WSkins = (() => {
       boomSnd: [['t', 'sine', 90, 40, 0.5, 0.35, 0], ['n', 'highpass', 4000, 0, 0.6, 0.25, 0],
         ['t', 'sine', 4186, 0, 0.12, 0.04, 0.02], ['t', 'sine', 3520, 0, 0.12, 0.04, 0.08], ['t', 'sine', 4699, 0, 0.12, 0.035, 0.14], ['t', 'sine', 3136, 0, 0.12, 0.035, 0.21], ['t', 'sine', 3951, 0, 0.14, 0.03, 0.29], ['t', 'sine', 2794, 0, 0.18, 0.03, 0.38], ['n', 'bandpass', 600, 200, 1.2, 0.08, 0.08, 0.7]],
       fx: ['Tubo de gelo azul-claro com pingentes pendurados e brilhos de geada correndo por ele', 'O foguete é uma estaca de gelo com rastro de neve; a explosão estilhaça em cristais e névoa', 'O gelo trincando no disparo, o vento uivando e, no impacto, um baque com uma cascata de vidro se quebrando'] },
+
+    // ---------- evento de Halloween (season: só à venda na 🎃 Barraca de Doces, durante o evento, por 🍬 Doces) ----------
+    { id: 'hw_ossuario', season: 'halloween', w: 'pistola', nome: 'Ossuário', tema: 'Halloween · esqueletos', rar: 'rara',
+      pal: { body: '#e8e0c8', bodyHi: '#fff8e8', bodyLo: '#b8ae90', metal: '#d8d0b8', metalHi: '#fffaf0', metalLo: '#9a9280', accent: '#2a2020', glow: '#ff4040' },
+      deco(P, t) { for (let x = 22; x <= 42; x += 3) P('#9a9280', x, 8, 1, 2);
+        P('#fff8e8', 22, 15, 4, 3); P('#1a1414', 22, 16, 1, 1); P('#1a1414', 24, 16, 1, 1); P('#1a1414', 23, 18, 1, 1); P('#1a1414', 25, 18, 1, 1);
+        if (Math.sin(t * 2.2) > 0.5) { P('#ff4040', 22, 16, 1, 1); P('#ff4040', 24, 16, 1, 1); } },
+      mini(R) { R('#fff8e8', 6, -12, 1, 1); },
+      shot: { kind: 'tracer', cols: ['#ffffff', '#e8e0c8', '#9a9280'], tracer: '232,224,200', flash: ['#ffffff', '#e8e0c8'], extra: { n: 8, sp: [10, 30], life: [0.4, 0.8], cols: ['#fff8e8', '#d8d0b8', '#b8ae90'], spread: 0.6, g: 90 } },
+      snd: [['n', 'bandpass', 1800, 0, 0.02, 0.14, 0.05, 8], ['n', 'bandpass', 2200, 0, 0.02, 0.12, 0.09, 8], ['n', 'bandpass', 1600, 0, 0.02, 0.12, 0.13, 8], ['n', 'bandpass', 2000, 0, 0.02, 0.1, 0.18, 8], ['t', 'triangle', 420, 300, 0.06, 0.06, 0.03]],
+      fx: ['Toda em osso, com vértebras no ferrolho e uma caveira na empunhadura cujos olhos acendem em vermelho', 'Traçante branco que solta lascas de osso', 'Estalo seguido de um chocalhar de ossos'] },
+    { id: 'hw_doces', season: 'halloween', w: 'pistola', nome: 'Doce ou Travessura', tema: 'Halloween · doces', rar: 'comum',
+      pal: { body: '#ffd23a', bodyHi: '#fff0a0', bodyLo: '#e0a010', metal: '#ff8a1a', metalHi: '#ffb04a', metalLo: '#c85a0a', accent: '#ffffff', glow: '#ffe066' },
+      deco(P) { for (let y = 13; y <= 22; y++) { const x = 24 - Math.floor((y - 13) / 3); P(y < 16 ? '#ffffff' : y < 19 ? '#ff8a1a' : '#ffd23a', x, y, 6, 1); }
+        P('#b46cff', 16, 7, 2, 1); P('#b46cff', 16, 9, 2, 1); P('#8a3ad8', 18, 8, 1, 1); for (let x = 22; x < 44; x += 4) P('#ffffff', x, 7, 2, 1); },
+      mini(R) { R('#ffd23a', 6, -11, 1, 1); },
+      shot: { kind: 'tracer', cols: ['#ffffff', '#ffd23a', '#ff8a1a'], tracer: '255,210,58', flash: ['#ffffff', '#ffd23a'], extra: { n: 10, sp: [20, 50], life: [0.5, 0.9], cols: ['#ff4a7a', '#ffd23a', '#7ad84a', '#b46cff', '#3ab8ff'], spread: 0.7, g: 90 } },
+      snd: [['n', 'highpass', 6000, 0, 0.15, 0.06, 0.03, 1], ['t', 'sine', 500, 1200, 0.05, 0.06, 0.18]],
+      fx: ['Listras de bala de milho (branco, laranja e amarelo) na empunhadura e um laço de embrulho roxo atrás do ferrolho', 'Traçante amarelo que espalha balinhas coloridas', 'Estalo, o farfalhar de papel de bala e um "pop"'] },
+    { id: 'hw_vassoura', season: 'halloween', w: 'espingarda', nome: 'Vassoura da Bruxa', tema: 'Halloween · bruxaria', rar: 'epica',
+      pal: { body: '#6a4a2a', bodyHi: '#8a6a40', bodyLo: '#43301a', metal: '#3a2a4a', metalHi: '#7a5a9a', metalLo: '#1e1428', accent: '#c8a040', glow: '#9aff4a' },
+      deco(P, t) { for (let y = 8; y <= 15; y++) P(y % 2 ? '#d8b860' : '#b89040', -4, y, 4, 1); P('#7a2a8a', 0, 9, 1, 6);
+        const k = Math.floor(t * 8) % 34; P('#9aff4a', 28 + k, 7, 1, 1); P('#d9ffb0', 30 + ((k + 17) % 34), 7, 1, 1); },
+      mini(R) { R('#d8b860', -2, -10, 1, 2); },
+      shot: { kind: 'pellets', cols: ['#efffd0', '#9aff4a', '#3a8a1a'], tracer: '154,255,74', flash: ['#efffd0', '#9aff4a'], extra: { n: 12, sp: [10, 30], life: [0.6, 1.1], cols: ['#d9a8ff', '#9aff4a', '#ffffff'], spread: 0.6, wob: 16, g: -10 } },
+      snd: [['t', 'sawtooth', 900, 700, 0.07, 0.04, 0.08], ['t', 'sawtooth', 850, 650, 0.07, 0.04, 0.17], ['t', 'sawtooth', 800, 600, 0.07, 0.04, 0.26], ['t', 'sawtooth', 700, 480, 0.14, 0.04, 0.35]],
+      fx: ['Coronha de cabo de vassoura torto com cerdas de palha amarradas por uma fita roxa, metal roxo e brilhos verdes correndo pelo cano', 'Chumbo verde-limão e faíscas mágicas que flutuam', 'Estrondo e uma risada de bruxa'] },
+    { id: 'hw_luacheia', season: 'halloween', w: 'rifle', nome: 'Lua Cheia', tema: 'Halloween · lobisomem', rar: 'lendaria',
+      pal: { body: '#5a5a62', bodyHi: '#8a8a94', bodyLo: '#3a3a40', metal: '#b8c0cc', metalHi: '#f0f4ff', metalLo: '#6a7280', accent: '#c8d8ff', glow: '#fff6c8' },
+      deco(P, t) { for (const x of [4, 7, 10, 13]) P('#8a8a94', x, 8, 1, 1);
+        for (let i = 0; i < 3; i++) for (let k = 0; k < 3; k++) P('#24242a', 2 + i * 3 + k, 11 + k, 1, 1);
+        P('#fff6c8', 11, 10, 3, 3); P('#e8dca0', 12, 11, 1, 1); P(`rgba(255,246,200,${0.6 + 0.4 * Math.sin(t * 2)})`, 39, 3, 1, 3); },
+      mini(R) { R('#f0f4ff', 8, -11, 1, 1); },
+      shot: { kind: 'tracer', cols: ['#ffffff', '#e0e8ff', '#8a9ac8'], len: 9, tracer: '224,232,255', flash: ['#ffffff', '#e0e8ff'], extra: { n: 8, sp: [6, 20], life: [0.5, 1.0], cols: ['#f0f4ff', '#b8c0cc'], spread: 0.5, g: 20 } },
+      snd: [['t', 'sine', 300, 620, 0.35, 0.08, 0.15], ['t', 'sine', 620, 420, 0.6, 0.07, 0.5], ['t', 'sine', 310, 630, 0.35, 0.03, 0.16]],
+      fx: ['Prata e pelo cinza, marcas de garra na coronha, uma lua cheia no centro e a luneta acesa como lua', 'Traçante prateado (bala de prata) com poeira de prata', 'Tiro seguido de um uivo longo'] },
+    { id: 'hw_teia', season: 'halloween', w: 'smg', nome: 'Teia Negra', tema: 'Halloween · aranhas', rar: 'rara',
+      pal: { body: '#2a1a3a', bodyHi: '#4a2a6a', bodyLo: '#1a0e24', metal: '#1a1a1e', metalHi: '#4a4a52', metalLo: '#0e0e10', accent: '#e8e8f0', glow: '#b46cff' },
+      deco(P, t) { for (const [x, y] of [[15, 8], [16, 9], [17, 10], [18, 11], [15, 10], [16, 8], [18, 8], [20, 8], [17, 9], [19, 9], [20, 10], [21, 11], [22, 8]]) P('#d8d8e8', x, y, 1, 1);
+        P('#b46cff', 31, 16, 2, 2); for (const [x, y] of [[30, 15], [33, 15], [30, 18], [33, 18]]) P('#1a0e24', x, y, 1, 1);
+        const h = 3 + Math.round(Math.sin(t * 2) * 1.5); P('#d8d8e8', 48, 12, 1, h); P('#b46cff', 47, 12 + h, 3, 1); },
+      mini(R) { R('#d8d8e8', 6, -11, 1, 1); },
+      shot: { kind: 'tracer', cols: ['#ffffff', '#e8e8f0', '#8a8a9a'], len: 5, tracer: '232,232,240', flash: ['#ffffff', '#b46cff'], extra: { n: 4, sp: [30, 60], life: [0.4, 0.7], cols: ['#ffffff', '#d8d8e8'], spread: 0.2, wob: 10 } },
+      snd: [['n', 'bandpass', 3200, 0, 0.05, 0.22, 0, 2], ['t', 'square', 140, 70, 0.05, 0.1, 0], ['n', 'highpass', 4500, 7000, 0.12, 0.14, 0.03, 1], ['t', 'sawtooth', 2400, 1800, 0.05, 0.03, 0.04]],
+      fx: ['Preta e roxa com teia branca no corpo, uma aranha roxa no carregador e outra descendo pelo fio na ponta do cano', 'Rajada branca que solta fios de teia', 'Estalos secos de rajada, cada um com um chiado de aranha "tsss" no fim'] },
+    { id: 'hw_caldeirao', season: 'halloween', w: 'granadas', nome: 'Caldeirão', tema: 'Halloween · poção de bruxa', rar: 'epica',
+      pal: { body: '#1e1e22', bodyHi: '#3a3a42', bodyLo: '#0e0e10', metal: '#4a3a2a', metalHi: '#7a6040', metalLo: '#2a1e12', accent: '#7aff4a', glow: '#7aff4a' },
+      deco(P, t) { P('#5ad82a', 21, 5, 12, 2); for (let i = 0; i < 4; i++) { const y = 4 - Math.floor((t * 3 + i * 0.7) % 3); P('#9aff6a', 22 + i * 3, y, 1, 1); }
+        const a = 0.5 + 0.5 * Math.sin(t * 3); for (const x of [38, 44, 50]) P(`rgba(122,255,74,${a})`, x, 10, 1, 1);
+        P('#5ad82a', 40, 14, 1, 1 + (Math.floor(t * 2) % 3)); },
+      mini(R) { R('#7aff4a', 4, -13, 2, 1); },
+      shot: { kind: 'orb', cols: ['#efffd0', '#7aff4a', '#2a8a1a'], trail: ['#9aff6a', '#3a8a1a'], boom: 'caldeirao' },
+      snd: [['t', 'sine', 300, 900, 0.08, 0.06, 0.62], ['t', 'sine', 400, 1100, 0.07, 0.05, 0.72], ['t', 'sine', 350, 1000, 0.07, 0.04, 0.82], ['t', 'sine', 380, 1050, 0.07, 0.04, 0.92]],
+      fx: ['Tambor de caldeirão de ferro com poção verde borbulhando em cima e runas que brilham no cano', 'Bolha de poção verde que explode em respingos, fumaça roxa e bolhas', 'Disparo, explosão e um borbulhar de caldeirão'] },
+    { id: 'hw_fatuo', season: 'halloween', w: 'chamas', nome: 'Fogo-Fátuo', tema: 'Halloween · fantasmas', rar: 'lendaria',
+      pal: { body: '#2a3a3a', bodyHi: '#4a6a6a', bodyLo: '#1a2424', metal: '#2a2e30', metalHi: '#5a8a8a', metalLo: '#141818', accent: '#2a6a7a', glow: '#7affe8' },
+      deco(P, t) { P(`rgba(122,255,232,${0.35 + 0.25 * Math.sin(t * 4)})`, 3, 6, 6, 12); P('#d8fff8', 5, 10 + (Math.floor(t * 6) % 2), 2, 4); P('#7affe8', 5, 9, 2, 1);
+        P('#2a2e30', 2, 9, 8, 1); P('#2a2e30', 2, 15, 8, 1); },
+      mini(R) { R('#7affe8', -5, -11, 2, 2); },
+      shot: { kind: 'stream', n: 14, sp: [40, 75], life: [0.3, 0.7], cols: ['#ffffff', '#b8fff0', '#4ad8c8', '#1a6a6a'], spread: 0.14, g: -24, wob: 6, flash: ['#ffffff', '#7affe8'] },
+      snd: [['n', 'bandpass', 900, 1800, 0.7, 0.12, 0, 3], ['t', 'sine', 220, 180, 0.7, 0.03, 0.05]],
+      fx: ['O tanque vira uma lanterna de vidro com uma chama fantasma azul dentro, presa por grades de ferro', 'Chama azul-esverdeada fantasmagórica que sobe enquanto some', 'O chiado da chama misturado a um sussurro'] },
+    { id: 'hw_assombracao', season: 'halloween', w: 'bazuca', nome: 'Assombração', tema: 'Halloween · fantasmas', rar: 'lendaria', ghost: true,
+      pal: { body: '#c8c8d4', bodyHi: '#f0f0f8', bodyLo: '#8a8aa0', metal: '#5a5a6a', metalHi: '#9a9ab0', metalLo: '#3a3a48', accent: '#b8fff0', glow: '#b8fff0' },
+      deco(P, t) { P('#2a2a3a', 61, 7, 1, 2); P('#2a2a3a', 63, 7, 1, 2); P('#2a2a3a', 61, 11, 3, 1);
+        for (let x = 8; x < 58; x += 3) P(x % 2 ? '#6a6a7a' : '#8a8a9a', x, 14 + (x % 6 === 2 ? 1 : 0), 2, 1);
+        P(`rgba(184,255,240,${0.4 + 0.4 * Math.sin(t * 3)})`, 29, 3, 1, 2); for (let i = 0; i < 3; i++) { const y = 4 - ((t * 5 + i * 2) % 5); P('rgba(230,240,255,0.5)', i, y + 6, 1, 1); } },
+      mini(R) { R('#f0f0f8', 13, -15, 2, 1); },
+      shot: { kind: 'rocket', look: ['#f0f0f8', '#b8fff0', '#ffffff'], trail: ['#ffffff', '#d8e8f8', '#8a9ab8'], boom: 'espiritos' }, baseSnd: 'none',
+      snd: [['n', 'bandpass', 500, 1500, 0.25, 0.14, 0, 2], ['t', 'sine', 380, 620, 0.35, 0.07, 0.08], ['t', 'sine', 620, 360, 0.5, 0.06, 0.43], ['t', 'triangle', 760, 1240, 0.35, 0.02, 0.08]],
+      boomSnd: [['n', 'lowpass', 1600, 120, 0.8, 0.35, 0], ['t', 'sine', 80, 40, 0.6, 0.3, 0], ['t', 'sine', 523, 520, 1.2, 0.05, 0.05], ['t', 'sine', 622, 619, 1.2, 0.04, 0.05], ['t', 'sine', 784, 780, 1.2, 0.04, 0.05], ['n', 'highpass', 3000, 6000, 0.9, 0.04, 0.1]],
+      fx: ['Tubo branco-acinzentado com uma corrente pendurada, uma alma azul brilhando na mira e a boca do cano em forma de rosto de fantasma', 'Um fantasma voando no lugar do foguete, com rastro branco, que se desfaz numa explosão de espíritos', 'Um sopro abre o disparo e o fantasma geme "uuuh" enquanto voa. Na explosão, um estrondo abafado e um acorde de coral fantasma que some devagar'] },
   ];
   const byId = Object.fromEntries(DEFS.map(d => [d.id, d]));
 
@@ -363,12 +435,20 @@ const WSkins = (() => {
   const caps = () => (typeof S !== 'undefined' && S && S.meta && S.meta.champ) ? S.meta.champ.caps || 0 : 0;
   const owned = id => M().own.includes(id);
   const equipped = w => { const id = M().eq[w]; return id && byId[id] && owned(id) ? byId[id] : null; };
+  // skins de evento (season): só à venda durante o evento, por moeda do evento; fora dele, só aparecem para quem já tem
+  const visible = d => !d.season || owned(d.id);
+  const forSale = d => !d.season || (typeof Season !== 'undefined' && Season.current() === d.season);
   function buy(id) {
     const d = byId[id];
-    if (!d || owned(id) || caps() < PRICE[d.rar]) return false;
-    S.meta.champ.caps -= PRICE[d.rar];
+    if (!d || owned(id)) return false;
+    if (d.season) {
+      if (!forSale(d) || !Season.spend(PRICE[d.rar])) return false;
+    } else {
+      if (caps() < PRICE[d.rar]) return false;
+      S.meta.champ.caps -= PRICE[d.rar];
+    }
     M().own.push(id); M().eq[d.w] = id;
-    addLog(`🏷️ Skin comprada e equipada: ${d.nome} (${LWEAPONS[d.w].nome}).`, 'good');
+    addLog(`${d.season ? SEASONS[d.season].coin.icon : '🏷️'} Skin comprada e equipada: ${d.nome} (${LWEAPONS[d.w].nome}).`, 'good');
     return true;
   }
   // equipa uma skin (ou null = arma padrão) numa arma
@@ -456,6 +536,13 @@ const WSkins = (() => {
       L.push(P_({ x, y, vx: 0, vy: -14 * sc, life: 2.2, max: 2.2, cols: ['#fff8c0', '#ffe066', '#f2cf62'], s: 2, delay: 0.6, wob: 6 })); },
     fogos: (L, x, y, sc) => { for (const c of [['#ffffff', '#ff5a5a', '#c22a2a'], ['#ffffff', '#ffd84a', '#c89a1a'], ['#ffffff', '#6fe39a', '#2a8a4a']]) burst(L, { x: x + rand(-6, 6), y: y + rand(-8, 2) }, sc, { n: 14, sp: [14, 34], life: [0.5, 1], cols: c, spread: Math.PI, g: 24, drag: 0.95 }); },
     neve: (L, x, y, sc) => { burst(L, { x, y }, sc, { n: 14, sp: [10, 40], life: [0.2, 0.5], cols: ['#ffffff', '#ffe066', '#ff5050'], spread: Math.PI }); burst(L, { x, y }, sc, { n: 22, sp: [6, 30], life: [0.9, 1.6], cols: ['#ffffff', '#dfefff', '#a8c8e8'], spread: Math.PI, g: 14, wob: 10, drag: 0.97 }); burst(L, { x, y }, sc, { n: 6, sp: [10, 30], life: [0.6, 1.1], cols: ['#e8b830', '#c22a2a', '#2a8a3a'], spread: Math.PI, g: 30, s: 2 }); },
+    // evento de Halloween
+    caldeirao: (L, x, y, sc) => {
+      burst(L, { x, y }, sc, { n: 24, dir: -Math.PI / 2, spread: 1.1, sp: [16, 50], life: [0.5, 1.0], cols: ['#efffd0', '#9aff6a', '#4ac82a', '#1e5a12'], g: 110, s: 2 });
+      burst(L, { x, y }, sc, { n: 10, sp: [4, 16], life: [0.9, 1.6], cols: ['#b46cff', '#6a3a9a', '#2a1a3a'], spread: Math.PI, g: -14, s: 2, drag: 0.96, wob: 8 });
+      burst(L, { x, y }, sc, { n: 8, dir: -Math.PI / 2, spread: 0.8, sp: [6, 18], life: [0.8, 1.3], cols: ['#d8ffd0', '#9aff6a'], shape: 'ring', r0: 1, wob: 6 });
+    },
+    espiritos: (L, x, y, sc) => { burst(L, { x, y }, sc, { n: 18, sp: [6, 26], life: [0.4, 0.8], cols: ['#ffffff', '#d9a8ff', '#9a4adf', '#4a1a6a'], spread: Math.PI }); burst(L, { x, y }, sc, { n: 6, dir: -Math.PI / 2, spread: 0.6, sp: [8, 16], life: [1, 1.6], cols: ['#e8d0ff', '#b98cff', '#6a3a9a'], s: 2, wob: 18 }); },
     raio: (L, x, y, sc) => { L.push(P_({ x, y, life: 0.35, max: 0.35, cols: ['#ffffff', '#bfe8ff', '#5ab0ff'], shape: 'bolt' })); L.push(P_({ x, y, life: 0.25, max: 0.25, cols: ['#ffffff', '#8fd0ff'], shape: 'bolt' })); burst(L, { x, y }, sc, { n: 20, sp: [14, 50], life: [0.15, 0.45], cols: ['#ffffff', '#bfe8ff', '#5ab0ff', '#2a5aa0'], spread: Math.PI }); },
   };
   function stepDraw(ctx, L, dt, W, H) {
@@ -617,7 +704,7 @@ const WSkins = (() => {
   function spotlight(id) { spot = id; shopSig = ''; }
   function setRar(r) { shopRar = r; shopSig = ''; saveShop(); }
   function test(id) {
-    const d = byId[id], c = shopCards[id];
+    const d = byId[id], c = (extraCards[id] && extraCards[id].canvas.offsetParent ? extraCards[id] : null) || shopCards[id] || seasonCards[id];
     if (!d || !c) return;
     if (typeof Sound !== 'undefined') {
       Sound.init();
@@ -629,16 +716,17 @@ const WSkins = (() => {
   }
   function shopLoop(now) {
     shopRaf = 0;
-    const el = typeof document !== 'undefined' && document.getElementById('skins-shop');
-    if (!el || !el.offsetParent) return;   // a aba não está à vista: para (volta no próximo render)
+    // anima as vitrines à vista (Loja › Skins ou a Barraca do evento); nenhuma à vista: para (volta no próximo render)
+    const live = [...Object.entries(shopCards), ...Object.entries(seasonCards), ...Object.entries(extraCards)].filter(([, c]) => c.canvas.isConnected && c.canvas.offsetParent);
+    if (!live.length) return;
     const dt = shopLast ? Math.min(0.05, (now - shopLast) / 1000) : 0; shopLast = now;
-    for (const [id, c] of Object.entries(shopCards)) if (c.canvas.isConnected) c.mouth = showcase(c.canvas, id, byId[id].w, now / 1000, c.parts, dt);
+    for (const [id, c] of live) c.mouth = showcase(c.canvas, id, byId[id].w, now / 1000, c.parts, dt);
     shopRaf = requestAnimationFrame(shopLoop);
   }
   // categorias da loja de skins: armas do líder e roupas (skins de personagem, em oskins.js)
   const OCATS = [['armas', '🔫 Armas'], ['lider', '🧍 Líder'], ['sobrev', '👥 Sobreviventes'], ['herois', '⭐ Heróis']];
   const catsHtml = () => OCATS.map(([k, n]) => {
-    const list = k === 'armas' ? DEFS : (typeof OSkins !== 'undefined' ? OSkins.CATS[k] : []);
+    const list = (k === 'armas' ? DEFS : (typeof OSkins !== 'undefined' ? OSkins.CATS[k] : [])).filter(d => (k === 'armas' ? visible(d) : OSkins.visible(d)));
     const got = list.filter(d => (k === 'armas' ? owned(d.id) : OSkins.owned(d.id))).length;
     return `<button class="wsk-cat${k === shopCat ? ' on' : ''}" data-act="wskCat" data-k="${k}">${n} <small>${got}/${list.length}</small></button>`;
   }).join('');
@@ -649,7 +737,7 @@ const WSkins = (() => {
   const RORD = ['lendaria', 'epica', 'rara', 'comum'];
   // roupas: líder, uniformes do grupo e trajes dos heróis
   function renderOutfits(el) {
-    const O = OSkins, cat = shopCat, all = O.CATS[cat], key = JSON.stringify(['o', caps(), S.meta.osk, cat, shopRar]);
+    const O = OSkins, cat = shopCat, all = O.CATS[cat].filter(O.visible), key = JSON.stringify(['o', caps(), S.meta.osk, cat, shopRar]);
     if (key === shopSig && el.querySelector('.wsk-list')) return;
     shopSig = key;
     const list = all.filter(d => shopRar === 'all' || d.rar === shopRar).sort((a, b) => RORD.indexOf(a.rar) - RORD.indexOf(b.rar));
@@ -684,16 +772,17 @@ const WSkins = (() => {
     const m = M(), key = JSON.stringify([caps(), m.own, m.eq, shopTab, shopRar]);
     if (key !== shopSig || !el.querySelector('.wsk-list')) {
       shopSig = key;
-      const groups = Object.keys(LWEAPONS).filter(w => DEFS.some(d => d.w === w));
+      const VIS = DEFS.filter(visible);
+      const groups = Object.keys(LWEAPONS).filter(w => VIS.some(d => d.w === w));
       if (!groups.includes(shopTab)) shopTab = groups[0];
       const w = shopTab;
-      const list = DEFS.filter(d => d.w === w && (shopRar === 'all' || d.rar === shopRar)).sort((a, b) => RORD.indexOf(a.rar) - RORD.indexOf(b.rar));
+      const list = VIS.filter(d => d.w === w && (shopRar === 'all' || d.rar === shopRar)).sort((a, b) => RORD.indexOf(a.rar) - RORD.indexOf(b.rar));
       // navegação compacta: categorias · ícones das armas · nome da arma e filtro de raridade
       const cats = catsHtml();
-      const weps = groups.map(g => { const all = DEFS.filter(d => d.w === g), got = all.filter(d => owned(d.id)).length, on = m.eq[g] && owned(m.eq[g]);
+      const weps = groups.map(g => { const all = VIS.filter(d => d.w === g), got = all.filter(d => owned(d.id)).length, on = m.eq[g] && owned(m.eq[g]);
         return `<button class="wsk-wep${g === w ? ' on' : ''}${on ? ' eq' : ''}" data-act="wskTab" data-k="${g}" title="${LWEAPONS[g].nome}: ${got} de ${all.length}${on ? ' · com skin equipada' : ''}">
           <span class="wsk-wi">${LWEAPONS[g].icon}</span><small>${got}/${all.length}</small></button>`; }).join('');
-      const rars = rarsHtml(DEFS.filter(d => d.w === w));
+      const rars = rarsHtml(VIS.filter(d => d.w === w));
       el.querySelector('.wsk-slot').innerHTML = `<div class="wsk-nav"><div class="wsk-cats">${cats}</div><div class="wsk-weps" role="tablist">${weps}</div>
           <div class="wsk-head"><b>${LWEAPONS[w].icon} ${LWEAPONS[w].nome}</b><div class="wsk-rfs">${rars}</div></div></div>
         <div class="wsk-list">${list.length ? list.map(d => {
@@ -721,5 +810,61 @@ const WSkins = (() => {
     if (!shopRaf && el.offsetParent) { shopLast = 0; shopRaf = requestAnimationFrame(shopLoop); }
   }
 
-  return { DEFS, byId, PRICE, RAR, SW, SH, owned, equipped, buy, equip, caps, pal, ghost, mini, tipDx, onShot, onExplode, projLook, trail, drawFx, shotSnd, skipBase, boomSnd, showcase, testShot, test, renderShop, setTab, setRar, setEquip, spotlight, setCat, cat: () => shopCat };
+  // ======================= 🎃 Barraca do evento (Loja › sub-aba do evento) =======================
+  // Armas e roupas do evento ativo, pagas com a moeda dele. Fora do evento a sub-aba some.
+  const seasonCards = {};
+  let seasonSig = '';
+  // vitrines avulsas (ex.: a escolha do prêmio do evento): animadas e com ▶ Testar, como as da loja
+  const extraCards = {};
+  function track(canvas, id) {
+    for (const k of Object.keys(extraCards)) if (!extraCards[k].canvas.isConnected) delete extraCards[k];
+    extraCards[id] = { canvas, parts: [], mouth: showcase(canvas, id, byId[id].w, 0) };
+    if (!shopRaf) { shopLast = 0; shopRaf = requestAnimationFrame(shopLoop); }
+  }
+  function renderSeasonShop(el) {
+    const k = typeof Season !== 'undefined' ? Season.current() : null;
+    if (!el || !k) return;
+    const s = SEASONS[k], coin = Season.coin(), O = typeof OSkins !== 'undefined' ? OSkins : null;
+    const weps = DEFS.filter(d => d.season === k).sort((a, b) => RORD.indexOf(a.rar) - RORD.indexOf(b.rar));
+    const outs = O ? Object.values(O.CATS).flat().filter(d => d.season === k).sort((a, b) => (a.cat === b.cat ? 0 : a.cat === 'lider' ? -1 : 1) || RORD.indexOf(a.rar) - RORD.indexOf(b.rar)) : [];
+    const goals = Season.goalsHtml();
+    const key = JSON.stringify([k, coin, M().own, M().eq, O && S.meta.osk, goals]);
+    if (key !== seasonSig || !el.querySelector('.wsk-list')) {
+      seasonSig = key;
+      const buyBtn = (act, d, price) => { const can = coin >= price;
+        return `<button class="small${can ? ' primary' : ''}" data-act="${act}" data-k="${d.id}" ${can ? '' : 'disabled'} title="${can ? '' : `Faltam ${price - coin} ${s.coin.icon}`}">Comprar · ${s.coin.icon} ${price}</button>`; };
+      const wcards = weps.map(d => {
+        const own = owned(d.id), on = own && M().eq[d.w] === d.id;
+        return `<div class="wsk-card r-${d.rar}${on ? ' on' : ''}">
+          <canvas width="${SW}" height="${SH}" data-wsk="${d.id}" aria-label="${d.nome}"></canvas>
+          <div class="wsk-id"><b>${d.nome}</b> <span class="wsk-rar">${RAR[d.rar]}</span><small>${LWEAPONS[d.w].icon} ${LWEAPONS[d.w].nome}</small></div>
+          <ul class="wsk-fx"><li>🎨 ${d.fx[0]}</li><li>💥 ${d.fx[1]}</li><li>🔊 ${d.fx[2]}</li></ul>
+          <div class="wsk-btns"><button class="small" data-act="wskTest" data-k="${d.id}">▶ Testar</button>
+            ${on ? `<button class="small primary" data-act="wskEquip" data-k="${d.id}" title="Clique para voltar à arma padrão">✔ Equipada</button>`
+              : own ? `<button class="small" data-act="wskEquip" data-k="${d.id}">Equipar</button>` : buyBtn('wskBuy', d, PRICE[d.rar])}</div>
+        </div>`;
+      }).join('');
+      const ocards = outs.map(d => {
+        const own = O.owned(d.id), on = own && O.equipped(d.cat) === d;
+        return `<div class="wsk-card osk-card r-${d.rar}${on ? ' on' : ''}" data-oskcard="${d.id}">
+          ${O.previewHtml(d)}
+          <div class="wsk-id"><b>${d.nome}</b> <span class="wsk-rar">${O.RAR[d.rar]}</span><small>${d.cat === 'lider' ? '🧍 Roupa do líder' : '👥 Uniforme do grupo'}</small></div>
+          <p class="osk-desc">${d.desc}</p>
+          <div class="wsk-btns">${on ? `<button class="small primary" data-act="oskEquip" data-k="${d.id}" title="Clique para tirar">✔ Em uso</button>`
+            : own ? `<button class="small" data-act="oskEquip" data-k="${d.id}">Vestir</button>` : buyBtn('oskBuy', d, O.PRICE[d.rar])}</div>
+        </div>`;
+      }).join('');
+      el.innerHTML = `<div class="season-shop-head"><b>${s.icon} Barraca de ${s.coin.nome}</b><span>Só durante o evento, até ${Season.until(k)}. O que você comprar é seu para sempre; o resto volta no próximo ${s.nome}.</span></div>
+        <p class="hint">${s.coin.icon} ${s.coin.nome} saem dos Zumbis Fantasiados, dos chefes e das metas, jogando ao vivo. No fim do evento, o que sobrar vira 🏷️ Tampinhas (${SEASON_CAPS} por 1).</p>
+        ${goals}
+        <h3>🔫 Armas</h3><div class="wsk-list">${wcards}</div>
+        ${ocards ? `<h3>🧍 Roupas</h3><div class="wsk-list">${ocards}</div>` : ''}`;
+      if (O) O.paintPreviews(el);
+      for (const id of Object.keys(seasonCards)) delete seasonCards[id];
+      for (const c of el.querySelectorAll('canvas[data-wsk]')) { const id = c.dataset.wsk; seasonCards[id] = { canvas: c, parts: [], mouth: showcase(c, id, byId[id].w, 0) }; }
+    }
+    if (!shopRaf && el.offsetParent) { shopLast = 0; shopRaf = requestAnimationFrame(shopLoop); }
+  }
+
+  return { DEFS, byId, PRICE, RAR, SW, SH, owned, equipped, buy, equip, caps, pal, ghost, mini, tipDx, onShot, onExplode, projLook, trail, drawFx, shotSnd, skipBase, boomSnd, showcase, testShot, test, renderShop, renderSeasonShop, visible, track, setTab, setRar, setEquip, spotlight, setCat, cat: () => shopCat };
 })();

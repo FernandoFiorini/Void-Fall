@@ -8,6 +8,16 @@
 const Codex = (() => {
   // desc: o que é (1º nível) · fact: curiosidade (último nível)
   const BEAST = {
+    fantasiado: { desc: 'Saiu para pedir doces na primeira noite e nunca mais voltou para casa. Ainda veste a fantasia: lençol de fantasma, chapéu de bruxa ou máscara de abóbora.', fact: 'Só aparece no evento de Halloween. Tem a vida de um zumbi comum e solta 🍬 Doces ao cair.' },
+    mula: { desc: 'Assombração do folclore: uma mula com fogo no lugar da cabeça, que galopa pela estrada e salta por cima da horda direto no muro.', fact: 'Só aparece no evento de Halloween, no lugar do Saltador: mesma vida e o mesmo salto. Acertá-la enquanto se agacha interrompe o pulo.' },
+    bruxa: { desc: 'Fica longe da defesa mexendo um caldeirão e arremessa poções em arco que corroem o muro.', fact: 'Só aparece no evento de Halloween, no lugar da Mãe-Cuspideira: mesma vida e os mesmos arremessos. Use armas de longo alcance.' },
+    lobisomem: { desc: 'Um lobisomem enorme com uma coroa velha e torta. O uivo dele para a lua cura e acelera a horda inteira.', fact: 'Só aparece no evento de Halloween, no lugar do Rei Uivador. Ao morrer, o último uivo atordoa todos os zumbis da tela.' },
+    dama: { desc: 'Uma noiva de vestido branco e cabelo cobrindo o rosto. Vaga entre a horda, some e reaparece mais perto do muro, e o grito dela gela os guardas.', fact: 'Só aparece no evento de Halloween. Enquanto está translúcida, nada a fere: atire quando ela estiver sólida.' },
+    saci: { desc: 'Pula numa perna só, de gorro vermelho e cachimbo. Não ataca o muro: chega num redemoinho, amarra uma torre e esconde munição, e some de novo.', fact: 'Só aparece no evento de Halloween. Se fugir, leva a munição; abatido, tudo o que ele escondeu volta para o abrigo.' },
+    boitata: { desc: 'A cobra de fogo do folclore: um corpo comprido de segmentos em chamas e olhos que brilham como brasa, serpenteando entre as faixas da rua.', fact: 'Só aparece no evento de Halloween. Fogo não a fere; explosões pegam vários segmentos de uma vez. Cada segmento a menos a deixa mais rápida.' },
+    ilusionista: { desc: 'Um mágico de cartola e capa que nunca terminou o último número. De tempos em tempos se divide em cópias iguais e embaralha as posições.', fact: 'Só aparece no evento de Halloween. Só o verdadeiro tem sombra no chão; as cópias piscam roxo, somem com um tiro e não batem no muro.' },
+    necromante: { desc: 'Um feiticeiro de capuz e cajado de luz verde. Fica no fundo da rua e levanta os zumbis que acabaram de cair, do lugar onde caíram.', fact: 'Só aparece no evento de Halloween. Os levantados têm metade da vida e não dão saque. Quanto antes ele cair, menos zumbis voltam.' },
+    breu: { desc: 'Um vulto alto de capa e capuz, sem rosto, só dois olhos brancos e uma lanterna velha. Quando ele chega, a noite escurece de verdade.', fact: 'Só aparece no evento de Halloween. No escuro, guardas e torres erram mais quem está longe do muro. A lanterna o entrega: derrubá-lo devolve a luz na hora.' },
     normal: { desc: 'O morto-vivo de sempre: lento, teimoso e sempre em bando. Sozinho não assusta; mil deles derrubam qualquer muro.', fact: 'Seguem o barulho. Cada tiro do abrigo chama mais deles.' },
     corredor: { desc: 'Morreu há pouco e ainda tem músculo nas pernas. Corre curvado, quase o dobro da velocidade de um zumbi comum.', fact: 'Tem a mesma vida de um zumbi comum: um bom tiro resolve.' },
     tanque: { desc: 'Era grande em vida e ficou maior na morte. Aguenta muito castigo e bate forte no muro.', fact: 'O rifle atravessa a fila e acerta quem vem atrás dele.' },
@@ -36,12 +46,16 @@ const Codex = (() => {
     gigante: { desc: 'Uma colônia de fungos andando. Ao morrer, se divide em Brotos, que se dividem de novo.', fact: 'Queimando na hora da morte, não se divide.' },
     chefao: { desc: 'O líder dos saqueadores: escudo na frente, molotovs e granadas.', fact: 'O escudo para balas no corpo: mire na cabeça ou use explosivos.' },
   };
-  const GROUPS = [
+  const BASE_GROUPS = [
     ['Zumbis', ['normal', 'corredor', 'tanque', 'cuspidor', 'explosivo', 'uivador', 'hospedeiro', 'arremessador', 'blindado', 'gosma', 'mordido']],
     ['Humanos', ['saqueador', 'incendiario']],
     ['Chefes', ['chefe', 'saltador', 'rolador', 'matriarca', 'colosso', 'escavador', 'colossal', 'carcaca', 'cuspideira', 'reiuivador', 'gigante', 'chefao']],
     ['Crias e pedaços', ['cria', 'broto']],
   ];
+  // inimigos de evento: o grupo só aparece durante o evento ou depois de abater um deles
+  const EVENT_TYPES = ['fantasiado', 'mula', 'bruxa', 'lobisomem', 'dama', 'saci', 'boitata', 'ilusionista', 'necromante', 'breu'];
+  const groups = () => { const ev = EVENT_TYPES.filter(t => (typeof Season !== 'undefined' && Season.current() === ZTYPES[t].season) || ((S && S.meta && S.meta.stats && S.meta.stats.zk && S.meta.stats.zk[t]) || 0) > 0);
+    return ev.length ? [...BASE_GROUPS, ['🎃 Eventos', ev]] : BASE_GROUPS; };
   const TIERS = { common: [1, 10, 50, 100], boss: [1, 3, 10, 10] };
 
   // glossário: o que dá para descobrir (a ordem é a da lista)
@@ -67,7 +81,7 @@ const Codex = (() => {
   const G = () => S.meta.glos || (S.meta.glos = {});
   // o que você já viu na janela: fichas (nível por tipo) e descobertas. O resto ganha "NOVO" e a bolinha no botão
   const SEEN = () => S.meta.cxSeen || (S.meta.cxSeen = { z: {}, g: {} });
-  const ALL = () => GROUPS.flatMap(g => g[1]);
+  const ALL = () => groups().flatMap(g => g[1]);
   const newZ = t => level(t) > (SEEN().z[t] || 0);
   const newG = id => G()[id] && !SEEN().g[id];
   const hasNew = () => ALL().some(newZ) || Object.keys(GLOS).some(newG);
@@ -165,7 +179,7 @@ const Codex = (() => {
     const sec = (title, rows) => `<section class="cx-sts"><h4>${title}</h4>${rows.join('')}</section>`;
     const Df = DIFFS[S.diff] || DIFFS.normal;
     const achDone = ACH.filter(a => m.ach[a.id]).length;
-    const all = GROUPS.flatMap(g => g[1]), seen = all.filter(t => level(t)).length;
+    const all = groups().flatMap(g => g[1]), seen = all.filter(t => level(t)).length;
     const glos = Object.keys(GLOS).filter(id => G()[id]).length;
     const mem = typeof Story !== 'undefined' ? Story.list() : [];
     const skins = (typeof WSkins !== 'undefined' ? WSkins.DEFS.filter(d => WSkins.owned(d.id)).length : 0) + ((m.osk && m.osk.own && m.osk.own.length) || 0);
@@ -219,9 +233,9 @@ const Codex = (() => {
   }
 
   function beastHtml() {
-    const all = GROUPS.flatMap(g => g[1]), seen = all.filter(t => level(t)).length;
+    const all = groups().flatMap(g => g[1]), seen = all.filter(t => level(t)).length;
     return `<p class="hint">Abata inimigos para revelar a ficha de cada um. <b>${seen}/${all.length}</b> descobertos.</p>
-      <div class="cx-wrap"><div class="cx-list">${GROUPS.map(([nome, ks]) => `<h4>${nome}</h4><div class="cx-grid">${ks.map(card).join('')}</div>`).join('')}</div>
+      <div class="cx-wrap"><div class="cx-list">${groups().map(([nome, ks]) => `<h4>${nome}</h4><div class="cx-grid">${ks.map(card).join('')}</div>`).join('')}</div>
       <div class="cx-side" id="cx-side">${detail(sel)}</div></div>`;
   }
 

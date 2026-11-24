@@ -5,6 +5,7 @@ function expReturn(e) {
   let dead = 0;
   for (let i = 0; i < e.n; i++) if (Math.random() < expRisk(e.loc)) dead++;
   const back = e.n - dead;
+  if (back > 0) { Goals.count('exps'); Goals.check(); }
   const scale = expLootScale();
   const got = [];
   for (const r in L.loot) {

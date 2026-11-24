@@ -152,20 +152,34 @@ h3 { margin: 14px 0 8px; font-size: 13px; text-transform: uppercase; letter-spac
   color: var(--muted);
   position: relative;
   white-space: nowrap;
-  transition: background 0.15s, color 0.15s;
+  transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.15s;
 }
-.tab:hover:not(:disabled) { background: #222822; color: var(--text); border-color: #3a443a; }
+/* faixa verde no topo: cresce do centro quando a aba é escolhida e "respira" devagar enquanto ela está aberta */
+.tab::before {
+  content: ''; position: absolute; top: 0; left: 6px; right: 6px; height: 3px; border-radius: 0 0 3px 3px;
+  background: var(--accent); opacity: 0; transform: scaleX(0); pointer-events: none;
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s;
+}
+.tab:hover:not(:disabled):not(.active) { background: #222822; color: var(--text); border-color: #3a443a; transform: translateY(-1px); }
 .tab.active {
   z-index: 1;
   margin-bottom: -1px;                     /* cobre a linha de baixo: a aba "encaixa" no painel */
   padding-bottom: 9px;
   color: var(--accent);
   font-weight: 700;
-  background: var(--panel);
+  background: linear-gradient(to bottom, rgba(143, 209, 79, 0.09), rgba(143, 209, 79, 0) 70%), var(--panel);
   border-color: #4c6a38;
-  box-shadow: inset 0 3px 0 var(--accent);
+  box-shadow: 0 -3px 12px -6px rgba(143, 209, 79, 0.55);
 }
-.tab.active:hover:not(:disabled) { background: var(--panel); color: var(--accent); border-color: #5a7d42; }
+.tab.active::before { opacity: 1; transform: scaleX(1); animation: tabGlow 3.2s ease-in-out 0.3s infinite; }
+@keyframes tabGlow { 50% { box-shadow: 0 0 7px 1px rgba(143, 209, 79, 0.65); } }
+/* troca de aba: o conteúdo entra com um fade e desliza um pouco, do lado da aba clicada (--slide, em ui.js) */
+.panes > .pane.active { animation: paneIn 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes paneIn { from { opacity: 0; transform: translateX(var(--slide, 0px)); } }
+@media (prefers-reduced-motion: reduce) {
+  .tab, .tab::before { transition: none; }
+  .tab.active::before, .panes > .pane.active { animation: none; }
+}
 /* aba recém-liberada: brilha até ser aberta */
 .tab.is-new { color: #ffe066; animation: tabNew 1.4s ease-in-out infinite; }
 .tab.is-new::after { content: 'NOVO'; position: absolute; top: 2px; right: 4px; padding: 0 4px; font-size: 8.5px; font-weight: 800; line-height: 13px; color: #1a1400; background: #ffd84a; border-radius: 3px; }
@@ -329,7 +343,7 @@ button.cashbtn:hover:not(:disabled) { background: #28603e; border-color: #6fe39a
 .bar.mini { height: 5px; margin: 4px 0 2px; }
 .row.ach.unlocked .bar.mini > div, .row.ach.claimed .bar.mini > div { background: #f3d36a; }
 
-.panes { flex: 1; min-height: 0; overflow-y: auto; padding: 10px; }
+.panes { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 10px; }   /* x: o deslize da troca de aba não cria barra */
 .pane { display: none; }
 .pane.active { display: block; }
 
@@ -1125,7 +1139,7 @@ table.keys .hk { color: var(--text); }
 
 /* caixas de heróis */
 .champ-boxes { align-items: center; margin: 6px 0; }
-.box-anim { --bc: #e8e8e8; position: relative; overflow: hidden; text-align: center; padding: 6px 0; user-select: none; }
+.box-anim { --bc: #e8e8e8; position: relative; overflow: hidden; text-align: center; padding: 6px 0 14px; user-select: none; }
 .box-anim.lv2 { --bc: #8fc8ff; }
 .box-anim.lv3 { --bc: #ffd84a; }
 .box-stage { position: relative; width: 150px; height: 120px; margin: 0 auto; display: flex; align-items: center; justify-content: center; cursor: pointer; }
@@ -1179,7 +1193,7 @@ table.keys .hk { color: var(--text); }
 .box-anim.opened .box-stage { height: 78px; transform: scale(0.72); }
 .box-anim.opened .box-stars { min-height: 30px; font-size: 24px; }
 /* cartas de prêmio: todas do mesmo tamanho, viradas ao sair da caixa e giradas uma a uma */
-.box-items { display: grid; grid-template-columns: repeat(auto-fit, 112px); justify-content: center; gap: 10px; margin-top: 10px; }
+.box-items { display: grid; grid-template-columns: repeat(auto-fit, 112px); justify-content: center; gap: 10px; margin: 10px 0 18px; }
 .bx-card { --rc: #8a8f99; width: 112px; height: 160px; opacity: 0; animation: bxDeal 0.45s cubic-bezier(.2, .9, .3, 1.2) forwards; animation-delay: calc(var(--i) * 70ms); }
 .bx-card.feature { grid-column: 1 / -1; justify-self: center; width: 240px; height: 196px; }
 /* virar: a carta fecha na horizontal (flip) e reabre já mostrando a frente (up) */
@@ -1822,3 +1836,87 @@ button.danger-solid:hover:not(:disabled) { background: #c23a30; border-color: #f
 .cx-st span { color: var(--muted); }
 .cx-st b { text-align: right; font-variant-numeric: tabular-nums; }
 .cx-top { margin-top: 10px; }
+/* objetivos da cidade (goals.js), na aba Evacuar */
+.goals { display: grid; gap: 8px; }
+.goal .stat { margin: 0; }
+.goal .bar { margin-top: 3px; }
+.goal.done .stat span:first-child { color: var(--text); }
+.goal.failed { opacity: 0.6; }
+.goal small.hint { display: block; margin-top: 2px; }
+.goals > .hint { margin: 2px 0 0; }
+/* selo do evento sazonal (season.js), no topo, ao lado dos recursos */
+.season-pill { display: flex; align-items: center; padding: 3px 10px; border-radius: 999px; border: 1px solid #6a3a14; background: linear-gradient(90deg, #2a160a, #1e1226);
+  color: #ffb04a; font-size: 12px; white-space: nowrap; box-shadow: 0 0 10px rgba(255,138,26,0.18); }
+.season-pill b { color: #fff0c8; }
+.season-pill[hidden] { display: none; }
+@media (max-width: 900px) { .season-pill .sp-name { display: none; } }
+/* dica ao passar o mouse (tooltip.js): o estilo do jogo no lugar da caixinha do navegador */
+.game-tip { position: fixed; z-index: 9999; max-width: 280px; padding: 7px 10px; pointer-events: none; white-space: pre-line;
+  font-size: 12px; line-height: 1.45; color: var(--text); background: rgba(16, 18, 14, 0.96); border: 1px solid #5a5e3a; border-radius: 8px;
+  box-shadow: 0 6px 18px #000a, inset 0 1px 0 rgba(255, 255, 255, 0.04); }
+.game-tip[hidden] { display: none; }
+.game-tip.in { animation: gameTipIn 0.12s ease-out; }
+@keyframes gameTipIn { from { opacity: 0; transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .game-tip.in { animation: none; } }
+/* aviso do evento sazonal no menu principal */
+.mm-season { width: fit-content; margin-top: 8px; padding: 3px 10px; border: 1px solid #6a3a14; border-radius: 999px; background: linear-gradient(90deg, #2a160a, #1e1226);
+  color: #ffb04a; font: 700 12px var(--mono); letter-spacing: 1px; text-transform: uppercase; box-shadow: 0 0 10px rgba(255,138,26,0.18); }
+.mm-season b { color: #fff0c8; }
+/* 🎃 Barraca do evento (Loja › sub-aba do evento) */
+.subtab.season-sub { border-color: #6a3a14; color: #ffb04a; }
+.subtab.season-sub.active { background: linear-gradient(90deg, #ff8a1a, #c05a10); color: #1b0e02; border-color: #ff8a1a; }
+.shop-wallet .w-season { color: #ffb04a; }
+.shop-wallet .w-season[hidden] { display: none; }
+.season-shop-head { display: grid; gap: 4px; margin: 4px 0 6px; padding: 10px 12px; border: 1px solid #6a3a14; border-radius: 8px;
+  background: linear-gradient(120deg, #2a160a, #1e1226); }
+.season-shop-head b { color: #ffb04a; font-size: 15px; }
+.season-shop-head span { color: #c9b8a8; font-size: 12.5px; }
+.subtab[hidden] { display: none; }
+#shop-tabs.has-season .shop-wallet { grid-column: 1 / span 3; }
+/* metas do evento, no topo da Barraca */
+.season-goals { display: grid; gap: 6px; margin: 4px 0 8px; padding: 8px 10px; border: 1px solid #4a2a14; border-radius: 8px; background: #1a120e; }
+.season-goals h3 { margin: 0 0 2px; color: #ffb04a; }
+.sg-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: 13px; }
+.sg-row .bar { grid-column: 1 / -1; }
+.sg-row .sg-v { color: var(--muted); font-variant-numeric: tabular-nums; }
+.sg-row.done span:first-child { color: var(--text); }
+.sg-row.done .sg-v { color: #8fd14f; }
+.sg-prize { margin: 4px 0 0; font-size: 12.5px; color: #c9b8a8; }
+.sg-prize.got { color: #ffb04a; }
+.season-goals > button { justify-self: start; }
+/* prêmios do Halloween: selo com título (e moldura de abóboras) no menu principal, título no Hall da Fama */
+.mm-badge { position: relative; width: fit-content; margin-top: 10px; display: grid; gap: 2px; padding: 6px 12px; border-radius: 8px; background: #140e12cc; }
+.mm-badge b { font: 700 15px var(--mono); color: #f0e8dc; letter-spacing: 1px; }
+.mm-badge small { font: 700 11px var(--mono); color: #ffb04a; letter-spacing: 0.5px; }
+.mm-badge.hw-frame { padding: 10px 16px; border: 3px solid #e07820; box-shadow: inset 0 0 0 2px #2a1a0a, inset 0 0 14px rgba(255,138,26,0.25), 0 0 12px rgba(180,108,255,0.25); }
+.mm-badge .fc { position: absolute; font-size: 13px; line-height: 1; }
+.mm-badge .tl { top: -8px; left: -8px; } .mm-badge .tr { top: -8px; right: -8px; } .mm-badge .bl { bottom: -7px; left: -7px; } .mm-badge .br { bottom: -7px; right: -7px; }
+.hall-evt { color: #ffb04a; font-weight: 700; }
+/* escolha do prêmio final do evento: cartões com prévia, em grade */
+.prize-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.prize-card { border-color: #6a4a14; }
+.prize-card canvas { width: 100%; height: auto; image-rendering: pixelated; }
+
+/* ---------- Diário do Abrigo (login diário, daily.js) ---------- */
+.hub-btn.daily { color: #ffd27a; border-color: rgba(255, 200, 110, 0.55); background: linear-gradient(180deg, rgba(255, 200, 110, 0.14), rgba(255, 200, 110, 0.04)); }
+.cal { display: grid; gap: 10px; padding: 12px; border-radius: 10px; background: var(--panel); border: 1px solid var(--border); }
+.cal.ev { background: linear-gradient(160deg, #24140c, #1a1220 70%); border-color: #6a3a14; box-shadow: 0 0 24px rgba(255, 138, 26, 0.12); }
+.cal-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
+.cal.ev .cal-head span:first-child { color: #ffb04a; }
+.cal-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.cd { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 8px 2px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--border); text-align: center; min-width: 0; }
+.cd-n { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.cd-i { font-size: 22px; line-height: 1.2; }
+.cd-t { font-size: 11px; line-height: 1.25; overflow-wrap: anywhere; }
+.cd small { font-size: 10px; color: #ffb04a; }
+.cd.done { opacity: 0.5; }
+.cd.done .cd-i { color: var(--good); }
+.cd.now { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset, 0 0 12px rgba(143, 209, 79, 0.3); animation: cdPulse 1.6s ease-in-out infinite; }
+.cal.ev .cd.now { border-color: #ff8a1a; box-shadow: 0 0 0 1px #ff8a1a inset, 0 0 12px rgba(255, 138, 26, 0.35); }
+.cd.big { background: #2a2418; }
+.cal.ev .cd.big { background: #2a1a0e; }
+.cd.big .cd-i { font-size: 28px; }
+.cal-msg { margin: 0; }
+@keyframes cdPulse { 50% { transform: translateY(-2px); } }
+@media (max-width: 560px) { .cal-days { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .cd.now { animation: none; } }

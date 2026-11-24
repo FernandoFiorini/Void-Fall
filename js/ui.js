@@ -119,6 +119,10 @@ function buildUI() {
   const TAB_KEY = 'ultimoAbrigo.tab';
   const showTab = name => {
     if (!Unlocks.tab(name)) name = 'equipe';
+    // o conteúdo novo desliza a partir do lado da aba clicada (direita → vem da direita)
+    const tabs = [...document.querySelectorAll('.side > .tabs .tab')], i = t => tabs.findIndex(b => b.dataset.tab === t);
+    const panes = document.querySelector('.panes');
+    if (panes && curTab && curTab !== name) panes.style.setProperty('--slide', `${i(name) >= i(curTab) ? 14 : -14}px`);
     document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
     document.querySelectorAll('[data-hub]').forEach(b => b.classList.toggle('active', b.dataset.hub === name));
     document.querySelectorAll('.pane').forEach(p => p.classList.toggle('active', p.dataset.pane === name));
@@ -176,6 +180,7 @@ function buildUI() {
   $('btn-settings').onclick = openSettings;
   $('btn-locker').onclick = () => showLocker('armas');
   $('btn-codex').onclick = () => Codex.open();
+  $('btn-daily').onclick = () => Daily.open();
   actions.lwSkin = k => showLocker('armas', k);
   $('btn-speed').onclick = () => { Settings.set('speed2x', !Settings.get('speed2x')); render(); };
   applyBodyPrefs();
@@ -186,6 +191,13 @@ function buildUI() {
   Tutorial.setup();
   listeners.push((t, d) => {
     if (t === 'waveStart' && atCap(d.n)) capNotice(d.n);
+    if (t === 'seasonGoal') {
+      const k = Season.current(), Sx = k && SEASONS[k];
+      if (Sx) toast({ icon: Sx.icon, label: d.all ? 'Todas as metas do evento!' : 'Meta do evento cumprida', name: `${d.icon} ${d.txt}`,
+        desc: `+${d.coin} ${Sx.coin.icon} ${Sx.coin.nome}.${d.all ? ' Escolha o seu prêmio final na 🎃 Barraca!' : ''}`, btn: 'Ver na Barraca', onBtn: () => openShop('evento') });
+    }
+    if (t === 'goalDone' && !simulating) toast({ icon: '🎯', label: 'Objetivo da cidade cumprido', name: `${d.icon} ${d.txt}`,
+      desc: `+${Math.round(HOPE_GOAL * 100)}% de ✨ Esperança quando você evacuar desta cidade.`, btn: 'Ver objetivos', onBtn: () => openTab('evacuacao') });
     if (t !== 'waveEnd') return;
     if (d.n === EVAC_WAVE) heliPrompt();
     else if (d.n > EVAC_WAVE && (d.n - EVAC_WAVE) % EVAC_REMIND === 0) evacRemind(d.n);
@@ -293,7 +305,7 @@ function render() {
   const evTab = document.querySelector('.tab[data-tab="evacuacao"]');
   if (evTab) evTab.classList.toggle('evac-ready', hopeGain() > 0 && !evTab.classList.contains('is-new'));
   // bolinhas de novidade nos botões do topo
-  for (const [id, on] of [['btn-codex', Codex.hasNew()], ['btn-locker', typeof lockerNew === 'function' && lockerNew()]]) {
+  for (const [id, on] of [['btn-daily', Daily.ready()], ['btn-codex', Codex.hasNew()], ['btn-locker', typeof lockerNew === 'function' && lockerNew()]]) {
     const b = $(id);
     if (b.classList.contains('has-new') !== on) { b.classList.toggle('has-new', on); b.querySelector('.hub-dot').hidden = !on; }
   }
@@ -482,12 +494,15 @@ function render() {
     : '<div class="desc">Nenhuma expedição em andamento.</div>';
 
   const hp = hopeParts(), g = hp.total, pc = v => Math.round(v * 100);
+  const gk = JSON.stringify([S.goals, S.gc, S.best, S.bossKills, S.survivors]);   // só redesenha os objetivos quando algo muda
+  if ($('city-goals') && $('city-goals').dataset.k !== gk) { $('city-goals').dataset.k = gk; $('city-goals').innerHTML = Goals.html(); }
   $('prestige').innerHTML = `
     <div class="stat"><span>Cidade atual</span><span>${S.meta.city}</span></div>
     <div class="stat"><span>Esperança disponível</span><span>✨ ${S.meta.hope}</span></div>
     ${g ? `<div class="stat" title="Quanto mais longe você chegar nesta cidade, mais Esperança leva"><span>Melhor onda nesta cidade</span><span>${S.best}</span></div>
     <div class="stat" title="+${pc(HOPE_SURV)}% de Esperança por sobrevivente vivo no helicóptero (até +${pc(HOPE_SURV_MAX)}%)"><span>👥 Sobreviventes embarcando (${S.survivors})</span><span>+${pc(hp.surv)}% ✨${hp.surv >= HOPE_SURV_MAX ? ' (máx.)' : ''}</span></div>
-    <div class="stat" title="+${pc(HOPE_BOSS)}% de Esperança por chefe derrotado neste abrigo (até +${pc(HOPE_BOSS_MAX)}%)"><span>👹 Chefes derrotados aqui (${S.bossKills || 0})</span><span>+${pc(hp.boss)}% ✨${hp.boss >= HOPE_BOSS_MAX ? ' (máx.)' : ''}</span></div>` : ''}
+    <div class="stat" title="+${pc(HOPE_BOSS)}% de Esperança por chefe derrotado neste abrigo (até +${pc(HOPE_BOSS_MAX)}%)"><span>👹 Chefes derrotados aqui (${S.bossKills || 0})</span><span>+${pc(hp.boss)}% ✨${hp.boss >= HOPE_BOSS_MAX ? ' (máx.)' : ''}</span></div>
+    <div class="stat" title="+${pc(HOPE_GOAL)}% de Esperança por objetivo da cidade cumprido"><span>🎯 Objetivos cumpridos (${Goals.done()}/${Goals.list().length})</span><span>+${pc(hp.goals)}% ✨</span></div>` : ''}
     <div class="stat"><span>Bônus de produção permanente</span><span>+${hopePct()}%</span></div>
     <div class="stat"><span>Desafios desta cidade</span><span>${S.mods.length ? S.mods.map(k => `<span title="${MODS[k].nome}: ${MODS[k].desc}">${MODS[k].icon}</span>`).join(' ') + ` (+${Math.round(modBonus() * 100)}% ✨)` : 'nenhum'}</span></div>`;
   $('btn-evac').textContent = g ? `🚁 Evacuar (+${g} ✨ Esperança)` : `🔒 Sobreviva até a onda ${EVAC_WAVE} para evacuar`;
@@ -511,6 +526,27 @@ function render() {
   $('tb-evacuacao').classList.add('gold');
   $('tb-loja').textContent = `💵 ${S.meta.cash}`;
   $('tb-caps').textContent = `🏷️ ${(S.meta.champ && S.meta.champ.caps) || 0}`;
+  // selo do evento sazonal (season.js): só aparece durante o evento
+  const seasonEl = $('season-pill'), seasonHtml = Season.pill();
+  if (seasonEl && seasonEl.dataset.k !== seasonHtml) { seasonEl.dataset.k = seasonHtml; seasonEl.innerHTML = seasonHtml; seasonEl.hidden = !seasonHtml; }
+  // 🎃 Barraca do evento na Loja: a sub-aba só existe durante o evento
+  const sk = Season.current(), sTab = $('season-subtab');
+  if (sTab) {
+    sTab.hidden = !sk;
+    $('shop-tabs').classList.toggle('has-season', !!sk);
+    if (!sk && sTab.classList.contains('active')) document.querySelector('#shop-tabs .subtab[data-sub="skins"]').click();
+    $('shop-season').hidden = !sk;
+    if (sk) {
+      const coin = Season.coin(), Sx = SEASONS[sk];
+      $('shop-season').innerHTML = `${Sx.coin.icon} <b>${fmt(coin)}</b> <small>${Sx.coin.nome}</small>`;
+      // selo: quantas coisas do evento dá para comprar agora
+      const can = [...WSkins.DEFS.filter(d => d.season === sk && !WSkins.owned(d.id) && coin >= WSkins.PRICE[d.rar]),
+        ...Object.values(OSkins.CATS).flat().filter(d => d.season === sk && !OSkins.owned(d.id) && coin >= OSkins.PRICE[d.rar])].length;
+      $('sb-evento').textContent = can || '';
+      const pane = $('season-shop');
+      if (pane && pane.offsetParent) WSkins.renderSeasonShop(pane);
+    }
+  }
 
   const toClaim = ACH.filter(a => S.meta.ach[a.id] === 'unlocked');
   const done = ACH.filter(a => S.meta.ach[a.id]).length;
@@ -782,7 +818,7 @@ function showReturn(r) {
     <p class="hint">Fora por ${fmtTime(r.away)} · produção registrada: ${fmtTime(r.el)}.` +
     (r.lost > 60 ? ` <b class="warn-text">${fmtTime(r.lost)} foram perdidas:</b> a produção offline vai só até ${fmtTime(OFFLINE_MAX)}. Volte antes para não perder nada.` : '') +
     ` Sem você, as hordas não atacam e ninguém consome nada: o abrigo continua de onde parou.</p>`;
-  openDialog({ title: '⏳ Bem-vindo de volta', body, cancel: 'Continuar' });
+  openDialog({ title: '⏳ Bem-vindo de volta', body, cancel: 'Continuar', onClose: () => Daily.maybe() });   // depois, o Diário do dia
 }
 
 function openDialog(o) {

@@ -18,6 +18,14 @@ const VFILTERS = {
     svg: 'sangue', vig: 0.5, grain: 0.06 },
   camera:   { icon: '📼', nome: 'Câmera de segurança', diff: 'apocalipse', desc: 'Gravação de uma câmera de vigilância: cinza azulado, chiado, ● REC e o relógio na tela',
     svg: 'camera', css: 'contrast(1.15) brightness(1.08)', lines: 0.22, vig: 0.7, grain: 0.09, rec: true },
+  // prêmios do evento de Halloween (season: liberados ao completar as metas do evento) · vigC: cor da vinheta
+  // flicker: a imagem tremula · scratch: riscos de película
+  hw_abobora: { icon: '🎃', nome: 'Lanterna de Abóbora', season: 'halloween', desc: 'Tudo puxado para o laranja de vela, com as bordas da tela em roxo, como se você olhasse de dentro de uma abóbora entalhada',
+    css: 'sepia(0.35) saturate(1.6) hue-rotate(-12deg) contrast(1.08)', vig: 0.7, vigC: '40,0,50', grain: 0.04 },
+  hw_terror: { icon: '🎞️', nome: 'Filme de Terror Antigo', season: 'halloween', desc: 'Preto e branco de alto contraste, granulado, com riscos de película e a imagem tremulando, como um filme de monstro dos anos 30',
+    css: 'grayscale(1) contrast(1.35) brightness(0.95)', vig: 0.75, grain: 0.12, flicker: true, scratch: true },
+  hw_sangue: { icon: '🌑', nome: 'Lua de Sangue', season: 'halloween', desc: 'A noite inteira tingida de vermelho, como sob um eclipse',
+    css: 'sepia(0.6) saturate(2.2) hue-rotate(-40deg) brightness(0.9) contrast(1.1)', vig: 0.6, vigC: '60,0,0' },
 };
 
 const VFilter = (() => {
@@ -27,8 +35,12 @@ const VFilter = (() => {
     const p = typeof Profile !== 'undefined' ? Profile.get() : null;
     return p ? Math.max(-1, ...(p.winners || []).filter(w => DIFFS[w.d]).map(w => diffRank(w.d))) : -1;
   };
-  const unlocked = k => !!VFILTERS[k] && (debugAll || !VFILTERS[k].diff || bestWin() >= rank(k));
-  const how = k => { const d = VFILTERS[k].diff; return d ? `Vença no ${DIFFS[d].icon} ${DIFFS[d].nome} (ou numa dificuldade maior)` : ''; };
+  // filtros de evento (season): liberados para quem completou as metas daquele evento
+  const unlocked = k => !!VFILTERS[k] && (debugAll || (VFILTERS[k].season ? typeof Season !== 'undefined' && Season.completed(VFILTERS[k].season)
+    : !VFILTERS[k].diff || bestWin() >= rank(k)));
+  const how = k => { const F = VFILTERS[k], d = F.diff;
+    if (F.season) return `Complete as metas do evento ${SEASONS[F.season].icon} ${SEASONS[F.season].nome}`;
+    return d ? `Vença no ${DIFFS[d].icon} ${DIFFS[d].nome} (ou numa dificuldade maior)` : ''; };
   // o que está valendo: a escolha das Configurações, se estiver liberada
   const current = () => { const k = Settings.get('vfilter'); return k && unlocked(k) ? k : 'none'; };
 
@@ -79,7 +91,7 @@ const VFilter = (() => {
     if (F.vig) {
       const r = Math.hypot(w, h) / 2, gr = g.createRadialGradient(w / 2, h / 2, r * 0.45, w / 2, h / 2, r);
       gr.addColorStop(0, 'rgba(0,0,0,0)');
-      gr.addColorStop(1, `rgba(0,0,0,${F.vig})`);
+      gr.addColorStop(1, `rgba(${F.vigC || '0,0,0'},${F.vig})`);
       g.fillStyle = gr; g.fillRect(0, 0, w, h);
     }
     cache = c; cacheKey = key;
@@ -101,6 +113,9 @@ const VFilter = (() => {
       }
     }
     ctx.drawImage(layer(k, w, h, px), 0, 0);
+    // filme antigo: a imagem tremula de vez em quando e passam riscos verticais de película
+    if (F.flicker && !Settings.get('reduceFx') && Math.random() < 0.06) { ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.fillRect(0, 0, w, h); }
+    if (F.scratch && !Settings.get('reduceFx') && Math.random() < 0.3) { ctx.fillStyle = 'rgba(230,230,230,0.22)'; ctx.fillRect(Math.floor(Math.random() * w), 0, Math.max(1, Math.round(px * 0.5)), h); }
     if (F.rec) {   // câmera de segurança: ● REC piscando e a data/hora da gravação
       const fs = Math.max(9, Math.round(Math.min(w, h * 2.4) / 46)), m = Math.round(fs * 0.9), now = new Date();
       ctx.font = `bold ${fs}px monospace`; ctx.textBaseline = 'top';

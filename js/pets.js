@@ -183,6 +183,10 @@ const Pets = (() => {
   const CAT = { c: [206, 130, 58], d: [150, 86, 36], l: [236, 200, 160] };
   const GSD = { c: [176, 124, 62], k: [42, 36, 32], l: [210, 170, 110] };
   const EYE = [20, 18, 16], NOSE = [30, 20, 20];
+  // prêmio do evento de Halloween (Configurações › Visual): gato preto de chapéu de bruxa e pastor com capa de vampiro
+  const BLACK_CAT = { c: [34, 32, 40], d: [18, 16, 22], l: [64, 60, 72] }, WITCH = [70, 34, 100], CAPE = [130, 16, 28];
+  const costume = () => typeof Season !== 'undefined' && Season.completed('halloween') && Settings.get('hwPetCostume');
+  const witchHat = (P, dx, dy) => { P(dx - 1, dy, 5, 1, WITCH); P(dx, dy - 2, 3, 2, WITCH); P(dx + 1, dy - 3, 1, 1, WITCH); P(dx, dy, 3, 1, [200, 160, 60]); };
 
   function drawPet(s, A) {
     const f = s.face, x = Math.round(s.x), y = Math.round(s.y);
@@ -204,21 +208,24 @@ const Pets = (() => {
       if (s.bark > 0 && Math.sin(t * 14) > 0) P(7, -5, 2, 1, [120, 40, 40]);
       P(-6, -6 - wag, 2, 1, C.c); P(-6, -7 - wag, 1, 1, C.c);
     } else if (s.k === 'gato') {
-      const C = CAT;
+      const dress = costume(), C = dress ? BLACK_CAT : CAT;
       if (s.pose === 'lie') {
         P(-3, -3, 7, 3, C.c); P(-2, -3, 1, 1, C.d); P(0, -3, 1, 1, C.d); P(2, -4, 3, 3, C.c); P(2, -5, 1, 1, C.c); P(4, -5, 1, 1, C.c);
         P(-4, -1, 7, 1, C.d);
+        if (dress) witchHat(P, 2, -6);
         return;
       }
       [-3, -1, 1, 3].forEach((lx, i) => P(lx, -2, 1, 2 - lift(i), C.c));
       P(-3, -4, 7, 2, C.c); P(-2, -4, 1, 1, C.d); P(0, -4, 1, 1, C.d); P(-2, -2, 5, 1, C.l);
       P(3, -6, 3, 3, C.c); P(3, -7, 1, 1, C.c); P(5, -7, 1, 1, C.c); P(5, -5, 1, 1, [70, 160, 70]); P(6, -4, 1, 1, C.l);
       P(-4, -7, 1, 4, C.c); P(-5 + wag, -8, 1, 1, C.d);
+      if (dress) { P(5, -5, 1, 1, [255, 200, 40]); witchHat(P, 3, -8); }
     } else {
-      const C = GSD;
+      const C = GSD, dress = costume();
       if (s.pose === 'lie') {
         P(-5, -4, 11, 4, C.c); P(-4, -4, 8, 2, C.k); P(5, -6, 4, 4, C.c); P(9, -5, 2, 2, C.k); P(5, -8, 1, 2, C.k); P(7, -8, 1, 2, C.k); P(7, -5, 1, 1, EYE);
         P(-8, -2, 3, 1, C.k);
+        if (dress) { P(-5, -5, 9, 2, CAPE); P(3, -6, 2, 1, CAPE); }
         return;
       }
       [-5, -3, 3, 5].forEach((lx, i) => P(lx, -3, 1, 3 - lift(i), C.c));
@@ -226,6 +233,7 @@ const Pets = (() => {
       P(5, -10, 4, 4, C.c); P(9, -9, 2, 2, C.k); P(10, -9, 1, 1, NOSE); P(5, -12, 1, 2, C.k); P(7, -12, 1, 2, C.k); P(7, -9, 1, 1, EYE);
       P(5, -7, 1, 2, [70, 100, 60]);
       P(-8, -7 + (s.lunge > 0 ? 0 : wag), 3, 1, C.k); P(-9, -6, 1, 2, C.k);
+      if (dress) { P(-6, -8, 9, 3, CAPE); P(-7, -6 + wag, 2, 3, CAPE); P(3, -8, 2, 1, CAPE); }
     }
   }
 

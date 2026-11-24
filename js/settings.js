@@ -14,6 +14,11 @@ const Settings = (() => {
     reduceFx: false, noShake: false, colorblind: false,
     blood: true,           // sangue e mutilação (corpos se despedaçando)
     vfilter: 'none',       // filtro visual (js/vfilter.js): crt | sepia | noturna | sangue | camera
+    // prêmios do evento de Halloween (valem para quem completou as metas do evento; Season.completed)
+    hwPumpkins: true, hwLights: true, hwWebs: true,   // decoração do abrigo
+    hwBat: true, hwCrow: true, hwPetCostume: true,    // pets enfeite e fantasias dos pets
+    killFx: 'none',                                   // efeito de abate: none | morcegos | fantasma
+    hwTitle: true, hwFrame: true,                     // título e moldura no menu e no Hall da Fama
   };
   const v = { ...DEF };
   // preferências de áudio da 1.01 e anteriores
@@ -37,6 +42,14 @@ const MUSIC_STYLES = {
   classic: { nome: 'Clássica', desc: 'Violões e pads suaves de dia, cordas tensas à noite' },
   synth:   { nome: 'Synthwave', desc: 'Sintetizadores dos anos 80: calmo de dia, darksynth à noite' },
   terror:  { nome: 'Terror', desc: 'Caixinha de música e drones de dia, batidas industriais e coração acelerado à noite' },
+  // prêmio do evento de Halloween: só aparece para quem completou as metas do evento (Season.completed)
+  bruxas:  { nome: '🎃 Noite das Bruxas', desc: 'Caixinha Assombrada de dia e Órgão do Conde à noite (prêmio do evento de Halloween)', season: 'halloween' },
+};
+// efeito de abate (prêmio do evento de Halloween): o que sai do zumbi comum quando ele morre
+const KILL_FX = {
+  none:     { nome: 'Nenhum', desc: 'O abate de sempre' },
+  morcegos: { nome: '🦇 Revoada de morcegos', desc: 'O zumbi se desfaz numa revoada de morcegos que sobe e some' },
+  fantasma: { nome: '👻 Fantasminha', desc: 'Um fantasminha de lençol sai do zumbi e sobe flutuando' },
 };
 const SCENE_STYLES = {
   auto:    { nome: 'Automático', desc: 'Combina com o estilo da música' },
@@ -59,7 +72,8 @@ function applyBodyPrefs() {
 // ---------- janela de configurações ----------
 function openSettings() {
   const inGame = typeof S !== 'undefined' && S && Slots.ready;   // também abre pelo menu principal, sem jogo carregado
-  const seg = (key, opts) => `<div class="segs">${Object.entries(opts).map(([k, o]) => `
+  // opções de evento (season) só aparecem para quem completou aquele evento (ou se já estiverem escolhidas)
+  const seg = (key, opts) => `<div class="segs">${Object.entries(opts).filter(([k, o]) => !o.season || Settings.get(key) === k || (typeof Season !== 'undefined' && Season.completed(o.season))).map(([k, o]) => `
     <label class="seg" title="${o.desc}"><input type="radio" name="${key}" value="${k}" data-set="${key}" ${Settings.get(key) === k ? 'checked' : ''}><span>${o.nome}</span></label>`).join('')}</div>`;
   const check = (key, label, hint) => `
     <label class="opt"><input type="checkbox" data-set="${key}" ${Settings.get(key) ? 'checked' : ''}>
@@ -100,10 +114,23 @@ function openSettings() {
       <div class="opt-label">Estilo do cenário</div>
       ${seg('sceneStyle', SCENE_STYLES)}
       <div class="opt-label">Filtro visual</div>
-      <div class="segs vf-segs">${Object.entries(VFILTERS).map(([k, f]) => { const ok = VFilter.unlocked(k); return `
+      <div class="segs vf-segs">${Object.entries(VFILTERS).filter(([k, f]) => !f.season || VFilter.unlocked(k) || (typeof Season !== 'undefined' && Season.current() === f.season)).map(([k, f]) => { const ok = VFilter.unlocked(k); return `
         <label class="seg${ok ? '' : ' locked'}" title="${ok ? f.desc : '🔒 ' + VFilter.how(k)}"><input type="radio" name="vfilter" value="${k}" data-set="vfilter" ${VFilter.current() === k ? 'checked' : ''} ${ok ? '' : 'disabled'}><span>${ok ? f.icon : '🔒'} ${f.nome}</span></label>`; }).join('')}</div>
       <p class="hint"><span id="vf-desc">${VFILTERS[VFilter.current()].desc}.</span> Novos filtros são liberados ao encontrar a Cura: cada dificuldade vencida libera um.</p>
       ${check('blood', 'Sangue e mutilação', 'Sangue no cenário e zumbis se despedaçando ao morrer. Desligado, os zumbis só caem e os impactos levantam poeira.')}
+      ${typeof Season !== 'undefined' && Season.completed('halloween') ? `
+      <div class="opt-label">🎃 Prêmios do Halloween</div>
+      <p class="hint">Você completou o evento Noite das Bruxas: estes enfeites são seus para sempre. Ligue e desligue cada um.</p>
+      ${check('hwPumpkins', 'Abóboras no muro', 'Abóboras com vela em cima do muro, nos cantos do telhado e na porta')}
+      ${check('hwLights', 'Varal de luzes', 'Lâmpadas laranja e roxas do telhado até o muro, piscando')}
+      ${check('hwWebs', 'Teias e morcegos de papel', 'Teias nos cantos do abrigo e morcegos de papel pendurados no telhado')}
+      ${check('hwBat', 'Morcego de estimação', 'Voa em volta do telhado, perto do líder (só enfeite)')}
+      ${check('hwCrow', 'Corvo da lápide', 'Um corvo numa lápide no pátio, que dá pulinhos (só enfeite)')}
+      ${check('hwPetCostume', 'Fantasias dos pets', 'Chapéu de bruxa no gato e capa de vampiro no pastor alemão, se você tiver')}
+      ${check('hwTitle', 'Título do evento', 'Mostra "Sobrevivente da Noite das Bruxas" com o ano no menu e no Hall da Fama')}
+      ${check('hwFrame', 'Moldura de abóboras', 'Moldura laranja com abóboras e morcegos em volta do seu nome no menu')}
+      <div class="opt-label">Efeito de abate</div>
+      ${seg('killFx', KILL_FX)}` : ''}
 `)}
 
       ${pane('acess', `

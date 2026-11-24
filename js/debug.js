@@ -448,7 +448,7 @@ const Debug = (() => {
         return true;
       }, k ? `força um airdrop de ${AIRDROP.kinds[k].nome.toLowerCase()} (sem horda, começa uma)` : 'airdrop de tipo sorteado, como no jogo']]))],
       // chefe na hora: entra na horda atual ou começa uma horda com ele na frente
-      ['Chefes (aparecem agora)', Object.fromEntries([...BOSS_POOL, 'chefao'].map(t => ['boss_' + t, [`${ZTYPES[t].icon} ${ZTYPES[t].nome}`, () => {
+      ['Chefes (aparecem agora)', Object.fromEntries([...BOSS_POOL, 'chefao', ...Object.keys(ZTYPES).filter(k => ZTYPES[k].boss && ZTYPES[k].season)].map(t => ['boss_' + t, [`${ZTYPES[t].icon} ${ZTYPES[t].nome}`, () => {
         if (S.horde.active) Bosses.spawned(spawnZombie(t, S.horde));
         else { S.dbgBoss = t; hordeNow(); }
         note(`${ZTYPES[t].nome} chamado.`);
@@ -606,6 +606,37 @@ const Debug = (() => {
           return true;
         }, 'simula o 1º lugar se precisar e coloca a skin no líder'],
         podOff: ['Voltar ao ranking real', () => { Podium.debug = null; note('simulação desligada: vale o HALL_OF_FAME de verdade.'); }, 'skins e título voltam a seguir o Hall da Fama'],
+      }],
+    ]],
+    // eventos sazonais (season.js): ligar fora da data, ganhar moeda, forçar a noite especial e encerrar
+    ['evento', '🎃 Evento', [
+      ['Calendário (fica salvo neste navegador)', {
+        evOn: ['🎃 Forçar Halloween', () => {
+          Season.setForce('halloween'); render();
+          // fase 1: o que muda é o selo no topo, os Zumbis Fantasiados na horda e a Noite das Bruxas; o cenário decorado vem depois
+          if (S.horde.active && !S.horde.train) for (let i = 0; i < 4; i++) S.horde.queue.unshift('fantasiado');
+          toast({ icon: '🎃', label: 'Evento ligado (debug)', name: `${SEASONS.halloween.nome} até ${Season.until('halloween')}`,
+            desc: S.horde.active ? 'Selo no topo e 4 Zumbis Fantasiados entrando agora. Cada um solta 🍬.' : 'Selo no topo da tela. Os Zumbis Fantasiados aparecem na próxima horda (use "Próxima noite: Noite das Bruxas" para ver vários).' });
+          note(`evento ligado: ${SEASONS.halloween.nome} (até ${Season.until('halloween')}). Selo no topo; fantasiados nas hordas.`);
+          return true;
+        }, 'liga o evento mesmo fora de 20/10 a 03/11 (fecha o menu para você ver o selo no topo)'],
+        evOff: ['🌑 Encerrar evento agora', () => { Season.endNow(); note('evento desligado: a moeda que sobrou virou Tampinhas (veja o registro).'); }, 'como se o evento tivesse acabado: converte os Doces em 🏷️'],
+        evDate: ['📅 Seguir a data real', () => { Season.setForce(null); note(`seguindo a data do computador: ${Season.current() ? 'evento ativo' : 'nenhum evento agora'}.`); }, 'tira o forçado: liga e desliga pelo calendário'],
+      }],
+      ['Testes', {
+        evGoals: ['🎯 Cumprir as metas do evento', () => {
+          if (!Season.current()) { note('ligue o evento primeiro.'); return; }
+          const k = Season.current(); for (const g of SEASONS[k].goals) Season.count(g.k, g.n);
+          note('metas cumpridas (com os Doces de cada uma). Escolha o prêmio final na Loja › 🎃 Barraca.');
+        }, 'completa as 5 metas na hora, para testar o prêmio final'],
+        evBox: ['🎃 +1 Caixa de Abóbora', () => { Champions.addBox('abobora', 'Debug', null, { season: 'halloween' }); note('clique na caixa em cima do abrigo (fora da horda).'); }, 'a caixa do evento: fragmentos da Dona Zica e do Sebastião, Doces e às vezes uma skin'],
+        evCoin: ['🍬 +50 Doces', () => { if (!Season.current()) { note('ligue o evento primeiro.'); return; } Season.gain(50, 200, 120); note(`agora: ${Season.coin()} Doces.`); }, 'moeda do evento'],
+        evNight: ['🌙 Próxima noite: Noite das Bruxas', () => { if (!Season.current()) { note('ligue o evento primeiro.'); return; } S.pending = 'bruxas'; S.waveTimer = Math.min(S.waveTimer, 5); note('a próxima horda é a Noite das Bruxas (em 5s).'); }, 'muitos Zumbis Fantasiados, névoa roxa e Doces em dobro'],
+        dailyOpen: ['📅 Abrir o Diário', () => Daily.open(), 'a janela do login diário'],
+        dailyNext: ['⏭️ Diário: passar para amanhã', () => { Daily.dbgShift(1); Daily.open(); note(`relógio do Diário +${Daily.offset()} dia(s).`); }, 'avança 1 dia no relógio do Diário e abre a janela'],
+        dailyMiss: ['💤 Diário: ficar 3 dias fora', () => { Daily.dbgShift(3); Daily.open(); note('3 dias depois: a sequência espera no mesmo dia.'); }, 'testa a pausa (não zera)'],
+        dailyReset: ['↺ Diário: zerar', () => { Daily.dbgReset(); note('Diário de volta ao dia 1 e relógio real.'); }, 'volta ao dia 1 e tira o avanço de relógio'],
+        evRich: ['🧟 Horda cheia de fantasiados', () => { if (!Season.current()) { note('ligue o evento primeiro.'); return; } S.pending = 'bruxas'; S.meta.season.night = null; S.waveTimer = Math.min(S.waveTimer, 5); note('Noite das Bruxas forçada de novo nesta cidade (ignora o limite de uma por cidade).'); }, 'para ver vários fantasiados de uma vez'],
       }],
     ]],
     ['equilibrio', '📊 Equilíbrio', [

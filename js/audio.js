@@ -156,8 +156,62 @@ const Sound = (() => {
     }
   }
 
+  // vozes dos chefes do evento de Halloween
+  function neigh(pan, t) {   // relincho: sobe rápido e treme descendo
+    tone({ type: 'sawtooth', f: 500, f2: 1400, a: 0.03, d: 0.25, vol: 0.07, filter: { type: 'bandpass', f: 1500, q: 4 }, pan, send: 0.5, t });
+    for (let i = 0; i < 6; i++) tone({ type: 'sawtooth', f: 1300 - i * 120, f2: 1150 - i * 120, d: 0.09, vol: 0.06, filter: { type: 'bandpass', f: 1400, q: 4 }, pan, send: 0.5, t: t + 0.22 + i * 0.08 });
+  }
+  function fireWhoosh(pan, t) {   // labareda
+    noise({ type: 'bandpass', f: 600, f2: 1800, q: 0.8, a: 0.05, d: 0.6, vol: 0.14, pan, send: 0.3, t });
+    for (let i = 0; i < 6; i++) noise({ type: 'highpass', f: 3000, d: 0.02, vol: 0.06, t: t + rand(0, 0.5), pan });
+  }
+  function cackleSfx(pan, t) {   // risada de bruxa: "he-he-he-he" agudo e anasalado
+    for (let i = 0; i < 7; i++) {
+      const tt = t + i * 0.12, f = 1180 - i * 70 + (i % 2 ? 40 : 0);
+      tone({ type: 'sawtooth', f, f2: f * 0.86, a: 0.01, d: 0.08, vol: 0.06, filter: { type: 'bandpass', f: 1600, q: 3 }, send: 0.6, pan, t: tt });
+      noise({ type: 'bandpass', f: 2600, q: 2, a: 0.005, d: 0.05, vol: 0.03, pan, t: tt });
+    }
+  }
+  function wolfHowl(pan, t, vol) {   // uivo de lobo: sobe, segura e cai, com uma segunda voz
+    tone({ type: 'sine', f: 290, f2: 640, a: 0.25, d: 0.6, vol, send: 0.9, pan, t });
+    tone({ type: 'sine', f: 640, f2: 400, a: 0.05, hold: 0.5, d: 1.2, vol, send: 0.9, pan, t: t + 0.82 });
+    tone({ type: 'triangle', f: 296, f2: 652, a: 0.25, d: 0.6, vol: vol * 0.4, detune: 14, send: 0.9, pan, t });
+    tone({ type: 'triangle', f: 652, f2: 404, a: 0.05, hold: 0.5, d: 1.2, vol: vol * 0.4, detune: 14, send: 0.9, pan, t: t + 0.82 });
+  }
+
+  function hiss(pan, t, vol) { noise({ type: 'highpass', f: 3500, a: 0.1, hold: 0.3, d: 0.9, vol, pan, send: 0.4, t }); }   // chiado de cobra
+  function saciWhistle(pan, t, vol) {   // assobio do Saci: sobe e desce rápido
+    tone({ type: 'sine', f: 1500, f2: 2600, a: 0.02, d: 0.25, vol, send: 0.6, pan, t });
+    tone({ type: 'sine', f: 2600, f2: 1800, a: 0.01, d: 0.3, vol, send: 0.6, pan, t: t + 0.25 });
+  }
+  function saciLaugh(pan, t) {   // "hi-hi-hi" curtinho
+    for (let i = 0; i < 4; i++) tone({ type: 'square', f: 1500 - i * 60, f2: 1300 - i * 60, a: 0.01, d: 0.07, vol: 0.03, filter: { type: 'bandpass', f: 1800, q: 3 }, pan, t: t + i * 0.1 });
+  }
+  function ghostScream(pan, t) {   // grito da Dama de Branco: agudo, com vibrato e eco longo
+    for (let i = 0; i < 2; i++) tone({ type: i ? 'triangle' : 'sawtooth', f: 1100 + i * 7, f2: 1700, a: 0.04, hold: 0.3, d: 0.8, vol: i ? 0.05 : 0.04, filter: { type: 'bandpass', f: 1800, q: 3 }, send: 0.95, pan, t, detune: i * 12 });
+    noise({ type: 'highpass', f: 2500, a: 0.02, d: 0.6, vol: 0.05, pan, send: 0.8, t });
+  }
+  function ghostWail(pan, t, vol) {   // lamento: "uuuuh" subindo e descendo
+    tone({ type: 'sine', f: 420, f2: 620, a: 0.4, d: 0.8, vol, send: 0.95, pan, t });
+    tone({ type: 'sine', f: 620, f2: 380, a: 0.05, hold: 0.3, d: 1.2, vol, send: 0.95, pan, t: t + 0.8 });
+    tone({ type: 'triangle', f: 425, f2: 628, a: 0.4, d: 0.8, vol: vol * 0.4, detune: 10, send: 0.95, pan, t });
+  }
+
   // Morte de cada chefe: um grito final com a "voz" dele e a queda
   function bossDeath(type, pan, t) {
+    if (type === 'mula') { neigh(pan, t); fireWhoosh(pan, t + 0.4); type = 'saltador'; }
+    else if (type === 'bruxa') { cackleSfx(pan, t); for (let i = 0; i < 8; i++) tone({ f: rand(250, 500), f2: rand(600, 900), d: 0.07, vol: 0.05, t: t + 0.3 + i * 0.1, pan }); type = 'cuspideira'; }
+    else if (type === 'breu') { noise({ type: 'lowpass', f: 300, f2: 1200, a: 0.3, d: 1.2, vol: 0.12, pan, send: 0.6 }); tone({ type: 'sawtooth', f: 50, f2: 30, a: 0.2, d: 1.2, vol: 0.12, filter: { f: 300, q: 4 }, pan, send: 0.6 }); return; }
+    else if (type === 'necromante') { [57, 55, 52, 45].forEach((m, i) => tone({ type: 'sawtooth', f: mtof(m), a: 0.05, d: 0.7, vol: 0.05, filter: { f: 900, q: 3 }, t: t + i * 0.18, pan, send: 0.8 })); type = 'carcaca'; }
+    else if (type === 'ilusionista') { [62, 61, 60, 59].forEach((m, i) => tone({ type: 'sawtooth', f: mtof(m), f2: mtof(m) * (i === 3 ? 0.9 : 1), d: i === 3 ? 0.9 : 0.35, vol: 0.06, filter: { f: 900, q: 2 }, t: t + i * 0.4, pan, send: 0.4 })); return; }   // "uá-uá-uá-uááá"
+    else if (type === 'boitata') { fireWhoosh(pan, t); hiss(pan, t, 0.08); tone({ f: 70, f2: 25, d: 0.8, vol: 0.4, t: t + 0.2, pan }); return; }
+    else if (type === 'saci') { saciLaugh(pan, t); tone({ type: 'sine', f: 2200, f2: 500, d: 0.6, vol: 0.05, t: t + 0.4, pan }); type = 'saltador'; }
+    else if (type === 'dama') { ghostScream(pan, t); ghostWail(pan, t + 0.6, 0.06); return; }
+    else if (type === 'lobisomem') {
+      wolfHowl(pan, t, 0.1);
+      tone({ f: 60, f2: 25, d: 0.6, vol: 0.4, t: t + 1.6, pan }); noise({ type: 'lowpass', f: 400, d: 1, vol: 0.25, t: t + 1.6, pan, send: 0.4 });
+      return;
+    }
     const V = {
       saltador:   { w: 'sawtooth', f: 900, f2: 120, q: 4, cut: 1600 },
       rolador:    { w: 'square', f: 160, f2: 40, q: 6, cut: 600 },
@@ -453,6 +507,44 @@ const Sound = (() => {
     bossSpawn(d) {
       const t = ac.currentTime, pan = 0.6;
       switch (d.type) {
+        case 'mula':       // galope e relincho em chamas
+          for (let i = 0; i < 8; i++) tone({ f: 140, f2: 70, d: 0.06, vol: 0.12, t: t + i * 0.13 + (i % 2) * 0.04, pan });
+          neigh(pan, t + 1.1); fireWhoosh(pan, t + 1.1);
+          break;
+        case 'bruxa':      // caldeirão borbulhando e a risada
+          for (let i = 0; i < 10; i++) tone({ f: rand(150, 300), f2: rand(400, 600), a: 0.02, d: 0.1, vol: 0.06, t: t + i * 0.09, pan });
+          cackleSfx(pan, t + 0.7);
+          break;
+        case 'breu':          // vento frio, as luzes se apagando e um zumbido grave
+          noise({ type: 'bandpass', f: 500, f2: 200, q: 1, a: 0.5, d: 2.2, vol: 0.12, pan, send: 0.7 });
+          for (let i = 0; i < 3; i++) noise({ type: 'highpass', f: 3000, d: 0.08, vol: 0.06, t: t + 0.4 + i * 0.35, pan });   // "fuup" das chamas
+          tone({ type: 'sawtooth', f: 41, a: 0.8, hold: 0.8, d: 1.6, vol: 0.12, filter: { f: 220, q: 6 }, pan, send: 0.6 });
+          break;
+        case 'necromante':    // coro grave e sino
+          [33, 40, 45].forEach(m => tone({ type: 'sawtooth', f: mtof(m), a: 0.6, hold: 0.6, d: 1.2, vol: 0.05, filter: { f: 600, q: 3 }, pan, send: 0.8 }));
+          tone({ type: 'sine', f: 196, d: 2, vol: 0.12, t: t + 0.8, pan, send: 0.9 }); tone({ type: 'sine', f: 392 * 1.01, d: 1.5, vol: 0.04, t: t + 0.8, pan, send: 0.9 });
+          break;
+        case 'ilusionista':   // rufar de tambor e "tchã-ram!"
+          for (let i = 0; i < 16; i++) noise({ type: 'bandpass', f: 300, q: 1, d: 0.05, vol: 0.06 + i * 0.004, t: t + i * 0.06, pan });
+          [60, 64, 67, 72].forEach(m => tone({ type: 'triangle', f: mtof(m), d: 0.6, vol: 0.05, t: t + 1.05, pan, send: 0.6 }));
+          noise({ type: 'highpass', f: 5000, d: 0.5, vol: 0.06, t: t + 1.05, pan, send: 0.5 });
+          break;
+        case 'boitata':    // chiado de cobra e fogo crepitando
+          hiss(pan, t, 0.09); fireWhoosh(pan, t + 0.3);
+          for (let i = 0; i < 10; i++) noise({ type: 'highpass', f: 2500, d: 0.02, vol: 0.07, t: t + 0.4 + i * rand(0.05, 0.12), pan });
+          tone({ type: 'sawtooth', f: 60, f2: 45, a: 0.3, d: 1.3, vol: 0.12, filter: { f: 350, q: 5 }, pan, send: 0.5, t: t + 0.6 });
+          break;
+        case 'saci':       // redemoinho e assobio
+          noise({ type: 'bandpass', f: 300, f2: 1800, q: 1.5, a: 0.3, d: 1.2, vol: 0.12, pan, send: 0.4 });
+          saciWhistle(pan, t + 0.9, 0.07); saciLaugh(pan, t + 1.5);
+          break;
+        case 'dama':       // lamento fantasma
+          ghostWail(pan, t, 0.07); ghostWail(pan, t + 1.3, 0.05);
+          break;
+        case 'lobisomem':  // rosnado e uivo para a lua
+          tone({ type: 'sawtooth', f: 70, f2: 95, a: 0.3, d: 0.9, vol: 0.12, filter: { f: 500, q: 6 }, pan });
+          wolfHowl(pan, t + 0.8, 0.11);
+          break;
         case 'saltador':   // guincho agudo e respiração ofegante
           tone({ type: 'sawtooth', f: 300, f2: 1300, a: 0.05, d: 0.6, vol: 0.09, filter: { type: 'bandpass', f: 1500, q: 4 }, pan, send: 0.6 });
           for (let i = 0; i < 4; i++) noise({ type: 'bandpass', f: 900, q: 2, a: 0.04, d: 0.14, vol: 0.08, t: t + 0.7 + i * 0.22, pan });
@@ -508,6 +600,47 @@ const Sound = (() => {
     // ações especiais dos chefes
     boss(d) {
       const pan = panOf(d.x), t = ac.currentTime;
+      // chefes do evento: alguns golpes trocam de som (relincho, risada, uivo de lobo)
+      const zt = d.id != null && S.horde ? (S.horde.zs.find(o => o.id === d.id) || {}).type : null;
+      if (zt === 'mula' && d.k === 'leap') { neigh(pan, t); fireWhoosh(pan, t); return; }
+      if (zt === 'mula' && d.k === 'land') fireWhoosh(-0.2, t);
+      if (zt === 'bruxa' && d.k === 'lobTell') { cackleSfx(pan, t); return; }
+      if (zt === 'bruxa' && d.k === 'acid') {
+        tone({ f: 300, f2: 800, d: 0.15, vol: 0.06, pan });
+        for (let i = 0; i < 3; i++) tone({ type: 'triangle', f: rand(2400, 3400), d: 0.08, vol: 0.05, t: t + 0.85 + i * 0.04, pan: -0.2 });   // vidro quebrando
+        noise({ type: 'highpass', f: 3000, d: 0.08, vol: 0.12, t: t + 0.85, pan: -0.2 });
+        for (let i = 0; i < 6; i++) tone({ f: rand(250, 500), f2: rand(600, 900), d: 0.07, vol: 0.05, t: t + 0.9 + i * 0.09, pan: -0.2 });   // borbulhando no muro
+        return;
+      }
+      if (zt === 'lobisomem' && d.k === 'howlTell') { tone({ type: 'sawtooth', f: 70, f2: 95, a: 0.3, d: 0.9, vol: 0.12, filter: { f: 500, q: 6 }, pan }); noise({ type: 'lowpass', f: 300, a: 0.3, d: 0.8, vol: 0.08, pan }); return; }
+      if (zt === 'lobisomem' && d.k === 'howl') { wolfHowl(pan, t, 0.11); return; }
+      if (d.k === 'fade') { tone({ type: 'sine', f: 900, f2: 300, a: 0.2, d: 0.9, vol: 0.05, send: 0.9, pan }); noise({ type: 'bandpass', f: 1500, f2: 500, q: 2, a: 0.2, d: 0.8, vol: 0.04, pan, send: 0.7 }); return; }
+      if (d.k === 'appear') { ghostScream(pan, t); return; }
+      if (d.k === 'dawn') { [60, 64, 67, 72, 76].forEach((m, i) => tone({ type: 'triangle', f: mtof(m), d: 1.2, vol: 0.05, t: t + i * 0.08, send: 0.7 })); return; }   // a luz volta
+      if (d.k === 'raiseTell') { tone({ type: 'sawtooth', f: 90, f2: 180, a: 0.6, d: 0.5, vol: 0.06, filter: { type: 'bandpass', f: 500, q: 6 }, pan, send: 0.7 }); return; }
+      if (d.k === 'raise') {   // feitiço: acorde menor com eco e terra se abrindo
+        [45, 48, 52].forEach((m, i) => tone({ type: 'sawtooth', f: mtof(m), a: 0.05, d: 0.9, vol: 0.05, filter: { f: 1100, q: 2 }, t: t + i * 0.04, pan, send: 0.8 }));
+        if (d.pts.length) noise({ type: 'lowpass', f: 600, f2: 150, a: 0.1, d: 0.8, vol: 0.18, t: t + 0.2, pan: -0.1, send: 0.3 });
+        return;
+      }
+      if (d.k === 'mirror') {   // truque de mágica: arpejo brilhante e um "puf"
+        [84, 88, 91, 96].forEach((m, i) => tone({ type: 'triangle', f: mtof(m), d: 0.25, vol: 0.05, t: t + i * 0.05, pan, send: 0.7 }));
+        noise({ type: 'bandpass', f: 1200, q: 1, d: 0.3, vol: 0.12, t: t + 0.2, pan, send: 0.4 });
+        return;
+      }
+      if (d.k === 'poof') { noise({ type: 'bandpass', f: 1800, q: 1.5, d: 0.12, vol: 0.08, pan }); tone({ type: 'sine', f: 1400, f2: 2400, d: 0.1, vol: 0.03, pan }); return; }
+      if (d.k === 'segment') {   // segmento estourando em brasas
+        noise({ type: 'bandpass', f: 900, f2: 300, q: 1, d: 0.4, vol: 0.18, pan, send: 0.4 });
+        tone({ f: 160, f2: 60, d: 0.25, vol: 0.2, pan });
+        if (!d.n) tone({ type: 'sawtooth', f: 200, f2: 500, a: 0.05, d: 0.6, vol: 0.08, filter: { type: 'bandpass', f: 900, q: 4 }, pan, send: 0.6 });
+        return;
+      }
+      if (d.k === 'whirl') { noise({ type: 'bandpass', f: 400, f2: 1600, q: 1.5, a: 0.15, d: 0.8, vol: 0.12, pan, send: 0.4 }); return; }
+      if (d.k === 'trickTell') { saciLaugh(pan, t); return; }
+      if (d.k === 'prank') { saciWhistle(pan, t, 0.06); noise({ type: 'highpass', f: 2000, d: 0.15, vol: 0.06, t: t + 0.3, pan: -0.3 }); return; }
+      if (d.k === 'untie') { tone({ type: 'triangle', f: 600, f2: 900, d: 0.15, vol: 0.04 }); return; }
+      if (d.k === 'escape') { saciWhistle(pan, t, 0.07); saciWhistle(pan, t + 0.5, 0.05); return; }
+      if (d.k === 'stash') { [72, 76, 79].forEach((m, i) => tone({ type: 'triangle', f: mtof(m), d: 0.2, vol: 0.06, t: t + i * 0.07 })); return; }
       switch (d.k) {
         case 'crouch': tone({ type: 'sawtooth', f: 90, f2: 160, a: 0.3, d: 0.9, vol: 0.08, filter: { f: 600, q: 6 }, pan }); break;   // tensão subindo
         case 'leap': noise({ type: 'bandpass', f: 400, f2: 2000, q: 1, d: 0.5, vol: 0.12, pan }); tone({ type: 'sawtooth', f: 500, f2: 1400, d: 0.3, vol: 0.05, filter: { type: 'bandpass', f: 1200, q: 3 }, pan }); break;
@@ -851,6 +984,16 @@ const Sound = (() => {
           noise({ type: 'bandpass', f: 1800, q: 1, d: 0.15, vol: 0.12, t: t + 0.01 });
           noise({ type: 'highpass', f: 5000, d: 1.4, vol: 0.06, t, send: 0.6 });
           break;
+        case 'zica':      // reza sussurrada, folhas de arruda sacudindo e um sino pequeno
+          noise({ type: 'bandpass', f: 1400, f2: 2600, q: 5, a: 0.3, d: 1.2, vol: 0.05, t, pan: -0.4, send: 0.8 });
+          for (let i = 0; i < 6; i++) noise({ type: 'highpass', f: 4000, d: 0.05, vol: 0.05, t: t + 0.15 + i * 0.09, pan: 0.3 });
+          [[76, 0.5], [83, 0.75], [88, 1.0]].forEach(([m, dt]) => tone({ type: 'sine', f: mtof(m), a: 0.003, d: 1.1, vol: 0.04, t: t + dt, send: 0.9 }));
+          break;
+        case 'sebastiao': // pá cavando a terra, o sino do cemitério e o rangido do portão
+          [0, 0.3].forEach(dt => { noise({ type: 'lowpass', f: 900, f2: 200, a: 0.01, d: 0.25, vol: 0.18, t: t + dt }); tone({ type: 'triangle', f: 160, f2: 90, d: 0.12, vol: 0.06, t: t + dt }); });
+          tone({ type: 'sine', f: 196, f2: 194, a: 0.005, d: 2.2, vol: 0.09, t: t + 0.6, send: 0.9 }); tone({ type: 'sine', f: 392, d: 1.4, vol: 0.04, t: t + 0.6, send: 0.9 });
+          tone({ type: 'sawtooth', f: 140, f2: 220, a: 0.05, d: 0.5, vol: 0.03, t: t + 1.2, filter: { type: 'bandpass', f: 900, q: 6 } });
+          break;
       }
     },
     // herói repetido virando Tampinhas: um "fuuu" descendo e moedinhas tilintando
@@ -928,6 +1071,14 @@ const Sound = (() => {
           noise({ type: 'highpass', f: 5000, d: 1.0, vol: 0.05, t: t + 0.52, send: 0.5 });
           break;
         }
+        case 'zica':       // cantiga de reza em modo menor, com sininho
+          [[69, 0], [72, 0.22], [71, 0.44], [69, 0.66], [64, 0.9]].forEach(([m, dt]) => tone({ type: 'triangle', f: mtof(m), a: 0.02, d: 0.35, vol: 0.045, t: t + dt, send: 0.7 }));
+          tone({ type: 'sine', f: mtof(88), a: 0.003, d: 1.0, vol: 0.03, t: t + 1.1, send: 0.9 });
+          break;
+        case 'sebastiao':  // duas pazadas e o sino grave do cemitério
+          [0, 0.25].forEach(dt => noise({ type: 'lowpass', f: 900, f2: 200, a: 0.01, d: 0.2, vol: 0.16, t: t + dt }));
+          tone({ type: 'sine', f: 147, f2: 146, a: 0.005, d: 2.0, vol: 0.09, t: t + 0.55, send: 0.9 });
+          break;
       }
     },
     district() {
@@ -1290,6 +1441,67 @@ const Sound = (() => {
     }
   }
 
+  // ---------- Evento de Halloween (season.js) ----------
+  const hwOn = () => typeof Season !== 'undefined' && Season.current() === 'halloween';
+  // Caixinha Assombrada: valsa de caixinha de música que vai desafinando, com um teremim gemendo por cima (8 colcheias por compasso)
+  const HW_BOX = { bpm: 96, mel: [76, 79, 83, 81, 79, 76, 75, 76, 78, 79, 78, 76, 74, 76, 71, null, 72, 76, 79, 78, 76, 72, 71, 72, 74, 72, 71, 69, 68, 69, 71, null], bass: [52, 48, 47, 45] };
+  // Órgão do Conde: órgão de igreja em tom menor, lento, com sino grave
+  const HW_ORGAN = { bpm: 70, mel: [69, null, 72, 71, 69, null, 68, 69, 64, null, null, null, 65, null, 64, 62, 64, null, 60, 62, 57, null, null, null],
+    bass: [45, 45, 41, 41, 40, 40, 38, 38, 40, 40, 33, 33] };
+  // uivo de lobo ao longe: sobe, segura e cai, com uma segunda voz desafinada
+  function howl(v, t) {
+    v({ type: 'sine', f: 290, f2: 640, a: 0.25, d: 0.6, vol: 0.05, send: 0.95, pan: -0.5, t });
+    v({ type: 'sine', f: 640, f2: 400, a: 0.05, hold: 0.4, d: 1.1, vol: 0.045, send: 0.95, pan: -0.5, t: t + 0.82 });
+    v({ type: 'triangle', f: 296, f2: 652, a: 0.25, d: 0.6, vol: 0.015, detune: 14, send: 0.95, pan: -0.4, t });
+    v({ type: 'triangle', f: 652, f2: 404, a: 0.05, hold: 0.4, d: 1.1, vol: 0.014, detune: 14, send: 0.95, pan: -0.4, t: t + 0.82 });
+  }
+  // risada de bruxa: "he-he-he-he" descendo, aguda e anasalada
+  function cackle(v, nz, t) {
+    for (let i = 0; i < 7; i++) {
+      const tt = t + i * 0.12, f = 1180 - i * 70 + (i % 2 ? 40 : 0);
+      v({ type: 'sawtooth', f, f2: f * 0.86, a: 0.01, d: 0.08, vol: 0.022, filter: { type: 'bandpass', f: 1600, q: 3 }, send: 0.8, pan: 0.55, t: tt });
+      nz({ type: 'bandpass', f: 2600, q: 2, a: 0.005, d: 0.05, vol: 0.012, pan: 0.55, t: tt });
+    }
+  }
+  function boxStep(mood) {
+    return (s, t) => {
+      const sd = stepDur(), v = mv(mood, t), i = bar % 4;
+      if (s === 0) v({ type: 'sine', f: mtof(HW_BOX.bass[i] - 12), a: 0.6, hold: sd * 12, d: 1.4, vol: 0.05, send: 0.6 });
+      if (s % 2 === 0) {
+        const n = HW_BOX.mel[(bar % 4) * 8 + s / 2];
+        if (n != null) musicBox(v, mtof(n), 0.032, Math.min(40, (bar % 16) * 3 + (s % 7) * 2), rand(-0.25, 0.25));   // desafina aos poucos
+      }
+      if (s === 8 && bar % 4 === 2) v({ type: 'sine', f: mtof(81), f2: mtof(76), a: 0.4, d: sd * 10, vol: 0.02, send: 0.9, pan: 0.3 });   // teremim
+    };
+  }
+  function organStep(mood) {
+    return (s, t) => {
+      const sd = stepDur(), v = mv(mood, t), k = (bar * 8 + s / 2) % HW_ORGAN.mel.length;
+      if (s % 2 === 0) {
+        const n = HW_ORGAN.mel[k];
+        if (n != null) {
+          v({ type: 'square', f: mtof(n), a: 0.03, hold: sd * 3, d: 0.4, vol: 0.016, filter: { f: 1800 }, send: 0.85 });
+          v({ type: 'sine', f: mtof(n + 12), a: 0.03, hold: sd * 3, d: 0.4, vol: 0.014, send: 0.85 });
+          v({ type: 'triangle', f: mtof(n - 12), a: 0.03, hold: sd * 3, d: 0.5, vol: 0.022, send: 0.7 });
+        }
+      }
+      if (s % 8 === 0) v({ type: 'sawtooth', f: mtof(HW_ORGAN.bass[(bar * 2 + s / 8) % HW_ORGAN.bass.length]), a: 0.1, hold: sd * 6, d: 0.6, vol: 0.014, filter: { f: 600 }, send: 0.6 });
+      if (s === 0 && bar % 2 === 0) v({ type: 'sine', f: mtof(HW_ORGAN.bass[0]), a: 0.005, d: 2.6, vol: 0.06, send: 0.9 });   // sino grave
+      if (bossOnScreen() && s % 4 === 0) v({ type: 'sine', f: 90, f2: 46, a: 0.003, d: 0.3, vol: 0.22 });
+    };
+  }
+  const hwMenuBox = boxStep('menu');
+  // tema do menu durante o Halloween: a Caixinha Assombrada, com uivos e risadas de bruxa de vez em quando
+  function hwMenuStep(s, t) {
+    hwMenuBox(s, t);
+    const v = mv('menu', t), nz = mn('menu', t);
+    if (s === 0 && bar % 8 === 3) howl(v, t);
+    if (s === 4 && bar % 8 === 6) cackle(v, nz, t);
+    if (s === 0 && bar % 2 === 0) nz({ type: 'lowpass', f: 600, f2: 250, q: 2, a: 2, d: stepDur() * 16, vol: 0.022, pan: rand(-0.5, 0.5), send: 0.5 });
+  }
+  const hwNightOrgan = organStep('night');
+  const nightOverride = () => hwOn() && typeof S !== 'undefined' && S && S.horde && S.horde.active && S.horde.event === 'bruxas';
+
   // Tensão (últimos segundos antes da horda): relógio e coração que aceleram, drone subindo, acordes dissonantes
   function tensionStep(s, t) {
     const sd = stepDur(), barLen = sd * 16, v = mv('tension', t), nz = mn('tension', t), f = flavor();
@@ -1352,6 +1564,8 @@ const Sound = (() => {
     classic: { day: CL_DAY, night: CL_NIGHT, dayStep: classicDay, nightStep: classicNight },
     synth:   { day: SW_DAY, night: SW_NIGHT, dayStep: synthDay, nightStep: synthNight },
     terror:  { day: TR_DAY, night: TR_NIGHT, dayStep: terrorDay, nightStep: terrorNight },
+    // prêmio do evento de Halloween (liberado ao completar as metas): Caixinha Assombrada de dia, Órgão do Conde à noite
+    bruxas:  { day: HW_BOX, night: HW_ORGAN, dayStep: boxStep('day'), nightStep: organStep('night') },
   };
   let styleKey = null;
   const style = () => STYLES[P('musicStyle')] || STYLES.synth;
@@ -1365,7 +1579,7 @@ const Sound = (() => {
     if (S.horde.active) return bossOnScreen() ? 'boss' : 'night';
     return S.waveTimer <= TENSION_TIME ? 'tension' : 'day';
   }
-  const BPM = { menu: () => MN.bpm, day: () => style().day.bpm, tension: () => TN.bpm, night: () => style().night.bpm, boss: () => BS.bpm };
+  const BPM = { menu: () => (hwOn() ? HW_BOX.bpm : MN.bpm), day: () => style().day.bpm, tension: () => TN.bpm, night: () => (nightOverride() ? HW_ORGAN.bpm : style().night.bpm), boss: () => BS.bpm };
   const stepDur = () => 60 / BPM[mood]() / 4;
   const FADE = { menu: 2, day: 3, tension: 2, night: 1.2, boss: 0.8 };
 
@@ -1393,10 +1607,10 @@ const Sound = (() => {
     while (nextTime < ac.currentTime + 0.15) {
       const sx = step % 16;
       if (mood === 'day') st.dayStep(sx, nextTime);
-      else if (mood === 'night') st.nightStep(sx, nextTime);
+      else if (mood === 'night') (nightOverride() ? hwNightOrgan : st.nightStep)(sx, nextTime);   // Noite das Bruxas: Órgão do Conde
       else if (mood === 'tension') tensionStep(sx, nextTime);
       else if (mood === 'boss') bossStep(sx, nextTime);
-      else menuStep(sx, nextTime);
+      else (hwOn() ? hwMenuStep : menuStep)(sx, nextTime);   // Halloween: Caixinha Assombrada com uivos e risadas
       nextTime += stepDur();
       step++;
       if (step % 16 === 0) bar++;

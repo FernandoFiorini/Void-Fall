@@ -6,6 +6,74 @@ As versões seguem o formato `MAIOR.MÉDIA.PEQUENA`:
 - **Média** (`1.00.000` → `1.01.000`): novos recursos ou mudanças grandes.
 - **Maior** (`1.00.000` → `2.00.000`): as maiores atualizações, que mudam o jogo como um todo.
 
+## 2.00.000
+
+Eventos sazonais: começa a **🎃 Noite das Bruxas**. Chegam também o Diário do Abrigo, os objetivos por cidade e as dicas no estilo do jogo.
+
+- **Eventos sazonais:** o jogo agora tem eventos com data marcada, sempre pelo relógio do aparelho. O primeiro é o Halloween, a **🎃 Noite das Bruxas**, de **20/10 a 03/11**, e volta todo ano. Enquanto o evento está ativo, aparece um selo no topo com a data de fim e os seus Doces. As recompensas são cosméticas; a exceção são os heróis e os chefes do evento, que têm a mesma força dos que já existem.
+
+- **O abrigo em clima de Halloween:**
+  - **Cenário:** lua laranja, céu de pôr do sol, morcegos e névoa roxa. Os carros viram carroças com abóboras e feno, e a estrada é pintada. Os prédios viram uma cidade assombrada, com casas abandonadas, torres de bruxa, árvores secas e um castelo no morro.
+  - **Menu:** também ganha o tema, com abóboras, teias e morcegos. A música do menu tem uivos de lobo e risadas de bruxa por cima.
+  - **🧟 Zumbi Fantasiado:** cerca de 5% da horda vem de lençol de fantasma, chapéu de bruxa ou máscara de abóbora. Tem a mesma força de um zumbi comum e solta 🍬 Doces.
+  - **🌙 Noite das Bruxas:** noite especial, no máximo uma vez por cidade, a partir da onda 8. Vem com muitos fantasiados, névoa roxa, Doces em dobro e uma música própria, o Órgão do Conde.
+
+- **🍬 Doces:** a moeda do evento. Sai dos zumbis fantasiados e dos chefes, só jogando ao vivo. Quando o evento acaba, cada 5 🍬 que sobraram viram 1 🏷️ Tampinha.
+
+- **🎃 Barraca de Doces:** nova sub-aba da Loja, que só aparece durante o evento. Os preços em Doces seguem a raridade: 30, 60, 100 ou 180. O que você compra é seu para sempre.
+  - **8 skins de arma:** Ossuário, Doce ou Travessura, Vassoura da Bruxa, Lua Cheia, Teia Negra, Caldeirão, Fogo-Fátuo e Assombração. Cada uma tem visual, tiro, explosão e som próprios.
+  - **8 roupas do líder:** Drácula, Múmia, Bruxo da Meia-Noite, Lobisomem, Espantalho, Ceifador, Cabeça de Abóbora e Frankenstein.
+  - **Uniforme do grupo:** Festa à Fantasia, para todo o grupo.
+
+- **5 metas do evento:** abater 150 fantasiados, sobreviver a 2 Noites das Bruxas, derrotar 3 chefes, cumprir 3 objetivos de cidade e chegar à onda 25. Cada meta dá Doces. Completar todas libera o **prêmio final: uma skin lendária à sua escolha**, com prévia de cada opção antes de escolher.
+
+- **Prêmios para sempre** (em Configurações › Visual, para quem completou o evento):
+  - 3 filtros visuais: Abóbora, Terror e Sangue;
+  - os pets Morcego e Corvo, só de enfeite, sem bônus e sem ocupar vaga;
+  - fantasias para os pets (gato de bruxa e pastor vampiro);
+  - abóboras no muro, varal de luzes e teias com morcegos de papel;
+  - efeito de abate de morcegos ou de fantasminha;
+  - título e moldura do evento, com o ano, no Hall da Fama;
+  - as músicas Órgão do Conde e Caixinha Assombrada.
+
+- **🎃 Caixa de Abóbora:** durante o evento, os chefes derrotados ao vivo deixam a caixa do evento. Ela é a **única fonte dos heróis do evento** e traz 2 ou 3 fragmentos, às vezes o herói inteiro, além de Doces e, de vez em quando, uma skin. Os heróis do evento nunca saem das caixas comuns.
+
+- **Heróis do evento** (mesma força dos outros):
+  - **🌿 Dona Zica, a benzedeira:** "Benzedura" (o luto passa mais rápido) · "Simpatia do achado" (vasculhar rende mais) · "Reza forte" (atordoa o grupo de zumbis mais perto do muro) · suprema "Fecha o corpo" (por alguns segundos o muro não recebe dano).
+  - **⚰️ Sebastião, o coveiro:** "Mãos calejadas" (o reparo do muro rende mais) · "Cova funda" (abates perto do muro rendem mais sucata) · "Cova rasa" (o zumbi mais resistente afunda numa cova e some) · suprema "Descanse em paz" (enterra os zumbis perto do muro e ergue lápides que seguram os próximos).
+
+- **Chefes do evento com visual novo:** mesma vida, dano e comportamento do chefe original; muda o visual, o nome e o som. Durante o evento, metade das vezes vem a versão temática:
+  - **🔥 Mula sem Cabeça** no lugar do Saltador;
+  - **🧙 Bruxa do Caldeirão** no lugar da Mãe-Cuspideira;
+  - **🐺 Lobisomem Alfa** no lugar do Rei Uivador.
+
+  Derrotá-los conta para as conquistas do chefe original.
+
+- **6 chefes novos, só no evento,** com mecânicas que o jogo ainda não tinha:
+  - **👻 Dama de Branco** (onda 20+): fica translúcida e as balas a atravessam. Ao reaparecer, já está mais perto do muro, e o grito dela cansa os guardas.
+  - **🎩 Ilusionista** (onda 20+): se divide em cópias e embaralha as faixas. Só o verdadeiro tem sombra; as cópias somem com um tiro e não batem no muro.
+  - **🐍 Boitatá** (onda 30+): cobra de fogo em segmentos. Cada segmento destruído a deixa mais rápida. Fogo não a fere, e explosões pegam vários segmentos de uma vez.
+  - **💀 Necromante** (onda 30+): fica no fundo da rua e levanta os zumbis que acabaram de cair. Os levantados têm metade da vida e não dão saque.
+  - **🌪️ Saci** (onda 40+): não ataca o muro. Chega num redemoinho, amarra uma torre (ela para de atirar por 7s) e esconde munição. Se fugir, leva a munição; abatido, devolve tudo.
+  - **🕯️ Senhor do Breu** (onda 40+): enquanto vivo, a noite escurece de verdade, e guardas e torres erram mais quem está longe do muro. A lanterna dele o entrega, e derrubá-lo devolve a luz.
+
+- **📖 Bestiário:** nova seção **🎃 Eventos**, com o Zumbi Fantasiado e os 9 chefes do evento.
+
+- **📅 Diário do Abrigo** (o ano todo): um prêmio no primeiro acesso de cada dia, numa sequência de 7 dias. A janela abre sozinha ao entrar, e há um botão **📅 Diário** no topo, com uma bolinha quando o prêmio do dia está esperando.
+  - **Prêmios:** os dias 1 a 6 dão 3, 3, 5, 5, 8 e 8 🏷️ Tampinhas. O 7º dia dá uma caixa de herói ★★ (durante o evento, a Caixa de Abóbora).
+  - **Faltar só pausa:** a sequência espera no mesmo dia e nunca zera.
+  - **Durante o evento:** o Diário ganha o tema, e os dias 3 e 5 dão também 🍬 10 Doces.
+
+- **🎯 Objetivos da cidade:** cada cidade sorteia 3 objetivos, como derrotar chefes, terminar ondas sem dano no muro, voltar de expedições ou chegar a uma onda sem perder ninguém. Cada objetivo cumprido dá **+15% de ✨ Esperança** na evacuação. Eles aparecem na aba Evacuar.
+
+- **Dicas no estilo do jogo:** as dicas ao passar o mouse (vasculhar, habilidades dos heróis, botões, recursos) agora seguem o cursor e têm o visual do jogo, em vez da caixinha padrão do navegador. Funcionam também em botões desativados.
+
+- **Abas com transição suave:** trocar de aba desliza o conteúdo, e a aba selecionada ganha um leve destaque.
+
+- **Correções e ajustes:**
+  - Começar um mundo novo não apaga mais o progresso do evento nem a sequência do Diário.
+  - Mais espaço entre os prêmios da caixa e o botão Fechar.
+
 ## 1.10.000
 
 Hordas com teto, lembrete de evacuar e novos sobreviventes homenageados.

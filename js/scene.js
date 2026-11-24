@@ -226,6 +226,7 @@ const Scene = (() => {
     if (o.clip) { ctx.beginPath(); ctx.rect(-12, o.clip[0], 24, o.clip[1] - o.clip[0]); ctx.clip(); }
     if (o.alpha != null) ctx.globalAlpha = o.alpha;
     const R = (c, a, b, w, h) => rect(o.flash ? '#ffffff' : c, a, b, w, h);
+    if (o.rig) { o.rig(R, o); ctx.restore(); return; }   // corpo que não é humano (Mula sem Cabeça)
     const p = o.pose || 'stand';
     const moving = p === 'walk' || p === 'carry' || p === 'zwalk';
     const sw = moving ? Math.round(Math.sin(o.phase) * 1.5) : 0;
@@ -342,6 +343,15 @@ const Scene = (() => {
     carcaca:    { skin: [196, 186, 164], shirt: [72, 40, 40], pants: [42, 30, 30], eye: [255, 60, 40] },
     cuspideira: { skin: [138, 170, 62], shirt: [68, 90, 40], pants: [50, 60, 36], eye: [200, 255, 80], drool: true },
     reiuivador: { skin: [192, 192, 176], hair: [244, 244, 232], longHair: true, bald: false, shirt: [84, 40, 116], pants: [60, 30, 84], eye: [255, 240, 120] },
+    // chefes do evento de Halloween (mesma luta do chefe base, outro visual)
+    mula:       { skin: [92, 60, 38], shirt: [92, 60, 38], pants: [60, 38, 24], eye: [255, 160, 40], rig: drawMula },
+    bruxa:      { skin: [126, 160, 96], hair: [30, 24, 36], longHair: true, bald: false, shirt: [52, 36, 72], pants: [40, 28, 56], eye: [255, 70, 40], boots: [30, 24, 30], mouth: true },
+    ilusionista: { skin: [196, 196, 178], hair: [24, 22, 26], bald: false, shirt: [30, 30, 36], pants: [30, 30, 36], eye: [220, 40, 50], mustache: [24, 22, 26], mouth: false, torn: false, oneArm: false },
+    necromante: { skin: [176, 186, 160], hair: [30, 40, 30], bald: true, shirt: [34, 44, 36], pants: [34, 44, 36], eye: [120, 255, 120], mouth: false, torn: false, oneArm: false, boots: [24, 30, 26] },
+    breu:       { skin: [18, 16, 22], hair: [14, 12, 18], bald: true, shirt: [16, 14, 20], pants: [16, 14, 20], eye: [255, 250, 220], mouth: false, torn: false, oneArm: false, boots: [12, 10, 14] },
+    saci:       { skin: [86, 56, 40], shirt: [86, 56, 40], pants: [190, 40, 40], eye: [250, 250, 240], rig: drawSaci },
+    dama:       { skin: [232, 222, 214], hair: [22, 20, 26], longHair: true, bald: false, shirt: [238, 238, 246], pants: [238, 238, 246], eye: [40, 40, 70], mouth: false, torn: false, oneArm: false, boots: [238, 238, 246] },
+    lobisomem:  { skin: [104, 74, 50], hair: [84, 58, 38], longHair: true, bald: false, shirt: [72, 52, 90], pants: [56, 60, 74], eye: [255, 204, 48], torn: true, mouth: false },
     gigante:    { skin: [128, 108, 160], shirt: [70, 54, 96], pants: [52, 42, 70], eye: [220, 150, 255], spores: true },
     chefao:     { shirt: [44, 44, 48], pants: [52, 42, 32], helmet: true, mask: [150, 20, 20], eye: [20, 20, 20], bald: false },
     cria:       { skin: [160, 122, 146], shirt: [150, 112, 136], pants: [140, 104, 126], eye: [255, 80, 170], mouth: true },
@@ -406,9 +416,154 @@ const Scene = (() => {
       R([96, 98, 108], 5, -16 + dy, 2, 12); R([140, 144, 156], 5, -16 + dy, 1, 12); R([200, 40, 40], 6, -11 + dy, 1, 2);   // escudo
     },
     broto(R, dy) { R([170, 100, 200], -4, -12 + dy, 2, 2); R([180, 50, 60], -2, -18 + dy, 5, 1); },
+    // Bruxa do Caldeirão: vestido até os pés, chapéu pontudo torto, nariz comprido e o caldeirão borbulhando à frente
+    bruxa(R, dy, o, z) {
+      const hx = -2 + (o.lean || 0), H = [34, 22, 48];
+      R(o.shirt, -3, -11 + dy, 6, 10); R(shade(o.shirt, 0.7), -4, -2, 8, 1);                      // vestido
+      R(H, hx - 3, -17 + dy, 11, 1); R(H, hx - 1, -19 + dy, 7, 2); R(H, hx, -21 + dy, 5, 2);      // chapéu
+      R(H, hx + 1, -23 + dy, 3, 2); R(H, hx + 1, -25 + dy, 2, 2); R(H, hx - 1, -26 + dy, 2, 1);
+      R([120, 200, 60], hx - 1, -18 + dy, 7, 1);                                                  // fita verde
+      R(o.skin, hx + 5, -14 + dy, 1, 2); R([90, 118, 66], hx + 5, -13 + dy, 1, 1);               // nariz com verruga
+      const hot = z.told ? 1 : 0, b = Math.floor((time * (3 + hot * 5) + (z.id || 0)) % 3);
+      R([28, 28, 34], 6, -5, 8, 5); R([58, 58, 68], 5, -6, 10, 1);                                // caldeirão
+      R(hot ? [170, 255, 110] : [90, 220, 50], 6, -7, 8, 1);                                      // poção
+      R([200, 255, 170], 7 + b * 2, -8 - (b % 2), 1, 1); R([150, 255, 100], 12 - b, -9 + (b % 2), 1, 1);   // bolhas
+      const st = Math.round(Math.sin(time * (3 + hot * 6) + (z.id || 0)) * 1.5);
+      R([122, 90, 52], 9 + st, -12 + dy, 1, 6); R([150, 112, 66], 9 + st, -12 + dy, 1, 1);       // colher de pau mexendo
+    },
+    // Ilusionista: capa preta forrada de vermelho, gravata-borboleta, luvas brancas, varinha e cartola
+    ilusionista(R, dy, o) {
+      const hx = -2 + (o.lean || 0), K = [20, 20, 24];
+      R([150, 24, 36], -5, -12 + dy, 2, 11); R(K, -6, -12 + dy, 1, 11); R(K, -5, -2, 2, 1);      // capa
+      R([236, 236, 236], -1, -11 + dy, 2, 3); R([200, 30, 40], -1, -11 + dy, 2, 1);             // camisa e gravata-borboleta
+      R(K, hx - 2, -18 + dy, 9, 1); R(K, hx - 1, -23 + dy, 7, 5); R([200, 30, 40], hx - 1, -19 + dy, 7, 1);   // cartola
+      R([240, 240, 240], 5, -9 + dy, 2, 2); R(K, 7, -12 + dy, 1, 4); R([250, 250, 250], 7, -13 + dy, 1, 1);  // luva e varinha
+    },
+    // Necromante: manto até os pés, capuz pontudo, rosto de caveira e cajado com orbe verde
+    necromante(R, dy, o, z) {
+      const hx = -2 + (o.lean || 0), M = [34, 44, 36], M2 = [24, 32, 26], glow = z.told ? [200, 255, 170] : [110, 240, 110];
+      R(M, -4, -11 + dy, 8, 11); R(M2, -4, -11 + dy, 1, 11); R([90, 200, 90], -4, -1, 8, 1);        // manto com barra bordada
+      R(M2, hx - 1, -18 + dy, 7, 2); R(M2, hx - 1, -16 + dy, 1, 6); R(M2, hx, -20 + dy, 4, 2); R(M2, hx - 1, -21 + dy, 2, 1);   // capuz
+      R([60, 70, 56], hx + 3, -13 + dy, 2, 1);                                                      // boca de caveira
+      R([120, 96, 60], 6, -20 + dy, 1, 20); R([90, 70, 44], 6, -20 + dy, 1, 1);                     // cajado
+      R(glow, 5, -23 + dy, 3, 3); R([240, 255, 230], 6, -22 + dy, 1, 1);                            // orbe
+    },
+    // Senhor do Breu: capa larga até o chão, capuz pontudo sem rosto (só os olhos) e a lanterna na mão da frente
+    breu(R, dy, o) {
+      const hx = -2 + (o.lean || 0), K = [16, 14, 20], K2 = [30, 26, 38];
+      R(K, -5, -12 + dy, 9, 12); R(K2, -5, -12 + dy, 1, 12); R(K2, -6, -1, 11, 1);                  // capa
+      R(K, hx - 1, -18 + dy, 7, 7); R(K, hx, -21 + dy, 5, 3); R(K, hx + 1, -23 + dy, 3, 2); R(K, hx, -24 + dy, 2, 1);   // capuz
+      R([255, 250, 220], hx + 2, -15 + dy, 1, 1); R([255, 250, 220], hx + 4, -15 + dy, 1, 1);       // olhos
+      R([70, 58, 34], 6, -12 + dy, 3, 1); R([70, 58, 34], 7, -13 + dy, 1, 1);                       // alça
+      R([70, 58, 34], 5, -11 + dy, 5, 5); R([255, 214, 110], 6, -10 + dy, 3, 3); R([255, 250, 210], 7, -9 + dy, 1, 1);   // lanterna acesa
+    },
+    // Dama de Branco: vestido longo até o chão com a barra rasgada, véu e cabelo preto escorrido cobrindo o rosto
+    dama(R, dy, o) {
+      const hx = -2 + (o.lean || 0), W_ = [238, 238, 246], Sh = [206, 206, 222], H = o.hair;
+      R(W_, -4, -11 + dy, 8, 11); R(Sh, -4, -7 + dy, 1, 7); R(Sh, 2, -9 + dy, 1, 9);               // vestido
+      const f = Math.floor(time * 6) % 2;
+      R(W_, -5 + f, -1, 2, 1); R(W_, -1 - f, 0, 2, 1); R(W_, 3 + f, -1, 2, 1);                       // barra rasgada esvoaçando
+      R(H, hx - 1, -17 + dy, 7, 2); R(H, hx - 1, -16 + dy, 2, 10); R(H, hx + 3, -15 + dy, 2, 6);    // cabelo escorrido sobre o rosto
+      R([210, 210, 230], hx - 2, -18 + dy, 4, 1); R([210, 210, 230], hx - 3, -17 + dy, 1, 6);        // véu
+    },
+    // Lobisomem Alfa: orelhas, focinho (para cima quando uiva), presas, rabo e uma coroa velha e torta
+    lobisomem(R, dy, o, z) {
+      const hx = -2 + (o.lean || 0), G = [176, 140, 52], up = z.state === 'howl' && z.told;
+      R([138, 104, 72], -1, -10 + dy, 3, 3);                                                     // peito claro
+      R(o.hair, -3, -12 + dy, 6, 1);                                                             // juba nos ombros
+      R(o.skin, hx, -19 + dy, 2, 3); R(o.skin, hx + 3, -19 + dy, 2, 3); R([60, 40, 30], hx + 1, -18 + dy, 1, 1);   // orelhas
+      if (up) { R(o.skin, hx + 4, -17 + dy, 2, 3); R(o.skin, hx + 5, -19 + dy, 2, 2); R([20, 16, 16], hx + 6, -20 + dy, 1, 1); R([90, 20, 20], hx + 5, -15 + dy, 2, 2); }
+      else { R(o.skin, hx + 4, -14 + dy, 4, 2); R(shade(o.skin, 1.3), hx + 4, -12 + dy, 3, 1); R([20, 16, 16], hx + 8, -14 + dy, 1, 1); R([240, 240, 230], hx + 5, -12 + dy, 1, 1); R([240, 240, 230], hx + 7, -12 + dy, 1, 1); }
+      R(G, hx, -20 + dy, 5, 1); R(G, hx, -21 + dy, 1, 1); R(G, hx + 2, -22 + dy, 1, 2); R(G, hx + 4, -21 + dy, 1, 1);   // coroa velha
+      R([200, 40, 40], hx + 2, -20 + dy, 1, 1);
+      R(o.hair, -6, -8 + dy, 2, 2); R(o.hair, -7, -6 + dy, 2, 2);                                // rabo
+      R([230, 230, 220], 7, -9 + dy, 1, 1); R([230, 230, 220], 7, -11 + dy, 1, 1);               // garras
+    },
   };
+  // Saci: uma perna só (pulando), bermuda e gorro vermelhos, cachimbo
+  function drawSaci(R, o) {
+    const C = o.skin, P = o.pants, hop = o.pose === 'zwalk' ? -Math.round(Math.abs(Math.sin(o.phase * 2.2)) * 3) : 0, d = hop;
+    R(C, 0, -5 + d, 2, 5); R([60, 40, 28], 0, -1 + d, 3, 1);            // a perna
+    R(P, -2, -8 + d, 5, 3);                                                                  // bermuda
+    R(C, -2, -13 + d, 5, 5); R(shade(C, 1.2), 0, -12 + d, 2, 2);                             // tronco
+    R(C, 2, -12 + d, 3, 1); R(C, 4, -13 + d, 1, 1);                                          // braço com o cachimbo
+    R(C, -3, -12 + d, 1, 4);                                                                 // outro braço
+    R(C, -1, -18 + d, 5, 5); R(o.eye, 2, -16 + d, 1, 1); R([30, 20, 16], 3, -16 + d, 1, 1);  // cabeça e olho
+    R([240, 240, 230], 2, -14 + d, 2, 1);                                                    // sorriso
+    R([214, 40, 40], -1, -20 + d, 5, 2); R([214, 40, 40], -2, -21 + d, 3, 1); R([214, 40, 40], -3, -22 + d, 2, 1);   // gorro com a ponta caída
+    R([110, 74, 40], 4, -15 + d, 2, 1); R([110, 74, 40], 5, -17 + d, 2, 2);                  // cachimbo
+  }
+  // Boitatá: segmentos em chamas atrás da cabeça (ondulando), cabeça com olhos de brasa
+  function drawBoitata(z, L, s) {
+    const n = z.portrait ? 3 : (z.segN ?? Bosses.segsOf(z)), k = s / 1.6, gap = 9 * k, hx = z.portrait ? z.x - 12 * k : z.x;
+    const C = L.flash ? '#ffffff' : null, y0 = z.y - (z.lift || 0);
+    const wav = i => Math.sin(time * 5 - i * 0.8 + z.id) * 2.5 * k;
+    const pts = [[hx, y0 - 7 * k + wav(0)]];
+    for (let i = 1; i <= n; i++) pts.push([hx + i * gap, y0 - 6 * k + wav(i)]);
+    // corpo contínuo por baixo dos segmentos (afinando até a cauda)
+    ctx.lineCap = 'round';
+    for (let i = 1; i < pts.length; i++) {
+      ctx.strokeStyle = C || '#5a1406'; ctx.lineWidth = (10 - i * 0.7) * k;
+      ctx.beginPath(); ctx.moveTo(pts[i - 1][0], pts[i - 1][1]); ctx.lineTo(pts[i][0], pts[i][1]); ctx.stroke();
+    }
+    if (n) { const [tx, ty] = pts[n]; ctx.strokeStyle = C || '#5a1406'; ctx.lineWidth = 2 * k; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx + 7 * k, ty - 2 * k + wav(n + 1)); ctx.stroke(); }   // ponta da cauda
+    for (let i = n; i >= 1; i--) {
+      const [x, y] = pts[i], r = (5.6 - i * 0.35) * k;
+      ctx.fillStyle = C || '#8a1e08'; ctx.beginPath(); ctx.ellipse(x, y, r + 0.8, r, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = C || '#e0501a'; ctx.beginPath(); ctx.ellipse(x, y - 0.8, r - 0.8, r - 1.4, 0, 0, Math.PI * 2); ctx.fill();
+      rect(C || '#ffc040', x - 1.5 * k, y - 1.5 * k, 3 * k, 1); rect(C || '#ffe890', x - 0.5, y - 2 * k, 1, 1);   // brasa acesa no meio
+      const fl = Math.abs(Math.sin(time * 11 + i * 1.7));                    // chama em cima do segmento
+      const fh = 1 + Math.round(fl * 1.5);                                   // labareda curtinha, colada no corpo
+      rect(C || '#ff8a20', x - 0.5, y - r - fh + 0.5, 1, fh);
+      if (!z.portrait) light(x, y, 14, '255,120,40', 0.3);
+    }
+    // cabeça
+    const [, y] = pts[0], r = 7 * k;
+    ctx.fillStyle = C || '#8a2008'; ctx.beginPath(); ctx.ellipse(hx, y, r + 1.5, r, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = C || '#e8601a'; ctx.beginPath(); ctx.ellipse(hx - 1, y - 0.8, r - 0.6, r - 1.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = C || '#8a2008'; ctx.beginPath(); ctx.ellipse(hx - r - 1.5 * k, y + 1.5 * k, 4 * k, 2.6 * k, 0, 0, Math.PI * 2); ctx.fill();   // focinho
+    rect(C || '#2a0a04', hx - r - 4 * k, y + 0.5 * k, 1, 1);                                                    // narina
+    const eye = 0.7 + 0.3 * Math.sin(time * 6);
+    rect(C || `rgb(255,${Math.round(220 * eye)},90)`, hx - 4 * k, y - 3.5 * k, 3.5 * k, 3 * k); rect(C || '#fffbe0', hx - 3.5 * k, y - 3 * k, 1.5 * k, 1.5 * k);   // olho de brasa
+    rect(C || '#5a1406', hx - 4.5 * k, y - 4.5 * k, 4.5 * k, 1);                                               // sobrancelha brava
+    if (Math.sin(time * 3 + z.id) > 0.3) { rect(C || '#ff3a2a', hx - r - 8 * k, y + 2.5 * k, 3 * k, 1); rect(C || '#ff3a2a', hx - r - 9 * k, y + 1.5 * k, 1, 1); rect(C || '#ff3a2a', hx - r - 9 * k, y + 3.5 * k, 1, 1); }   // língua bifurcada
+    for (let i = 0; i < 3; i++) { const fh = 1 + Math.round(Math.abs(Math.sin(time * 10 + i * 2)) * (i === 1 ? 2.5 : 1.5)); rect(C || (i === 1 ? '#ffd060' : '#ff8a20'), hx - 2 * k + i * 2 * k, y - r - fh + 0.5, 1, fh); }   // crista de fogo, discreta
+    if (!z.portrait) {
+      light(hx, y, 26, '255,140,50', 0.55);
+      light(hx - 3 * k, y - 2 * k, 8, '255,230,120', 0.5);
+      if (Math.random() < 0.12) parts.push({ x: hx + rand(0, (n + 1) * gap), y: y - rand(4, 8), vx: rand(-6, 6), vy: rand(-24, -10), life: 0.5, max: 0.5, c: pick(['#ffb030', '#ffe080', '#e0401a']), s: 1, glow: '255,150,50' });
+    }
+    if (z.state === 'stun') stars(hx, y - 10 * k, 4);
+  }
+  // redemoinho de poeira e folhas (Saci chegando ou sumindo)
+  function drawWhirl(x, y, s, k) {
+    const h = 24 * s;
+    for (let i = 0; i < 9; i++) {
+      const f = i / 8, w = (2 + f * 9) * s * k, yy = y - f * h, a = time * 14 + i * 0.9;
+      ctx.fillStyle = `rgba(${150 - i * 6},${130 - i * 5},${100 - i * 4},${0.5 * k})`;
+      ctx.fillRect(Math.round(x - w / 2 + Math.sin(a) * 2 * s), Math.round(yy), Math.round(w), Math.max(1, Math.round(2 * s)));
+    }
+    for (let i = 0; i < 6; i++) { const a = time * 10 + i; rect(i % 2 ? '#8a6a3a' : '#5a7a3a', x + Math.cos(a) * 7 * s * k, y - (i / 6) * h - 2, 1, 1); }
+  }
+  // Mula sem Cabeça: corpo de mula inteiro (no lugar do boneco), pescoço cortado e fogo no lugar da cabeça
+  function drawMula(R, o) {
+    const C = o.skin, D = o.pants, moving = o.pose === 'zwalk';
+    const g = moving ? Math.round(Math.sin(o.phase * 1.6) * 1.2) : 0;
+    R(D, -7 + g, -6, 2, 6); R(D, -4 - g, -6, 2, 6); R(D, 3 - g, -6, 2, 6); R(D, 6 + g, -6, 2, 6);   // pernas
+    R([30, 22, 16], -7 + g, -1, 2, 1); R([30, 22, 16], -4 - g, -1, 2, 1); R([30, 22, 16], 3 - g, -1, 2, 1); R([30, 22, 16], 6 + g, -1, 2, 1);   // cascos
+    R(C, -8, -12, 15, 6); R(shade(C, 1.25), -7, -12, 13, 1); R(shade(C, 0.8), -8, -7, 15, 1);    // corpo
+    R([120, 40, 30], -3, -12, 6, 3); R([200, 160, 60], -1, -10, 2, 1);                          // sela velha com fivela
+    R(D, -10, -12, 2, 2); R(D, -11, -10, 2, 4); R([40, 28, 20], -11, -7, 2, 2);                 // rabo
+    R(C, 4, -15, 4, 5); R(C, 5, -17, 4, 3); R(D, 4, -17, 1, 4);                                 // pescoço e crina
+    R([150, 40, 26], 5, -18, 4, 1);                                                             // corte do pescoço
+    for (let i = 0; i < 6; i++) {                                                               // fogo no lugar da cabeça
+      const fy = -20 - i * 1.6 - Math.abs(Math.sin(time * 9 + i * 1.3)) * 1.5, fx = 5 + (i % 2) + Math.round(Math.sin(time * 6 + i) * 0.6);
+      R(i < 2 ? [255, 240, 160] : i < 4 ? [255, 176, 48] : [224, 64, 26], fx, fy, 4 - Math.floor(i / 2), 2);
+    }
+    R([255, 240, 160], 6, -19, 2, 1);
+  }
   const BOSSCOLOR = { chefe: '#ff3a3a', saltador: '#6fe0ff', rolador: '#ff9a40', matriarca: '#ff70c0', colosso: '#d8b080', escavador: '#e0c060',
-    colossal: '#ffe060', carcaca: '#f0e6d0', cuspideira: '#a8f060', reiuivador: '#c890ff', gigante: '#d080ff', chefao: '#ff5a4a' };
+    colossal: '#ffe060', carcaca: '#f0e6d0', cuspideira: '#a8f060', reiuivador: '#c890ff', gigante: '#d080ff', chefao: '#ff5a4a', mula: '#ff8a30', bruxa: '#9aff6a', lobisomem: '#ffcc30', dama: '#e8ecff', saci: '#ff4a4a', boitata: '#ff7a1a', ilusionista: '#c070ff', necromante: '#7aff7a', breu: '#ffd890' };
 
   function zlook(z) {
     let L = lookCache.get(z.id);
@@ -430,6 +585,16 @@ const Scene = (() => {
     if (t === 'arremessador') Object.assign(L, { shirt: [110, 90, 60], pack: [90, 84, 76], oneArm: false, cap: null });
     if (t === 'gosma') Object.assign(L, { skin: [96, 196, 88], shirt: [62, 150, 70], pants: [44, 112, 52], hair: [70, 170, 64], eye: [240, 255, 140],
       fat: true, cap: null, longHair: false, oneArm: false, bald: true, goo: true });
+    // Zumbi Fantasiado (evento de Halloween): lençol de fantasma, chapéu de bruxa ou máscara de abóbora
+    if (t === 'fantasiado') {
+      const c = i % 3;
+      if (c === 0) Object.assign(L, { shirt: [232, 232, 238], pants: [214, 214, 222], cap: null, longHair: false, oneArm: false,
+        head: (R, dy, o, hx) => { R([236, 236, 240], hx - 1, -18 + dy, 7, 8); R([20, 20, 24], hx + 1, -15 + dy, 1, 2); R([20, 20, 24], hx + 3, -15 + dy, 1, 2); } });
+      if (c === 1) Object.assign(L, { shirt: [70, 34, 100], cap: null,
+        head: (R, dy, o, hx) => { const H = [46, 20, 66]; R(H, hx - 3, -17 + dy, 11, 1); R(H, hx - 1, -19 + dy, 7, 2); R(H, hx, -21 + dy, 5, 2); R(H, hx + 1, -23 + dy, 3, 2); R(H, hx + 2, -24 + dy, 2, 1); R([200, 160, 60], hx - 1, -18 + dy, 7, 1); } });
+      if (c === 2) Object.assign(L, { shirt: [40, 60, 40], cap: null, longHair: false,
+        head: (R, dy, o, hx) => { R([224, 120, 32], hx - 1, -17 + dy, 7, 6); R([180, 80, 20], hx + 1, -17 + dy, 1, 6); R([255, 220, 90], hx + 2, -15 + dy, 1, 1); R([255, 220, 90], hx + 4, -15 + dy, 1, 1); R([255, 220, 90], hx + 1, -13 + dy, 5, 1); R([60, 110, 50], hx + 2, -19 + dy, 2, 2); } });
+    }
     if (t === 'blindado') Object.assign(L, { shirt: [34, 44, 74], pants: [28, 32, 52], vest: [26, 30, 40], riot: true, cap: null, longHair: false, oneArm: false });
     if (ZTYPES[t].human) {
       // gente viva: pele e olhos normais, de pé, rosto coberto por um pano
@@ -729,8 +894,66 @@ const Scene = (() => {
     return p;
   }
 
+  // chefes do evento: mesmos golpes, efeitos com o tema (devolve true quando substitui o efeito padrão)
+  const SEASON_FX = {
+    mula(d) {
+      const ember = (n, vy) => { for (let i = 0; i < n; i++) parts.push({ x: d.x + rand(-6, 6), y: d.y - rand(4, 16), vx: rand(-30, 30), vy: rand(vy, -5), g: 60, life: rand(0.4, 0.8), max: 0.8, c: pick(['#ffb030', '#ffe080', '#e0401a']), s: pick([1, 2]), glow: '255,150,50' }); };
+      if (d.k === 'crouch') ember(6, -30);
+      if (d.k === 'leap') { dust(d.x, d.y, 16, 8); ember(18, -60); flashes.push({ x: d.x, y: d.y - 6, r: 34, c: '255,150,50', a: 0.5, life: 0.3, max: 0.3 }); say(d.x, d.y - 34, 'IIIHÓÓ!', '#ffb060', true); return true; }
+      if (d.k === 'land') { ember(26, -70); flashes.push({ x: d.x, y: d.y - 8, r: 56, c: '255,140,40', a: 0.5, life: 0.4, max: 0.4 }); }
+      return false;
+    },
+    bruxa(d) {
+      if (d.k === 'lobTell') { say(d.x, d.y - 30, 'hehehe...', '#b8ff80'); return false; }
+      if (d.k !== 'acid') return false;
+      // poção arremessada: frasco roxo com líquido verde, que estoura em respingos, cacos e fumaça
+      const tx = WALL_X + 9, ty = d.ty - 14, vx = (tx - d.x) / 0.85;
+      parts.push({ x: d.x, y: d.y, vx, vy: (ty - d.y) / 0.85 - 85, g: 200, life: 0.85, max: 0.85, solid: true, c: '#b46cff', s: 3, glow: '180,108,255' });
+      parts.push({ x: d.x, y: d.y - 2, vx, vy: (ty - d.y) / 0.85 - 85, g: 200, life: 0.85, max: 0.85, solid: true, c: '#9aff6a', s: 2, glow: '150,255,80' });
+      after(0.85, () => {
+        for (let i = 0; i < 18; i++) parts.push({ x: tx, y: ty, vx: rand(-40, 30), vy: rand(-50, -5), g: 150, life: rand(0.4, 0.8), max: 0.8, c: pick(['#9be35a', '#c8ff80', '#6fbf30']), s: pick([1, 2]), floor: d.ty + 2, glow: '150,255,80' });
+        for (let i = 0; i < 8; i++) parts.push({ x: tx + rand(-4, 4), y: ty, vx: rand(-8, 8), vy: rand(-22, -8), life: rand(0.8, 1.4), max: 1.4, c: pick([[150, 90, 210], [110, 70, 160]]), s: 3, a: 0.5 });
+        for (let i = 0; i < 4; i++) parts.push({ x: tx, y: ty, vx: rand(-50, 20), vy: rand(-60, -20), g: 200, life: 0.6, max: 0.6, c: '#e0d0ff', s: 1, floor: d.ty + 2 });
+        chips(d.ty);
+      });
+      return true;
+    },
+    lobisomem(d) {
+      if (d.k === 'howlTell') { say(d.x, d.y - 30, 'rosnando...', '#ffd060'); return true; }
+      if (d.k !== 'howl') return false;
+      flashes.push({ x: d.x, y: d.y, r: 160, c: '255,210,120', a: 0.5, life: 0.8, max: 0.8 });
+      for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; parts.push({ x: d.x, y: d.y, vx: Math.cos(a) * 70, vy: Math.sin(a) * 35, life: 0.6, max: 0.6, c: pick([[255, 220, 130], [255, 250, 210]]), s: 1, a: 0.9 }); }
+      shake = Math.max(shake, 3);
+      say(d.x, d.y - 30, d.n ? `AUUUU! ${d.n} curados e mais rápidos` : 'AUUUU!', '#ffd060', true);
+      return true;
+    },
+  };
+  // Dama de Branco: some numa névoa e reaparece mais perto com um grito
+  SEASON_FX.dama = d => {
+    if (d.k === 'fade') {
+      for (let i = 0; i < 14; i++) parts.push({ x: d.x + rand(-6, 6), y: d.y + rand(-14, 8), vx: rand(-12, 12), vy: rand(-14, -2), life: rand(0.6, 1.1), max: 1.1, c: [220, 225, 255], s: pick([1, 2]), a: 0.5 });
+      say(d.x, d.y - 28, 'sumiu...', '#c8d0ff');
+      return true;
+    }
+    if (d.k !== 'appear') return false;
+    for (let i = 0; i < 10; i++) parts.push({ x: d.x0 + rand(-5, 5), y: d.y + rand(-12, 8), vx: rand(-20, -5), vy: rand(-6, 6), life: 0.5, max: 0.5, c: [200, 210, 255], s: 1, a: 0.5 });
+    flashes.push({ x: d.x, y: d.y, r: 70, c: '220,230,255', a: 0.5, life: 0.35, max: 0.35 });
+    shake = Math.max(shake, 2.5);
+    say(d.x, d.y - 30, d.guards ? 'AAAAH! guardas mais cansados' : 'AAAAH!', '#e8ecff', true);
+    return true;
+  };
+  // Saci: redemoinho, travessura (corda voando até a torre), fuga e munição recuperada
+  SEASON_FX.saci = d => {
+    if (d.k === 'whirl') { dust(d.x, d.y, 14, 8); return true; }
+    if (d.k === 'trickTell') { say(d.x, d.y - 26, 'hihihi...', '#ff8a6a'); return true; }
+    return false;
+  };
+  const bossType = id => { if (id == null || !S.horde) return null; const z = S.horde.zs.find(o => o.id === id); return z ? z.type : null; };
+
   // efeitos das ações dos chefes (evento 'boss')
   function bossFx(d) {
+    const st = bossType(d.id);
+    if (st && SEASON_FX[st] && SEASON_FX[st](d)) return;
     switch (d.k) {
       case 'crouch': dust(d.x, d.y, 6, 6); break;
       case 'leap':
@@ -801,6 +1024,47 @@ const Scene = (() => {
         shake = Math.max(shake, 3);
         say(d.x, d.y - 30, d.n ? `UIVO! ${d.n} curados e mais rápidos` : 'UIVO!', '#d0a0ff', true);
         break;
+      case 'prank': {
+        if (d.slot != null) {
+          const tx = towerX(d.slot) + 6, ty = TOWER_TOP - 6;
+          for (let i = 0; i < 12; i++) { const f = i / 11; parts.push({ x: d.x + (tx - d.x) * f, y: d.y + (ty - d.y) * f - Math.sin(f * Math.PI) * 18, vx: 0, vy: 0, life: 0.5 + f * 0.3, max: 0.8, c: [196, 160, 96], s: 1 }); }
+          say(tx, ty - 22, 'AMARRADA!', '#ff8a6a', true);
+        }
+        if (d.ammo) say(d.x, d.y - 30, `-${d.ammo} munição 🔫`, '#ffb060');
+        break;
+      }
+      case 'segment':
+        for (let i = 0; i < 18; i++) parts.push({ x: d.x, y: d.y, vx: rand(-40, 40), vy: rand(-60, -10), g: 100, life: rand(0.4, 0.8), max: 0.8, c: pick(['#ffb030', '#ffe080', '#e0401a']), s: pick([1, 2]), glow: '255,150,50' });
+        flashes.push({ x: d.x, y: d.y, r: 30, c: '255,140,40', a: 0.5, life: 0.3, max: 0.3 });
+        say(d.x, d.y - 22, d.n ? `segmento destruído! (${d.n} restam)` : 'CABEÇA EXPOSTA!', d.n ? '#ffb060' : '#ff5a3a', !d.n);
+        break;
+      case 'dawn':
+        flashes.push({ x: d.x, y: d.y, r: 260, c: '255,240,200', a: 0.5, life: 0.6, max: 0.6 });
+        banner = { t: '🕯️ A LUZ VOLTOU!', sub: 'Guardas e torres voltam a enxergar', c: '#ffd890', life: 2.2, max: 2.2 };
+        break;
+      case 'raiseTell': say(d.x, d.y - 34, 'ERGAM-SE...', '#8aff8a'); break;
+      case 'raise':
+        flashes.push({ x: d.x - 8, y: d.y - 14, r: 40, c: '110,255,110', a: 0.5, life: 0.4, max: 0.4 });
+        for (const p of d.pts) {   // feixe verde do orbe até cada cova
+          for (let i = 0; i < 10; i++) { const f = i / 9; parts.push({ x: d.x - 8 + (p.x - d.x + 8) * f, y: d.y - 14 + (p.y - d.y + 14) * f - Math.sin(f * Math.PI) * 14, vx: 0, vy: 0, life: 0.3 + f * 0.3, max: 0.6, c: [150, 255, 140], s: 1, glow: '110,255,110' }); }
+          flashes.push({ x: p.x, y: p.y, r: 16, c: '110,255,110', a: 0.5, life: 0.5, max: 0.5 });
+        }
+        if (!d.pts.length) say(d.x, d.y - 30, 'nenhum morto por perto...', '#8aff8a');
+        break;
+      case 'mirror':   // fumaça roxa nas três faixas: embaralhou
+        for (const y of d.ys) {
+          for (let i = 0; i < 14; i++) parts.push({ x: d.x + rand(-6, 6), y: y - rand(0, 18), vx: rand(-14, 14), vy: rand(-16, 4), life: rand(0.5, 0.9), max: 0.9, c: pick([[150, 90, 210], [190, 130, 255], [90, 60, 140]]), s: pick([2, 3]), a: 0.6 });
+          flashes.push({ x: d.x, y: y - 10, r: 22, c: '180,100,255', a: 0.5, life: 0.3, max: 0.3 });
+        }
+        say(d.x, Math.min(...d.ys) - 34, 'QUAL É O VERDADEIRO?', '#d0a0ff', true);
+        break;
+      case 'poof':
+        for (let i = 0; i < 12; i++) parts.push({ x: d.x + rand(-4, 4), y: d.y + rand(-8, 8), vx: rand(-20, 20), vy: rand(-20, 5), life: rand(0.3, 0.6), max: 0.6, c: pick([[190, 130, 255], [230, 210, 255]]), s: pick([1, 2]), a: 0.7 });
+        if (d.hit) say(d.x, d.y - 20, 'era falso!', '#c8a0ff');
+        break;
+      case 'untie': say(towerX(d.slot) + 6, TOWER_TOP - 26, 'soltou!', '#9fe8a0'); break;
+      case 'escape': dust(d.x, d.y, 20, 10); say(d.x, d.y - 30, d.ammo ? `FUGIU com ${d.ammo} de munição!` : 'FUGIU!', '#ff6a4a', true); break;
+      case 'stash': say(d.x, d.y - 34, `+${d.ammo} munição recuperada!`, '#6fe39a', true); break;
       case 'stunAll':
         flashes.push({ x: d.x, y: d.y, r: 220, c: '255,255,255', a: 0.6, life: 0.6, max: 0.6 });
         if (d.n) banner = { t: '👑 HORDA ATORDOADA!', sub: `${d.n} zumbis parados por alguns segundos`, c: '#c890ff', life: 2.2, max: 2.2 };
@@ -1090,8 +1354,26 @@ const Scene = (() => {
         people.length = 0; corpses.length = 0; travelers.length = 0; decals.length = 0; pieces.length = 0;
         banner = { t: 'EVACUAÇÃO!', sub: `Cidade ${d.city} · +${d.g} ✨ Esperança`, c: '#f3d36a', life: 4, max: 4 };
         break;
+      case 'whip': heroFx.push({ k: 'whip', x: d.x, y: d.y, t: 0, life: 0.7 }); break;
+      case 'circus': heroFx.push({ k: 'circus', t: 0, life: d.dur || 8 }); break;
+      case 'whisper': heroFx.push({ k: 'whisper', x: d.x, y: d.y, t: 0, life: 1.2 }); break;
+      case 'hive': heroFx.push({ k: 'hive', t: 0, life: 1.6 }); break;
+      case 'prayer': prayers.push({ x: d.x, y: d.y, ids: d.ids || [], dur: d.dur || 2, t: 0 }); break;
+      case 'shieldHit':   // golpe na redoma da Dona Zica: faíscas verdes
+        for (let k = 0; k < 6; k++) parts.push({ x: WALL_X + 12 + rand(0, 6), y: d.y - rand(2, 14), vx: rand(10, 40), vy: rand(-30, 10), life: 0.4, max: 0.4, c: [170, 255, 180], s: 1, a: 0.9 });
+        break;
+      case 'grave': graves.push({ x: d.x, y: d.y, t: 0, delay: d.delay || 0, boss: !!d.boss }); break;
       case 'zdeath': {
+        // enterrado pelo Sebastião: já afundou na cova, então não se despedaça nem sangra
+        if (d.buried) { texts.push({ x: d.x, y: d.y - 22, t: `+${d.loot} 🔩`, c: '#f0d070', life: 1.2 }); break; }
+        if (!ZTYPES[d.type].boss && !ZTYPES[d.type].human) spawnKillFx(d.x, d.y);   // prêmio do Halloween (se escolhido)
         if (d.type === 'explosivo') break;
+        if (d.type === 'boitata') {   // a cobra de fogo se apaga numa explosão de brasas
+          for (let i = 0; i < 40; i++) parts.push({ x: d.x + rand(-4, 10), y: d.y - rand(2, 12), vx: rand(-50, 50), vy: rand(-80, -10), g: 90, life: rand(0.5, 1.1), max: 1.1, c: pick(['#ffb030', '#ffe080', '#e0401a', '#7a1a08']), s: pick([1, 2]), glow: '255,150,50' });
+          flashes.push({ x: d.x, y: d.y - 6, r: 60, c: '255,140,40', a: 0.6, life: 0.4, max: 0.4 });
+          for (let i = 0; i < 6; i++) stain(d.x + rand(-6, 10), d.y + rand(-1, 1), rand(3, 6));
+          break;
+        }
         const z = { id: d.id, type: d.type };
         const zl = zlook(z);
         if (d.scale) zl.scale = d.scale;
@@ -1183,9 +1465,14 @@ const Scene = (() => {
     const wave = S.horde.active, L = look(), st = sceneStyle();
     const top = mix(L.dayTop, L.nightTop, night);
     const ev = Endgame.event() ? S.horde.event : null;
-    const bot = mix(L.dayBot, ev === 'sangue' ? [140, 10, 20] : ev === 'acida' ? [40, 70, 30] : wave ? L.wave : L.nightBot, night);
+    let bot = mix(L.dayBot, ev === 'sangue' ? [140, 10, 20] : ev === 'acida' ? [40, 70, 30] : wave ? L.wave : L.nightBot, night);
+    let top2 = top, mid = null;
+    // Halloween: de dia um pôr do sol laranja subindo para o roxo; à noite, roxo fundo com o horizonte avermelhado
+    if (seasonK === 'halloween' && ev !== 'sangue' && ev !== 'acida') {
+      top2 = mix([58, 30, 86], [12, 8, 26], night); mid = mix([150, 60, 90], [46, 20, 56], night); bot = mix([250, 140, 50], [120, 44, 40], night);
+    }
     const g = ctx.createLinearGradient(0, 0, 0, GY);
-    g.addColorStop(0, `rgb(${top})`); g.addColorStop(1, `rgb(${bot})`);
+    g.addColorStop(0, `rgb(${top2})`); if (mid) g.addColorStop(0.55, `rgb(${mid})`); g.addColorStop(1, `rgb(${bot})`);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, GY);
 
     if (night < 1) {
@@ -1208,7 +1495,15 @@ const Scene = (() => {
         ctx.fillStyle = Math.sin(time * 2 + s.tw) > 0.6 ? '#ffffff' : '#9aa0c0';
         ctx.fillRect(s.x, s.y, 1, 1);
       }
-      if (ev === 'sangue') {
+      if (ev !== 'sangue' && seasonK === 'halloween') {
+        // Halloween: lua cheia laranja, maior, com halo quente
+        const h = ctx.createRadialGradient(150, 32, 8, 150, 32, 34);
+        h.addColorStop(0, 'rgba(255,150,50,0.35)'); h.addColorStop(1, 'rgba(255,150,50,0)');
+        ctx.fillStyle = h; ctx.fillRect(116, -2, 68, 68);
+        ctx.fillStyle = '#ffa840'; ctx.beginPath(); ctx.arc(150, 32, 12, 0, 7); ctx.fill();
+        ctx.fillStyle = '#e88a2a'; ctx.fillRect(145, 27, 3, 3); ctx.fillRect(153, 34, 4, 3); ctx.fillRect(148, 38, 2, 2);
+        ctx.fillStyle = '#ffd08a'; ctx.fillRect(152, 25, 3, 2);
+      } else if (ev === 'sangue') {
         ctx.fillStyle = 'rgba(255,40,40,0.25)'; ctx.beginPath(); ctx.arc(150, 34, 22, 0, 7); ctx.fill();
         ctx.fillStyle = '#d02a2a'; ctx.beginPath(); ctx.arc(150, 34, 15, 0, 7); ctx.fill();
         ctx.fillStyle = '#a01818'; ctx.fillRect(145, 29, 3, 3); ctx.fillRect(153, 36, 4, 3);
@@ -1234,13 +1529,73 @@ const Scene = (() => {
     for (let k = 0, by = y - 2; k < 7; k++) { const h = 1 + k * 0.7; ctx.fillRect(x - r - 1, by, r * 2 + 2, h); by += h + 3.2 - k * 0.25; }
   }
 
+  // ---------- Halloween: no lugar dos prédios, colinas com um castelo em ruínas e casas abandonadas ----------
+  function deadTree(x, base, h, c) {
+    rect(c, x, base - h, 1, h);
+    rect(c, x - 3, base - h + 3, 3, 1); rect(c, x - 4, base - h + 2, 1, 1); rect(c, x + 1, base - h + 5, 3, 1); rect(c, x + 4, base - h + 4, 1, 1);
+    rect(c, x - 2, base - h + 7, 2, 1); rect(c, x + 1, base - h + 1, 2, 1); rect(c, x + 2, base - h, 1, 1);
+  }
+  function drawSpookyTown() {
+    // silhuetas escuras contra o céu de Halloween (drawSky): colinas mais claras atrás, casas quase pretas na frente
+    // o castelo tem a mesma cor das colinas: morro e castelo formam uma silhueta só, atrás das casas
+    const far = [34, 20, 40], castle = far, near = [16, 10, 20], dim = [10, 6, 14];
+    // colinas ao longe: ondas suaves e um morro alto e largo (as encostas aparecem acima das casas) com o castelo no topo
+    const CX = 372, hill = x => GY - 12 - 6 * Math.sin(x / 38) - 4 * Math.sin(x / 17 + 1) - 58 * Math.exp(-(((x - CX) / 46) ** 2));
+    ctx.fillStyle = `rgb(${far})`; ctx.beginPath(); ctx.moveTo(0, GY);
+    for (let x = 0; x <= W; x += 4) ctx.lineTo(x, hill(x));
+    ctx.lineTo(W, GY); ctx.fill();
+    // castelo em ruínas no alto do morro: muralha, torre central e duas torres de cone; janelas acesas à noite
+    const cb = Math.round(hill(CX)) + 2;
+    // base de rocha descendo pela encosta (mesma cor do morro): o castelo nasce do morro, sem quina sobrando
+    ctx.fillStyle = `rgb(${castle})`; ctx.beginPath(); ctx.moveTo(CX - 24, cb); ctx.lineTo(CX - 30, hill(CX - 30) + 1); ctx.lineTo(CX + 30, hill(CX + 30) + 1); ctx.lineTo(CX + 24, cb); ctx.fill();
+    rect(castle, CX - 16, cb - 12, 32, 12);
+    for (let k = -16; k < 16; k += 3) rect(castle, CX + k, cb - 14, 2, 2);                         // ameias
+    rect(castle, CX - 5, cb - 30, 10, 18); for (let k = -5; k < 5; k += 3) rect(castle, CX + k, cb - 32, 2, 2);
+    for (const [tx, th] of [[CX - 20, 22], [CX + 15, 26]]) {
+      rect(castle, tx, cb - th, 6, th);
+      ctx.fillStyle = `rgb(${castle})`; ctx.beginPath(); ctx.moveTo(tx - 2, cb - th); ctx.lineTo(tx + 3, cb - th - 12); ctx.lineTo(tx + 8, cb - th); ctx.fill();
+      rect(castle, tx + 3, cb - th - 14, 1, 2);                                                     // bandeira rasgada
+      rect(castle, tx + 4, cb - th - 14, 3, 1);
+    }
+    rect(mix([150, 70, 90], [56, 26, 60], night), CX + 6, cb - 22, 3, 7);                            // rombo na muralha (o céu aparecendo)
+    if (night > 0.2) { ctx.fillStyle = `rgba(255,170,60,${night * 0.85})`; for (const [wx, wy] of [[CX - 1, cb - 26], [CX - 18, cb - 16], [CX + 17, cb - 20]]) ctx.fillRect(wx, wy, 1, 2); }
+    for (const [tx, th] of [[60, 12], [130, 9], [250, 14], [440, 10]]) deadTree(tx, Math.round(hill(tx)) + 1, th, far);
+    // casas abandonadas tortas e torres de bruxa
+    city.near.forEach((b, i) => {
+      const tower = i % 4 === 2, lean = ((i * 37) % 5) - 2;
+      if (tower) {   // torre de bruxa: estreita e alta, telhado de cone com a ponta torta
+        const tw = Math.min(14, b.w * 0.6), tx = b.x + (b.w - tw) / 2, th = b.h + 6;
+        rect(near, tx, GY - th, tw, th);
+        ctx.fillStyle = `rgb(${dim})`; ctx.beginPath(); ctx.moveTo(tx - 3, GY - th); ctx.lineTo(tx + tw / 2 + lean, GY - th - 18); ctx.lineTo(tx + tw + 3, GY - th); ctx.fill();
+        rect(dim, tx + tw / 2 + lean + 1, GY - th - 19, 3, 1); rect(dim, tx + tw / 2 + lean + 3, GY - th - 18, 1, 2);
+        const glow = night > 0.2 && Math.sin(time * 1.3 + i) > -0.6;
+        rect(glow ? [120, 230, 110] : dim, tx + tw / 2 - 1, GY - th + 6, 3, 4);
+        if (glow) light(tx + tw / 2, GY - th + 8, 8, '120,230,110', night * 0.2);
+        return;
+      }
+      const bh = Math.max(16, b.h * 0.62), top = GY - bh, roof = Math.min(20, b.w * 0.55);
+      rect(near, b.x, top, b.w, bh);
+      ctx.fillStyle = `rgb(${dim})`; ctx.beginPath(); ctx.moveTo(b.x - 2, top + 1); ctx.lineTo(b.x + b.w / 2 + lean, top - roof); ctx.lineTo(b.x + b.w + 2, top + 1); ctx.fill();
+      rect(dim, b.x + b.w * 0.7 + lean, top - roof * 0.7, 3, roof * 0.55);                     // chaminé
+      rect(dim, b.x + b.w * 0.7 + lean - 1, top - roof * 0.7 - 1, 5, 1);
+      for (const w of b.win) {
+        const wx = b.x + w.x, wy = top + w.y - 4;
+        if (wy < top + 2 || wy > GY - 5) continue;
+        if (w.lit && night > 0.2 && Math.sin(time * 0.7 + w.f) > -0.8) { ctx.fillStyle = `rgba(255,170,60,${night * 0.85})`; ctx.fillRect(wx, wy, 2, 3); }
+        else { rect([18, 14, 22], wx, wy, 2, 3); if ((w.f * 10 | 0) % 3 === 0) rect([60, 46, 30], wx - 1, wy + 1, 4, 1); }   // tábuas pregadas
+      }
+      if (i % 3 === 1) deadTree(b.x + b.w + 3, GY, 14, near);
+    });
+  }
+
   function drawCity() {
     const L = look();
     const neon = L.neon ? `rgba(255,70,200,${0.35 + night * 0.5})` : null;
-    for (const b of city.far) {
+    if (seasonK === 'halloween') drawSpookyTown();
+    else for (const b of city.far) {
       building(b, GY, L.far, L.neon ? `rgba(90,200,255,${0.25 + night * 0.35})` : null);
     }
-    for (const b of city.near) {
+    if (seasonK !== 'halloween') for (const b of city.near) {
       building(b, GY, L.near, neon);
       for (const w of b.win) {
         const wx = b.x + w.x, wy = GY - b.h + w.y;
@@ -1275,7 +1630,8 @@ const Scene = (() => {
     for (const f of city.fog) {
       const x = ((f.x + time * f.sp) % (W + f.w * 2)) - f.w;
       const g = ctx.createRadialGradient(x, f.y, 0, x, f.y, f.w / 2);
-      g.addColorStop(0, `rgba(170,180,200,${(S.horde.event === 'neblina' && S.horde.active ? 0.5 : 0.13) * amt})`); g.addColorStop(1, 'rgba(170,180,200,0)');
+      const fc = seasonK === 'halloween' ? '170,120,210' : '170,180,200';   // Halloween: névoa roxa
+      g.addColorStop(0, `rgba(${fc},${(S.horde.event === 'neblina' && S.horde.active ? 0.5 : 0.13) * amt})`); g.addColorStop(1, `rgba(${fc},0)`);
       ctx.fillStyle = g;
       ctx.save(); ctx.translate(x, f.y); ctx.scale(1, 0.25); ctx.translate(-x, -f.y);
       ctx.fillRect(x - f.w / 2, f.y - f.w / 2, f.w, f.w);
@@ -1290,6 +1646,12 @@ const Scene = (() => {
       const g = ctx.createLinearGradient(WALL_X + 100, 0, W, 0);
       g.addColorStop(0, 'rgba(160,170,185,0)'); g.addColorStop(0.3, 'rgba(160,170,185,0.55)'); g.addColorStop(1, 'rgba(160,170,185,0.8)');
       ctx.fillStyle = g; ctx.fillRect(WALL_X + 100, 60, W, H);
+    }
+    // Noite das Bruxas (evento de Halloween): névoa roxa rasteira, que ondula devagar
+    if (S.horde.event === 'bruxas') {
+      const g = ctx.createLinearGradient(0, H - 70, 0, H);
+      g.addColorStop(0, 'rgba(140,70,190,0)'); g.addColorStop(1, `rgba(140,70,190,${0.28 + 0.06 * Math.sin(time * 0.8)})`);
+      ctx.fillStyle = g; ctx.fillRect(WALL_X, H - 70, W - WALL_X, 70);
     }
     if (S.horde.event === 'acida') {
       ctx.strokeStyle = 'rgba(160,230,90,0.45)'; ctx.lineWidth = 0.6;
@@ -1408,7 +1770,7 @@ const Scene = (() => {
 
   // barra de vida de cada chefe na tela (até 3), com o estado atual (tonto, blindado, subterrâneo...)
   function drawBossBar() {
-    const list = S.horde.zs.filter(z => ZTYPES[z.type].boss && !z.dead).slice(0, 3);
+    const list = S.horde.zs.filter(z => ZTYPES[z.type].boss && !z.dead && !z.fake).slice(0, 3);
     list.forEach((boss, i) => {
       const T_ = ZTYPES[boss.type], col = BOSSCOLOR[boss.type] || '#ff3a3a';
       const w = 180, x = W / 2 - w / 2, y = 24 + i * 15;
@@ -1436,21 +1798,77 @@ const Scene = (() => {
     rect([86, 76, 60], 0, GY, W, H - GY);
     rect([62, 60, 60], 0, 158, W, 37);
     rect([74, 72, 70], 0, 158, W, 1);
-    for (let x = WALL_X + 18; x < W; x += 22) rect([150, 140, 96], x, 176, 10, 1);
+    const hw = seasonK === 'halloween';
+    // Halloween: faixas pintadas de laranja e roxo, no lugar do amarelo
+    for (let x = WALL_X + 18, i = 0; x < W; x += 22, i++) rect(hw ? (i % 2 ? [150, 90, 170] : [220, 120, 40]) : [150, 140, 96], x, 176, 10, 1);
+    if (hw) roadPaint();
     for (const c of city.cracks) if (c.x > WALL_X) rect([48, 46, 46], c.x, c.y, c.w, 1);
     // terra batida dentro do acampamento
     rect([88, 74, 56], 0, 158, WALL_X, 37);
     for (const g of camp.gravel) rect(g.c, g.x, g.y, g.w, 1);
     rect([74, 62, 46], 0, 158, WALL_X, 1);
     rect([70, 62, 48], 0, 195, W, 5);
-    // carro queimado e poste
+    // carro queimado e poste (no Halloween, carroças no lugar dos carros)
     const cx = 300, cy = 157;
-    rect([62, 42, 34], cx, cy - 9, 34, 7); rect([50, 36, 30], cx + 7, cy - 15, 18, 6);
-    rect([22, 22, 24], cx + 9, cy - 14, 6, 4); rect([22, 22, 24], cx + 17, cy - 14, 6, 4);
-    rect([120, 64, 30], cx + 2, cy - 8, 4, 2); rect([120, 64, 30], cx + 26, cy - 6, 3, 2);
-    rect([18, 18, 18], cx + 4, cy - 3, 6, 4); rect([18, 18, 18], cx + 24, cy - 3, 6, 4);
+    if (hw) drawWagonPumpkins(cx, cy);
+    else {
+      rect([62, 42, 34], cx, cy - 9, 34, 7); rect([50, 36, 30], cx + 7, cy - 15, 18, 6);
+      rect([22, 22, 24], cx + 9, cy - 14, 6, 4); rect([22, 22, 24], cx + 17, cy - 14, 6, 4);
+      rect([120, 64, 30], cx + 2, cy - 8, 4, 2); rect([120, 64, 30], cx + 26, cy - 6, 3, 2);
+      rect([18, 18, 18], cx + 4, cy - 3, 6, 4); rect([18, 18, 18], cx + 24, cy - 3, 6, 4);
+    }
     rect([56, 56, 62], 425, 106, 2, 51); rect([56, 56, 62], 425, 106, 11, 2); rect([80, 80, 70], 433, 108, 4, 2);
-    drawWreck(372, 186);
+    if (hw) drawWagonHay(372, 186); else drawWreck(372, 186);
+  }
+
+  // ---------- Halloween: carroças e a estrada pintada ----------
+  // roda de madeira: aro em volta, raios em cruz e o cubo no meio
+  function wheel(cx, cy, r) {
+    for (let a = 0; a < 16; a++) { const t = a / 16 * Math.PI * 2; rect([70, 48, 28], Math.round(cx + Math.cos(t) * r), Math.round(cy + Math.sin(t) * r), 1, 1); }
+    rect([96, 68, 40], cx - r + 1, cy, r * 2 - 1, 1); rect([96, 68, 40], cx, cy - r + 1, 1, r * 2 - 1); rect([40, 30, 20], cx, cy, 1, 1);
+  }
+  // carroça quebrada carregada de abóboras: uma roda soltou e está caída no chão
+  function drawWagonPumpkins(x, y) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(0.07);
+    rect([20, 18, 18], 2, -1, 34, 2);                                       // sombra
+    rect([110, 76, 44], 2, -12, 32, 5); for (let k = 4; k < 34; k += 6) rect([84, 58, 34], k, -12, 1, 5);   // tábuas
+    rect([130, 92, 54], 2, -13, 32, 1); rect([84, 58, 34], 2, -8, 32, 1);
+    rect([96, 66, 38], 34, -11, 9, 1); rect([96, 66, 38], 42, -10, 1, 9);   // varais caídos no chão
+    for (const [px, c] of [[5, 0], [12, 1], [19, 2], [26, 0]]) {             // abóboras na caçamba
+      rect(c === 1 ? [240, 236, 224] : [224, 120, 32], px, -17, 6, 5); rect(c === 1 ? [200, 196, 184] : [180, 80, 20], px + 2, -17, 1, 5); rect([60, 110, 50], px + 2, -18, 2, 1);
+    }
+    wheel(27, -4, 4);
+    ctx.restore();
+    wheel(x + 4, y - 1, 4);                                                 // a roda solta, encostada no chão
+    rect([224, 120, 32], x + 45, y - 4, 5, 4); rect([180, 80, 20], x + 47, y - 4, 1, 4); rect([60, 110, 50], x + 47, y - 5, 1, 1);   // abóbora que rolou
+  }
+  // carroça de feno com um lampião aceso e teia nas rodas
+  function drawWagonHay(x, y) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(-0.04);
+    rect([20, 18, 18], 2, -2, 38, 2);
+    rect([118, 82, 48], 0, -12, 38, 6); rect([138, 98, 58], 0, -12, 38, 1); for (let k = 3; k < 38; k += 7) rect([90, 62, 36], k, -12, 1, 6);
+    rect([214, 184, 96], 1, -20, 36, 8); rect([236, 208, 120], 3, -21, 30, 1);   // feno
+    for (let k = 2; k < 36; k += 3) rect([180, 150, 70], k, -18 + (k % 2), 1, 4);
+    rect([214, 184, 96], -1, -13, 2, 1); rect([214, 184, 96], 37, -14, 2, 1);
+    rect([90, 62, 36], -9, -9, 10, 1);                                     // varal na frente
+    wheel(7, -4, 5); wheel(31, -4, 5);
+    ctx.fillStyle = 'rgba(220,220,235,0.5)'; for (let i = 0; i < 4; i++) { ctx.fillRect(3 + i, -9 + i, 1, 1); ctx.fillRect(10 - i, -9 + i, 1, 1); }
+    rect([60, 56, 50], 36, -30, 1, 18); rect([60, 56, 50], 36, -30, 4, 1);    // poste do lampião
+    rect([40, 36, 32], 38, -29, 3, 1); rect([255, 200, 90], 38, -28, 3, 3); rect([255, 240, 170], 39, -27, 1, 1);
+    ctx.restore();
+    if (night > 0.15) light(x + 40, y - 30, 16 + Math.sin(time * 6) * 0.7, '255,190,90', 0.1 + night * 0.3);
+  }
+  // pintura no asfalto: uma carranca de abóbora e morcegos, desbotados
+  function roadPaint() {
+    ctx.globalAlpha = 0.55;
+    const px = 258, py = 181;   // carranca de abóbora pintada
+    rect([200, 110, 40], px, py, 12, 7); rect([200, 110, 40], px + 1, py - 1, 10, 1); rect([200, 110, 40], px + 1, py + 7, 10, 1); rect([80, 110, 50], px + 5, py - 2, 2, 1);
+    rect([62, 60, 60], px + 2, py + 1, 2, 2); rect([62, 60, 60], px + 8, py + 1, 2, 2); rect([62, 60, 60], px + 5, py + 3, 2, 1);
+    rect([62, 60, 60], px + 2, py + 5, 8, 1); rect([200, 110, 40], px + 4, py + 5, 1, 1); rect([200, 110, 40], px + 7, py + 5, 1, 1);
+    for (const [bx, by] of [[232, 166], [340, 168], [420, 183], [452, 165]]) {   // morcegos pintados
+      rect([140, 90, 170], bx, by, 4, 2); rect([140, 90, 170], bx - 3, by - 1, 3, 1); rect([140, 90, 170], bx + 4, by - 1, 3, 1); rect([140, 90, 170], bx - 4, by - 2, 1, 1); rect([140, 90, 170], bx + 7, by - 2, 1, 1);
+    }
+    ctx.globalAlpha = 1;
   }
 
   // Carro abandonado na rua: lataria amassada, vidros estourados, pneus murchos (inclinado por isso)
@@ -1685,6 +2103,13 @@ const Scene = (() => {
         skin: SKINS[k % 5], hair: [40, 30, 20], shirt: TOWER_SHIRT[k], pants: [70, 74, 52],
       });
       rect([112, 82, 50], x - 2, TOWER_TOP - 2, 16, 1);
+      if (S.horde.tied && S.horde.tied[key] > 0) {   // amarrada pelo Saci
+        for (let i = 0; i < 3; i++) rect([196, 160, 96], x - 1, TOWER_TOP - 12 + i * 4, 14, 1);
+        rect([196, 160, 96], x + 2, TOWER_TOP - 13, 1, 12); rect([196, 160, 96], x + 9, TOWER_TOP - 13, 1, 12);
+        ctx.font = 'bold 6px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = '#000'; ctx.fillText(`🪢 ${Math.ceil(S.horde.tied[key])}s`, x + 6.5, TOWER_TOP - 27.5);
+        ctx.fillStyle = '#ff8a6a'; ctx.fillText(`🪢 ${Math.ceil(S.horde.tied[key])}s`, x + 6, TOWER_TOP - 28);
+      }
       if (towerMuzzle[k] > 0) { rect('#fff4b0', x + 14, TOWER_TOP - 12, 3, 3); light(x + 15, TOWER_TOP - 11, 12, '255,220,120', 0.7); }
       if (crew > 1) {
         ctx.fillStyle = '#e8e0c0'; ctx.font = 'bold 7px sans-serif'; ctx.textAlign = 'center';
@@ -1824,13 +2249,35 @@ const Scene = (() => {
       rect('#6b4a2a', z.x - 7 * s, z.y - 21 * s, 14 * s, 2);
     }
     if (t.boss) {
-      // sombra no chão (mais nítida quando ele está no ar)
-      ctx.fillStyle = `rgba(0,0,0,${lift > 1 ? 0.35 : 0.2})`;
-      ctx.beginPath(); ctx.ellipse(z.x, z.y + 0.5, 6 * s * Math.max(0.4, 1 - lift / 90), 1.6 * s, 0, 0, Math.PI * 2); ctx.fill();
+      // sombra no chão (mais nítida quando ele está no ar) · as cópias do Ilusionista não têm sombra
+      if (!z.fake) {
+        ctx.fillStyle = `rgba(0,0,0,${lift > 1 ? 0.35 : 0.2})`;
+        ctx.beginPath(); ctx.ellipse(z.x, z.y + 0.5, 6 * s * Math.max(0.4, 1 - lift / 90), 1.6 * s, 0, 0, Math.PI * 2); ctx.fill();
+      }
       if (drawBossBody(z, t, L, s)) { bossMarks(z, t, s, top); return; }
+    }
+    // afundando numa cova (Sebastião): desce para dentro do chão, cortado na linha do chão
+    if (z.rising > 0) {
+      const f = Math.min(1, z.rising / 0.9);
+      ctx.save(); ctx.beginPath(); ctx.rect(z.x - 30, 0, 60, z.y + 1); ctx.clip();
+      L.pose = 'zattack'; L.phase = time * 12;
+      drawHuman(z.x + Math.round(Math.sin(time * 30) * f), z.y + Math.round(f * 19 * s), L);
+      ctx.restore();
+      rect([70, 56, 40], z.x - 5 * s, z.y - 1, 10 * s, 2);                                   // terra revirada
+      if (Math.random() < 0.3) parts.push({ x: z.x + rand(-4, 4), y: z.y - 1, vx: rand(-15, 15), vy: rand(-30, -10), g: 120, life: 0.4, max: 0.4, c: [110, 90, 60], s: 1, floor: z.y + 1 });
+      light(z.x, z.y - 4, 10, '110,255,110', 0.4 * f);
+      return;
+    }
+    if (z.sink > 0) {
+      const f = Math.min(1, z.sink / 0.9);
+      ctx.save(); ctx.beginPath(); ctx.rect(z.x - 30, 0, 60, z.y + 1); ctx.clip();
+      drawHuman(z.x + Math.round(Math.sin(time * 30) * f), z.y + Math.round(f * 19 * s), L);
+      ctx.restore();
+      return;
     }
     drawHuman(z.x, z.y - lift, L);
     if (L.goo) gooOverlay(z.x, z.y - lift, s, z.id);
+    if (z.conf > 0) confusedFx(z, top);   // confuso pela Imune
     if (t.boss) bossMarks(z, t, s, top);
     else if (z.stun > 0) stars(z.x, top - 1, 3);
     if (z.maxHp > 1.5 && z.hp < z.maxHp) {
@@ -1872,7 +2319,7 @@ const Scene = (() => {
     const Z = ZTYPES[type], s = Z.scale || 1;
     const k = Math.min(c.height / (23 * s + 3), c.width / (16 * s + 3));
     ctx.setTransform(k, 0, 0, k, 0, 0);
-    const z = { id: 4242 + type.length * 31, type, x: c.width / k / 2, y: c.height / k - 2, state: 'walk', speed: 0, hp: 1, maxHp: 1, t: 0 };
+    const z = { id: 4242 + type.length * 31, type, x: c.width / k / 2, y: c.height / k - 2, state: 'walk', speed: 0, hp: 1, maxHp: 1, t: 0, portrait: true };
     try { drawZombie(z); } catch (e) { /* algum chefe depende do estado da horda */ }
     lookCache.delete(z.id);
     if (sil) {
@@ -1895,6 +2342,11 @@ const Scene = (() => {
   // Corpo dos chefes conforme o estado. Devolve true se já desenhou tudo (bola, buraco).
   function drawBossBody(z, t, L, s) {
     const st = z.state, tt = z.tt || 0;
+    if (z.type === 'mula' && !z.portrait) {   // fogo da cabeça: luz e brasas subindo (no retrato do Bestiário, só o desenho)
+      light(z.x - 7 * s, z.y - (z.lift || 0) - 21 * s, 24, '255,150,50', 0.55 + 0.1 * Math.sin(time * 13));
+      if (Math.random() < 0.35) parts.push({ x: z.x - 7 * s + rand(-2, 2), y: z.y - (z.lift || 0) - 24 * s, vx: rand(-6, 10), vy: rand(-30, -14), life: 0.5, max: 0.5, c: pick(['#ffb030', '#ffe080', '#e0401a']), s: 1, glow: '255,150,50' });
+    }
+    if (z.type === 'bruxa' && !z.portrait) light(z.x - 10 * s, z.y - 6 * s, 14, '120,255,80', z.told ? 0.6 : 0.3);
     switch (t.ai) {
       case 'leap':
         if (st === 'crouch') { L.sy = 0.72 + Math.sin(time * 40) * 0.03; L.pose = 'zattack'; }
@@ -1931,6 +2383,44 @@ const Scene = (() => {
       case 'artillery':
         if (st === 'lob') { L.lean = z.told ? -2 : 0; light(z.x, z.y - 11 * s, 10, '150,255,80', z.told ? 0.6 : 0.25); }
         break;
+      case 'segments': drawBoitata(z, L, s); return true;
+      case 'dark':   // a lanterna (a luz que o entrega)
+        if (!z.portrait) light(z.x - 7.5 * s, z.y - 9 * s - (z.lift || 0), 30 + Math.sin(time * 9) * 1.5, '255,210,120', 0.7);
+        break;
+      case 'raise':   // luz verde do orbe (mais forte quando vai lançar)
+        if (!z.portrait) {
+          light(z.x - 6 * s, z.y - 22 * s, z.told ? 26 : 14, '110,255,110', z.told ? 0.7 : 0.4);
+          if (z.told && Math.random() < 0.5) parts.push({ x: z.x - 6 * s + rand(-3, 3), y: z.y - 22 * s + rand(-3, 3), vx: rand(-8, 8), vy: rand(-14, -4), life: 0.5, max: 0.5, c: [150, 255, 140], s: 1, glow: '110,255,110' });
+        }
+        if (st === 'raise') L.pose = z.told ? 'zattack' : 'stand';
+        break;
+      case 'illusion':
+        if (z.fake) {   // cópia: pisca um brilho roxo de vez em quando
+          const blink = Math.sin(time * 4 + z.id * 1.7) > 0.75;
+          if (blink) { L.flash = false; L.alpha = 0.75; light(z.x, z.y - 10 * s, 12, '180,90,255', 0.5); }
+          if (!z.portrait && Math.random() < 0.06) parts.push({ x: z.x + rand(-4, 4), y: z.y - rand(4, 20), vx: 0, vy: rand(-10, -4), life: 0.5, max: 0.5, c: [190, 120, 255], s: 1, a: 0.8 });
+        }
+        break;
+      case 'saci': {   // redemoinho por cima (chegando ou sumindo); fumaça do cachimbo
+        if (z.whirl) {
+          const P = t.saci, f = Math.min(1, tt / P.whirl), k = st === 'arrive' ? 1 - f : f;
+          L.alpha = 1 - k;
+          if (L.alpha > 0.05) drawHuman(z.x, z.y, L);
+          drawWhirl(z.x, z.y, s, Math.max(0.35, Math.sin(Math.min(1, f) * Math.PI) + 0.35));
+          return true;
+        }
+        if (!z.portrait && Math.random() < 0.08) parts.push({ x: z.x - 6 * s, y: z.y - 18 * s, vx: rand(-4, 4), vy: rand(-10, -5), life: 0.9, max: 0.9, c: [200, 200, 200], s: 1, a: 0.5 });
+        break;
+      }
+      case 'phantom': {   // flutua; translúcida quando intangível (e pisca pouco antes de voltar)
+        const back = z.ghost && (z.pt || 0) >= t.phantom.fade - 0.6;
+        L.alpha = z.ghost ? (back && Math.sin(time * 30) > 0 ? 0.6 : 0.22 + 0.06 * Math.sin(time * 5)) : 0.95;
+        if (!z.portrait) {
+          light(z.x, z.y - 10 * s, 18, '200,210,255', z.ghost ? 0.15 : 0.3);
+          if (z.ghost && Math.random() < 0.3) parts.push({ x: z.x + rand(-5, 5), y: z.y - rand(2, 20), vx: rand(5, 15), vy: rand(-6, 2), life: 0.7, max: 0.7, c: [220, 225, 255], s: 1, a: 0.4 });
+        }
+        break;
+      }
       case 'howl':
         if (st === 'howl') {
           L.pose = 'zattack';
@@ -2310,6 +2800,38 @@ const Scene = (() => {
     ctx.restore();
   }
 
+  // Senhor do Breu: a noite escurece de verdade (entra devagar e some na hora em que ele cai)
+  let breuK = 0, breuCv = null;
+  function drawBreu() {
+    const b = S.horde.active && S.horde.zs ? S.horde.zs.find(z => !z.dead && ZTYPES[z.type].ai === 'dark') : null;
+    breuK = b ? Math.min(1, breuK + 0.02) : Math.max(0, breuK - 0.08);
+    if (breuK <= 0) return;
+    if (!breuCv) { breuCv = document.createElement('canvas'); breuCv.width = W; breuCv.height = H; }
+    const g = breuCv.getContext('2d');
+    g.globalCompositeOperation = 'source-over';
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = `rgba(3,3,9,${0.8 * breuK})`; g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = 'destination-out';
+    const lit = WALL_X + 13 + (b ? ZTYPES[b.type].dark.lit : 45);
+    const lg = g.createLinearGradient(lit - 25, 0, lit + 20, 0);                 // o abrigo e a frente do muro (tochas)
+    lg.addColorStop(0, 'rgba(0,0,0,1)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = lg; g.fillRect(0, 0, lit + 20, H);
+    if (b) {                                                                     // em volta da lanterna
+      const s = zsc(b), lx = b.x - 7.5 * s, ly = b.y - 9 * s - (b.lift || 0), r = 34 + Math.sin(time * 9) * 1.5;
+      const rg = g.createRadialGradient(lx, ly, 0, lx, ly, r);
+      rg.addColorStop(0, 'rgba(0,0,0,1)'); rg.addColorStop(0.6, 'rgba(0,0,0,0.8)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = rg; g.fillRect(lx - r, ly - r, r * 2, r * 2);
+    }
+    for (const l of lights) {                                                    // outras luzes (fogo, explosões) abrem um pouco o breu
+      if (l.r < 12) continue;
+      const rg = g.createRadialGradient(l.x, l.y, 0, l.x, l.y, l.r);
+      rg.addColorStop(0, `rgba(0,0,0,${Math.min(1, l.a)})`); rg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = rg; g.fillRect(l.x - l.r, l.y - l.r, l.r * 2, l.r * 2);
+    }
+    g.globalCompositeOperation = 'source-over';
+    ctx.drawImage(breuCv, 0, 0);
+  }
+
   function drawLights() {
     ctx.globalCompositeOperation = 'lighter';
     for (const l of lights) {
@@ -2608,20 +3130,274 @@ const Scene = (() => {
     }
   }
 
+  // ---------- decoração dos eventos sazonais (season.js) ----------
+  let seasonK = null;
+  // morcegos cruzando o céu à noite (atrás do abrigo)
+  function drawSeasonSky() {
+    if (seasonK !== 'halloween' || night < 0.3) return;
+    ctx.globalAlpha = Math.min(1, (night - 0.3) * 2);
+    for (let i = 0; i < 6; i++) {
+      const sp = 14 + i * 3, x = W + 20 - ((time * sp + i * 97) % (W + 60)), y = 22 + i * 9 + Math.sin(time * 1.7 + i * 2) * 6;
+      const up = Math.sin(time * (16 + i) + i) > 0;
+      rect([22, 16, 24], x - 1, y, 3, 2); rect([22, 16, 24], x - 4, y + (up ? -2 : 1), 3, 1); rect([22, 16, 24], x + 2, y + (up ? -2 : 1), 3, 1);
+    }
+    ctx.globalAlpha = 1;
+  }
+  // abóbora entalhada com vela (acende à noite)
+  function pumpkin(x, y, k) {
+    rect([224, 120, 32], x, y, 6, 5); rect([180, 80, 20], x + 2, y, 1, 5); rect([204, 100, 26], x, y + 4, 6, 1); rect([60, 110, 50], x + 2, y - 1, 2, 1);
+    const lit = night > 0.15 && Math.sin(time * 9 + k * 1.7) > -0.7;
+    rect(lit ? [255, 220, 90] : [120, 60, 16], x + 1, y + 1, 1, 1); rect(lit ? [255, 220, 90] : [120, 60, 16], x + 4, y + 1, 1, 1); rect(lit ? [255, 200, 70] : [120, 60, 16], x + 1, y + 3, 4, 1);
+    if (lit) light(x + 3, y + 2, 11 + Math.sin(time * 7 + k) * 0.8, '255,170,60', 0.12 + night * 0.3);
+  }
+  // teia num canto: dir 1 = canto esquerdo (abre para a direita), -1 = canto direito
+  function web(x, y, dir) {
+    ctx.fillStyle = 'rgba(220,220,235,0.55)';
+    for (let i = 0; i < 6; i++) { ctx.fillRect(x + dir * i, y + i, 1, 1); ctx.fillRect(x + dir * i * 1.6, y + Math.round(i * 0.5), 1, 1); ctx.fillRect(x + dir * Math.round(i * 0.5), y + i * 1.6, 1, 1); }
+    for (const r of [3, 5]) for (let k = 0; k <= r; k++) ctx.fillRect(x + dir * k, y + r - k + (k % 2), 1, 1);
+  }
+  // prêmio do evento ligado (completou o evento e a opção está ligada nas Configurações)
+  let hwDone = false;
+  const hwPrize = k => hwDone && Settings.get(k);
+  // abóboras no muro, no telhado e na porta; teias nos cantos do abrigo; varal de luzes e morcegos de papel
+  // (durante o evento, sempre; depois, como prêmio para quem completou)
+  function drawSeasonDeco() {
+    const on = seasonK === 'halloween';
+    const lvl = Math.min(S.build.muro, 6), top = GY - 10 - lvl * 3;
+    if (on || hwPrize('hwPumpkins')) {
+      if (S.wallHp > 0) pumpkin(WALL_X + 2, top - 9, 0);
+      pumpkin(3, 93, 1); pumpkin(24, 93, 2);
+      pumpkin(15, 135, 3); pumpkin(47, 135, 4);
+    }
+    if (on || hwPrize('hwWebs')) {
+      web(3, 106, 1); web(65, 106, -1); web(7, 115, 1); web(59, 115, -1);
+      for (const [k, x] of [[0, 14], [1, 34], [2, 58]]) {   // morcegos de papel pendurados na beira do telhado
+        const y = 110 + Math.round(Math.sin(time * 2 + k));
+        ctx.fillStyle = 'rgba(220,220,235,0.5)'; ctx.fillRect(x + 1, 105, 1, y - 105);
+        rect([20, 16, 24], x, y, 3, 1); rect([20, 16, 24], x - 1, y - 1, 1, 1); rect([20, 16, 24], x + 3, y - 1, 1, 1);
+      }
+    }
+    if (on || hwPrize('hwLights')) {   // varal de luzes do telhado até o muro
+      for (let x = 66; x < WALL_X; x += 2) {
+        const y = 100 + Math.round(Math.sin((x - 66) / (WALL_X - 66) * Math.PI) * 10) + Math.round((top - 104) * (x - 66) / (WALL_X - 66));
+        rect([40, 32, 36], x, y, 2, 1);
+        if (x % 8 === 0) { const lit = Math.floor(time * 3 + x / 8) % 2 === 0, c = x % 16 ? [255, 140, 40] : [180, 110, 255];
+          rect(lit ? c : [60, 46, 50], x, y + 1, 1, 2); if (lit && night > 0.2) light(x, y + 2, 6, c.join(','), 0.25 * night); }
+      }
+    }
+    // pets enfeite (prêmio): morcego voando em volta do telhado e corvo numa lápide no pátio
+    if (hwPrize('hwBat')) {
+      const bx = LEADER.x + Math.cos(time * 1.6) * 16, by = LEADER.y - 20 + Math.sin(time * 3.2) * 4, up = Math.sin(time * 22) > 0;
+      rect([30, 20, 28], bx - 1, by, 3, 2); rect([30, 20, 28], bx - 4, by + (up ? -2 : 1), 3, 1); rect([30, 20, 28], bx + 2, by + (up ? -2 : 1), 3, 1); rect([255, 70, 70], bx, by, 1, 1);
+    }
+    if (hwPrize('hwCrow')) {
+      const lx = 150, ly = 192, hop = Math.sin(time * 2) > 0.9 ? 1 : 0;
+      rect([106, 106, 114], lx, ly - 10, 8, 10); rect([122, 122, 132], lx + 1, ly - 11, 6, 1); rect([74, 74, 82], lx + 3, ly - 8, 2, 4); rect([74, 74, 82], lx + 2, ly - 7, 4, 1);
+      rect([22, 20, 26], lx + 2, ly - 14 - hop, 4, 3); rect([22, 20, 26], lx + 5, ly - 16 - hop, 2, 2); rect([216, 160, 32], lx + 7, ly - 15 - hop, 1, 1); rect([240, 240, 240], lx + 6, ly - 16 - hop, 1, 1); rect([22, 20, 26], lx + 1, ly - 13 - hop, 1, 2);
+    }
+  }
+  // covas do Sebastião: o buraco abre, o zumbi afunda (drawZombie corta na linha do chão), a terra fecha e sobe uma lápide
+  const graves = [];
+  const GRAVE_LIFE = 3.2;
+  function drawGraves(dt) {
+    for (const g of graves) g.t += dt;
+    for (let i = graves.length - 1; i >= 0; i--) if (graves[i].t >= GRAVE_LIFE) graves.splice(i, 1);
+    for (const g of graves) {
+      const t = g.t - g.delay;
+      if (t < 0) continue;
+      const x = Math.round(g.x), y = Math.round(g.y), open = Math.min(1, t / 0.25), w = Math.round(6 + 6 * open);
+      const fade = Math.min(1, (GRAVE_LIFE - g.t) / 0.6);
+      ctx.globalAlpha = fade;
+      if (t < 1.3) {   // cova aberta: buraco escuro com terra jogada dos lados
+        rect([24, 16, 12], x - w, y - 1, w * 2, 3); rect([12, 8, 6], x - w + 2, y, w * 2 - 4, 2);
+        rect([110, 84, 54], x - w - 3, y - 2, 4, 2); rect([92, 70, 44], x + w - 1, y - 2, 4, 2); rect([110, 84, 54], x - w - 2, y - 3, 2, 1); rect([92, 70, 44], x + w, y - 3, 2, 1);
+        if (t < 0.3) for (let k = 0; k < 4; k++) rect([110, 84, 54], x - 6 + k * 4 + Math.round(Math.sin(k * 3) * 2), y - 3 - Math.round(t * 30 * (1 - k % 2 * 0.4)), 1, 1);   // terra voando
+      } else {         // fechada: monte de terra e uma lápide que sobe
+        const up = Math.min(1, (t - 1.3) / 0.35);
+        rect([96, 74, 48], x - 8, y - 1, 16, 2); rect([110, 86, 56], x - 6, y - 2, 12, 1);
+        if (!g.boss) { const h = Math.round(9 * up); rect([116, 116, 124], x - 3, y - 1 - h, 7, h); rect([136, 136, 146], x - 2, y - 2 - h, 5, 1); if (h > 5) { rect([80, 80, 88], x, y - h + 1, 1, 4); rect([80, 80, 88], x - 1, y - h + 2, 3, 1); } }
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+  let gravesT = 0;
+
+  // ---------- Dona Zica ----------
+  // Reza forte: coluna de luz do céu, terço girando sobre o grupo e folhas de arruda orbitando quem ficou atordoado
+  const prayers = [];
+  function drawPrayers(dt) {
+    for (const p of prayers) p.t += dt;
+    for (let i = prayers.length - 1; i >= 0; i--) if (prayers[i].t > prayers[i].dur + 0.5) prayers.splice(i, 1);
+    for (const p of prayers) {
+      const t = p.t, cx = p.x, cy = p.y - 30;
+      if (t < 0.8) {   // luz descendo do céu
+        const a = Math.min(1, t / 0.15) * (1 - t / 0.8), g = ctx.createLinearGradient(0, 0, 0, p.y);
+        g.addColorStop(0, `rgba(255,240,170,0)`); g.addColorStop(0.6, `rgba(190,255,190,${0.35 * a})`); g.addColorStop(1, `rgba(255,250,200,${0.55 * a})`);
+        ctx.fillStyle = g; ctx.fillRect(cx - 16, 0, 32, p.y + 2);
+        ctx.fillStyle = `rgba(255,255,230,${0.5 * a})`; ctx.fillRect(cx - 3, 0, 6, p.y + 2);
+      }
+      if (t < 1.6) {   // terço: contas girando e a cruz pendurada embaixo
+        const a = Math.min(1, t / 0.2) * Math.min(1, (1.6 - t) / 0.4), rot = t * 2.2, r = 9 + Math.min(1, t / 0.3) * 4;
+        ctx.globalAlpha = a;
+        for (let k = 0; k < 12; k++) { const ang = rot + k / 12 * Math.PI * 2; rect(k % 4 ? [230, 220, 190] : [140, 220, 150], cx + Math.cos(ang) * r, cy + Math.sin(ang) * r * 0.45, 1, 1); }
+        rect([230, 220, 190], cx, cy + r * 0.45, 1, 4); rect([255, 230, 140], cx, cy + r * 0.45 + 4, 1, 5); rect([255, 230, 140], cx - 2, cy + r * 0.45 + 5, 5, 1);
+        ctx.globalAlpha = 1;
+      }
+      // folhas de arruda girando em volta da cabeça de cada zumbi parado pela reza
+      for (const id of p.ids) {
+        const z = S.horde.zs.find(o => o.id === id);
+        if (!z || z.dead || !(z.stun > 0)) continue;
+        const hy = z.y - 19 * (ZTYPES[z.type].scale || 1) - 2;
+        for (let k = 0; k < 3; k++) { const ang = time * 4 + k * 2.1 + id; rect(k % 2 ? [90, 190, 80] : [140, 230, 120], z.x + Math.cos(ang) * 6, hy + Math.sin(ang) * 2, 2, 1); }
+        if (Math.sin(time * 6 + id) > 0.85) rect([255, 250, 200], z.x + Math.round(Math.sin(time * 3 + id) * 4), hy - 3, 1, 1);
+      }
+    }
+  }
+  // Fecha o corpo: redoma verde sobre o muro enquanto durar; os golpes batem nela e soltam faíscas
+  function drawShield() {
+    const H = S.horde;
+    if (!H || !(H.shield > 0)) return;
+    const a = Math.min(1, H.shield / 1) * Math.min(1, ((H.shieldMax || H.shield) - H.shield) / 0.3 + 0.2), pulse = 0.5 + 0.5 * Math.sin(time * 4);
+    const cx = WALL_X + 6, cy = 168, rx = 22, ry = 74;
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.fillStyle = `rgba(120,220,140,${0.08 + 0.05 * pulse})`;
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, -Math.PI / 2, Math.PI / 2); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = `rgba(170,255,180,${0.45 + 0.3 * pulse})`; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+    // cruzinhas brilhando na borda, subindo devagar
+    for (let k = 0; k < 6; k++) {
+      const ang = -Math.PI / 2 + ((k / 6 + time * 0.05) % 1) * Math.PI, x = cx + Math.cos(ang) * rx, y = cy + Math.sin(ang) * ry;
+      rect([230, 255, 220], x, y - 1, 1, 3); rect([230, 255, 220], x - 1, y, 3, 1);
+    }
+    ctx.restore();
+    if (night > 0.2) light(cx + 8, cy - 10, 40, '140,240,160', 0.12 * a);
+  }
+
+  let prayersT = 0;
+
+  // ---------- Seu Bilú e A Imune ----------
+  // efeitos de habilidade com duração: whip (chicote), circus (Grande espetáculo), whisper (Sussurro), hive (Chamado da colmeia)
+  const heroFx = [];
+  const HAND = () => ({ x: CHAMP_POS.x + 8, y: CHAMP_POS.y - 11 });
+  function drawHeroFx(dt) {
+    for (const f of heroFx) f.t += dt;
+    for (let i = heroFx.length - 1; i >= 0; i--) if (heroFx[i].t > heroFx[i].life) heroFx.splice(i, 1);
+    for (const f of heroFx) {
+      const t = f.t;
+      if (f.k === 'whip') {
+        // o chicote se estende ondulando (0-0.25s), estala na ponta e recolhe
+        const h = HAND(), ext = Math.min(1, t / 0.25), back = t > 0.35 ? Math.min(1, (t - 0.35) / 0.25) : 0, reach = ext * (1 - back);
+        const tx = h.x + (f.x - h.x) * reach, ty = h.y + (f.y - 4 - h.y) * reach;
+        ctx.strokeStyle = 'rgba(110,70,36,0.95)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(h.x, h.y);
+        for (let k = 1; k <= 12; k++) {
+          const u = k / 12, wav = Math.sin(u * 9 - t * 40) * 4 * (1 - u) * (1 - ext * 0.6);
+          ctx.lineTo(h.x + (tx - h.x) * u, h.y + (ty - h.y) * u - Math.sin(u * Math.PI) * 18 * reach + wav);
+        }
+        ctx.stroke();
+        rect([60, 40, 20], h.x - 1, h.y - 1, 3, 3);   // cabo na mão
+        if (t > 0.22 && t < 0.5) {   // estalo: estrela de faíscas e o "ESTALO!"
+          const a = 1 - (t - 0.22) / 0.28;
+          ctx.globalAlpha = a;
+          for (let k = 0; k < 8; k++) { const ang = k / 8 * Math.PI * 2, r = 3 + (t - 0.22) * 40; rect(k % 2 ? [255, 240, 150] : [255, 255, 255], f.x + Math.cos(ang) * r, f.y - 4 + Math.sin(ang) * r * 0.6, 1, 1); }
+          ctx.font = 'bold 7px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#000'; ctx.fillText('ESTALO!', f.x + 1, f.y - 21); ctx.fillStyle = '#ffe066'; ctx.fillText('ESTALO!', f.x, f.y - 22);
+          ctx.globalAlpha = 1;
+        }
+      } else if (f.k === 'circus') {
+        // holofotes de circo varrendo o campo, confete caindo; some no último segundo
+        const a = Math.min(1, t / 0.4) * Math.min(1, (f.life - t) / 0.8);
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        for (const [sx, col, sp, ph] of [[WALL_X + 20, '255,220,110', 0.9, 0], [W - 10, '255,120,200', 1.1, 2], [W * 0.62, '140,220,255', 0.7, 4]]) {
+          const tx = WALL_X + 60 + (W - WALL_X - 90) * (0.5 + 0.5 * Math.sin(time * sp + ph));
+          const g = ctx.createLinearGradient(sx, 0, tx, 190);
+          g.addColorStop(0, `rgba(${col},${0.25 * a})`); g.addColorStop(1, `rgba(${col},${0.06 * a})`);
+          ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(sx - 2, 0); ctx.lineTo(sx + 2, 0); ctx.lineTo(tx + 22, 192); ctx.lineTo(tx - 22, 192); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = `rgba(${col},${0.18 * a})`; ctx.beginPath(); ctx.ellipse(tx, 186, 24, 6, 0, 0, 7); ctx.fill();
+        }
+        ctx.restore();
+        ctx.globalAlpha = a;
+        for (let k = 0; k < 40; k++) {   // confete (posições fixas por índice, caindo e balançando)
+          const x = WALL_X + 10 + ((k * 53.7) % (W - WALL_X - 10)) + Math.sin(time * 3 + k) * 4, y = ((k * 31.3 + t * (30 + k % 5 * 8)) % 200);
+          rect(['#ff5a7a', '#ffe066', '#5ad0ff', '#8fd14f', '#d07aff'][k % 5], x, y, 2, 1 + (k % 2));
+        }
+        ctx.globalAlpha = 1;
+      } else if (f.k === 'whisper') {
+        // ondas de sussurro roxas saindo da Imune até o grupo
+        const h = HAND();
+        for (let k = 0; k < 4; k++) {
+          const u = ((t * 1.6) - k * 0.22);
+          if (u < 0 || u > 1) continue;
+          const x = h.x + (f.x - h.x) * u, y = h.y + (f.y - 8 - h.y) * u, a = Math.sin(u * Math.PI);
+          ctx.strokeStyle = `rgba(190,140,255,${0.8 * a})`; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(x, y, 4 + u * 6, -0.9, 0.9); ctx.stroke();
+          ctx.beginPath(); ctx.arc(x - 3, y, 2 + u * 4, -0.9, 0.9); ctx.stroke();
+        }
+        if (t > 0.55 && t < 1.1) { ctx.globalAlpha = 1 - (t - 0.55) / 0.55; ctx.font = 'bold 6px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#d6b4ff'; ctx.fillText('psssst...', f.x, f.y - 28 - (t - 0.55) * 10); ctx.globalAlpha = 1; }
+      } else if (f.k === 'hive') {
+        // o chamado: anéis roxos atravessando o campo a partir da Imune
+        const h = HAND();
+        for (let k = 0; k < 3; k++) {
+          const u = t * 0.9 - k * 0.18;
+          if (u < 0 || u > 1) continue;
+          ctx.strokeStyle = `rgba(190,140,255,${0.55 * (1 - u)})`; ctx.lineWidth = 2 - u;
+          ctx.beginPath(); ctx.ellipse(h.x, 170, 20 + u * (W - h.x), 10 + u * 60, 0, -1.4, 1.4); ctx.stroke();
+        }
+        if (t < 1.2) { ctx.globalAlpha = Math.min(1, t * 4) * (1 - t / 1.2); ctx.fillStyle = 'rgba(150,90,220,0.12)'; ctx.fillRect(WALL_X, 0, W - WALL_X, H); ctx.globalAlpha = 1; }
+      }
+    }
+  }
+  let heroFxT = 0;
+  // zumbi confuso (A Imune): aura roxa, "?!" de vez em quando e mordidas no vizinho
+  function confusedFx(z, top) {
+    const s = 0.5 + 0.5 * Math.sin(time * 5 + z.id);
+    ctx.fillStyle = `rgba(170,110,230,${0.12 + 0.08 * s})`; ctx.beginPath(); ctx.ellipse(z.x, z.y - 9, 7, 11, 0, 0, Math.PI * 2); ctx.fill();
+    for (let k = 0; k < 2; k++) { const ang = time * 3 + k * Math.PI + z.id; rect([200, 160, 255], z.x + Math.cos(ang) * 5, top + 2 + Math.sin(ang) * 2, 1, 1); }
+    if (Math.sin(time * 2 + z.id * 1.7) > 0.7) { ctx.font = 'bold 6px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#e0c8ff'; ctx.fillText('?!', z.x, top - 3); }
+    if (Math.sin(time * 9 + z.id * 3) > 0.92) for (let k = 0; k < 3; k++) rect([220, 60, 80], z.x + 4 + k, z.y - 12 - k, 1, 1);   // mordida
+  }
+
+  // efeito de abate (prêmio): morcegos ou um fantasminha saindo do zumbi comum
+  const killFx = [];
+  function spawnKillFx(x, y) {
+    const k = hwDone && Settings.get('killFx');
+    if (!k || k === 'none' || Settings.get('reduceFx')) return;
+    if (k === 'morcegos') for (let i = 0; i < 5; i++) killFx.push({ k: 'bat', x: x + rand(-3, 3), y: y - rand(6, 14), vx: rand(-14, 14), vy: rand(-26, -14), life: rand(0.9, 1.4), ph: rand(0, 6) });
+    else killFx.push({ k: 'ghost', x: x - 1, y: y - 16, vx: 0, vy: -10, life: 1.5, ph: rand(0, 6) });
+  }
+  let killFxT = 0;
+  function drawKillFx() {
+    const dt = Math.max(0, Math.min(0.1, time - killFxT)); killFxT = time;
+    if (!killFx.length) return;
+    for (const f of killFx) { f.life -= dt; f.x += (f.vx + Math.sin(time * 6 + f.ph) * (f.k === 'ghost' ? 10 : 6)) * dt; f.y += f.vy * dt; }
+    for (let i = killFx.length - 1; i >= 0; i--) if (killFx[i].life <= 0) killFx.splice(i, 1);
+    for (const f of killFx) {
+      ctx.globalAlpha = Math.min(1, f.life * 2);
+      if (f.k === 'bat') { const up = Math.sin(time * 28 + f.ph) > 0; rect([26, 18, 28], f.x - 1, f.y, 3, 1); rect([26, 18, 28], f.x - 2, f.y + (up ? -1 : 1), 1, 1); rect([26, 18, 28], f.x + 2, f.y + (up ? -1 : 1), 1, 1); }
+      else { rect([240, 240, 246], f.x, f.y, 4, 4); rect([240, 240, 246], f.x, f.y + 4, 1, 1); rect([240, 240, 246], f.x + 2, f.y + 4, 1, 1); rect([20, 20, 24], f.x + 1, f.y + 1, 1, 1); rect([20, 20, 24], f.x + 3, f.y + 1, 1, 1); }
+    }
+    ctx.globalAlpha = 1;
+  }
+
   function draw() {
     if (!ctx) return;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     ctx.save();
     if (shake > 0 && !Settings.get('noShake')) ctx.translate(rand(-shake, shake), rand(-shake, shake));
+    seasonK = typeof Season !== 'undefined' ? Season.current() : null;
+    hwDone = typeof Season !== 'undefined' && Season.completed('halloween');
 
     drawSky();
     drawCity();
+    drawSeasonSky();
     drawFlags();
     drawGround();
     drawScenery();
     drawShelter();
     drawTowers();
     drawWall();
+    drawSeasonDeco();
+    { const dt = Math.max(0, Math.min(0.1, time - gravesT)); gravesT = time; if (graves.length) drawGraves(dt); }
     drawDefenses();
     drawDecals();
     drawPools();
@@ -2647,6 +3423,11 @@ const Scene = (() => {
     drawPlanes();
     drawProjectiles();
     drawEffects();
+    drawKillFx();
+    { const dt = Math.max(0, Math.min(0.1, time - prayersT)); prayersT = time; if (prayers.length) drawPrayers(dt); }
+    { const dt = Math.max(0, Math.min(0.1, time - heroFxT)); heroFxT = time; if (heroFx.length) drawHeroFx(dt); }
+    drawShield();
+    drawBreu();
     drawLights();
     drawTexts();
     ctx.restore();
@@ -2736,7 +3517,7 @@ const Scene = (() => {
     add('bilu', 'act', { zs: [Z(105, 40, 78, 16), Z(115, 40, 84, 16), Z(125, 40, 80, 16), Z(200, 30, 80, 16)],
       ev: [{ t: 1.3, k: 'stun', hold: true, z: [0, 1, 2], dur: 1.8, cast: true }, ban(1.3, 'bilu', 'act')], note: 'atordoa quem está no muro' });
     add('bilu', 'sup', { dur: 3.8, zs: six(115, 28),
-      ev: [{ t: 1.1, k: 'hypno', hold: true, z: all6, dur: 2.4, cast: true }, ban(1.1, 'bilu', 'sup')], note: 'a horda inteira parada' });
+      ev: [{ t: 1.1, k: 'hypno', hold: true, z: all6, dur: 2.4, cast: true }, { t: 1.1, k: 'circus', dur: 2.6 }, ban(1.1, 'bilu', 'sup')], note: 'holofotes e confete: a horda inteira parada' });
 
     add('imune', 'basic', { zs: [Z(170, 28, 80, 20)], ev: [1, 2.4].map(t => ({ t, k: 'proj', z: [0], d: 8, fly: 0.45, arc: 12, c: '#8a8070' })), note: 'pedradas' });
     add('imune', 'act', { zs: [Z(130, 30, 78, 16), Z(140, 30, 84, 16), Z(150, 30, 80, 16), Z(195, 30, 80, 16)],
@@ -2759,6 +3540,21 @@ const Scene = (() => {
       ev: [{ t: 1.2, k: 'riff', hold: true, z: [0, 1, 2], dur: 1.8, cast: true }, ban(1.2, 'ze', 'act')], note: 'atordoa quem está no muro' });
     add('ze', 'sup', { zs: [Z(95, 40, 78, 16), Z(105, 40, 84, 16), Z(115, 40, 80, 30, 'tanque'), Z(175, 30, 77, 16), Z(195, 30, 83, 16)],
       ev: [{ t: 1.3, k: 'riff', big: true, z: [0, 1, 2], d: 999, cast: true }, ban(1.3, 'ze', 'sup')], note: 'derruba quem está no muro' });
+
+    // heróis do evento de Halloween
+    add('zica', 'basic', { zs: [Z(165, 30, 80, 16)], ev: [0.8, 1.7, 2.6].map(t => ({ t, k: 'proj', z: [0], d: 6, fly: 0.3, arc: 8, c: '#5ab84a' })), note: 'ramos de arruda' });
+    add('zica', 'act', { zs: [Z(105, 40, 78, 16), Z(115, 40, 84, 16), Z(125, 40, 80, 16), Z(200, 30, 80, 16)],
+      ev: [{ t: 1.3, k: 'prayer', hold: true, z: [0, 1, 2], dur: 1.9, cast: true }, ban(1.3, 'zica', 'act')], note: 'luz do céu e terço: o grupo fica parado' });
+    add('zica', 'sup', { dur: 3.8, zs: [Z(80, 40, 78, 30, 'tanque'), Z(90, 40, 84, 16), Z(100, 40, 80, 16), Z(150, 30, 77, 16)],
+      ev: [{ t: 0.9, k: 'shield', dur: 2.8, cast: true }, { t: 1.6, k: 'text', x: DWALL + 20, y: 34, text: 'sem dano', c: '#aaffb4' }, ban(0.9, 'zica', 'sup')], note: 'redoma: o muro não leva dano' });
+
+    add('sebastiao', 'basic', { zs: [Z(110, 40, 80, 24)], ev: [1.2, 2.7].map(t => ({ t, k: 'proj', z: [0], d: 12, fly: 0.15, c: '#9a9aa6' })), note: 'golpes de pá' });
+    add('sebastiao', 'act', { zs: [Z(130, 22, 80, 40, 'tanque'), Z(150, 25, 76, 16), Z(165, 25, 84, 16)],
+      ev: [{ t: 1.5, k: 'grave', z: [0], d: 999, cast: true }, { t: 2.3, k: 'text', x: 136, y: 50, text: '⚰️ AFUNDOU!', c: '#c8aa6e' }, ban(1.2, 'sebastiao', 'act')], note: 'o mais forte afunda numa cova' });
+    add('sebastiao', 'sup', { dur: 3.8, zs: [Z(95, 40, 78, 16), Z(105, 40, 84, 16), Z(115, 40, 80, 30, 'tanque'), Z(175, 30, 77, 16), Z(195, 30, 83, 16)],
+      ev: [0, 1, 2].map(i => ({ t: 1.3 + i * 0.18, k: 'grave', z: [i], d: 999, cast: i === 0 }))
+        .concat([{ t: 1.4, k: 'text', x: DWALL + 10, y: 40, text: '🪦 DESCANSE EM PAZ', c: '#c8aa6e' }, { t: 2.2, k: 'hypno', hold: true, z: [3, 4], dur: 1.4 }, ban(1.2, 'sebastiao', 'sup')]),
+      note: 'enterra quem está no muro; lápides seguram o resto' });
     return out;
   }
 
@@ -2864,6 +3660,27 @@ const Scene = (() => {
       drawHuman(z.x, z.y - age * 55, { ...L, alpha: 1 - age / 0.7, scale: (L.scale || 1) * (1 - age * 0.6), pose: 'zwalk', phase: z.i });
       return;
     }
+    if (z.dead !== null && z.by === 'grave') {   // Sebastião: a cova abre, o zumbi afunda, a terra fecha e sobe uma lápide
+      const age = t - z.dead, x = Math.round(z.x), y = Math.round(z.y);
+      if (age > 2.4) return;
+      ctx.globalAlpha = Math.min(1, (2.4 - age) / 0.5);
+      if (age < 1.1) {
+        const w = Math.round(6 + 6 * Math.min(1, age / 0.25));
+        rect([24, 16, 12], x - w, y - 1, w * 2, 3); rect([12, 8, 6], x - w + 2, y, w * 2 - 4, 2);
+        rect([110, 84, 54], x - w - 3, y - 2, 4, 2); rect([92, 70, 44], x + w - 1, y - 2, 4, 2);
+        const f = Math.min(1, age / 0.9);
+        ctx.save(); ctx.beginPath(); ctx.rect(x - 30, 0, 60, y + 1); ctx.clip();
+        drawHuman(x + Math.round(Math.sin(age * 30) * f), y + Math.round(f * 19 * (L.scale || 1)), { ...L, pose: 'zwalk', phase: z.i });
+        ctx.restore();
+      } else {
+        const h = Math.round(9 * Math.min(1, (age - 1.1) / 0.35));
+        rect([96, 74, 48], x - 8, y - 1, 16, 2); rect([110, 86, 56], x - 6, y - 2, 12, 1);
+        rect([116, 116, 124], x - 3, y - 1 - h, 7, h); rect([136, 136, 146], x - 2, y - 2 - h, 5, 1);
+        if (h > 5) { rect([80, 80, 88], x, y - h + 1, 1, 4); rect([80, 80, 88], x - 1, y - h + 2, 3, 1); }
+      }
+      ctx.globalAlpha = 1;
+      return;
+    }
     if (z.dead !== null) {
       const age = t - z.dead, a = age > 1.2 ? Math.max(0, 1 - (age - 1.2) / 0.6) : 1;
       if (a <= 0) return;
@@ -2878,7 +3695,12 @@ const Scene = (() => {
     drawHuman(z.x, z.y - lift, L);
     const top = z.y - lift - 19 * (L.scale || 1);
     if (z.held === 'stun' || z.held === 'hypno' || z.held === 'riff') stars(z.x, top - 2, 4);
-    if (z.held === 'confuse') demoText(z.x, top - 1, '?!', '#d0a0ff', 0.1, 1);
+    if (z.held === 'confuse') {   // aura roxa e mordidas no vizinho
+      ctx.fillStyle = `rgba(170,110,230,${0.14 + 0.08 * Math.sin(t * 5 + z.i)})`; ctx.beginPath(); ctx.ellipse(z.x, z.y - 9, 7, 11, 0, 0, Math.PI * 2); ctx.fill();
+      demoText(z.x, top - 1, '?!', '#d0a0ff', 0.1, 1);
+      if (Math.sin(t * 9 + z.i * 3) > 0.8) for (let k = 0; k < 3; k++) rect([220, 60, 80], z.x + 4 + k, z.y - 12 - k, 1, 1);
+    }
+    if (z.held === 'prayer') for (let k = 0; k < 3; k++) { const ang = t * 4 + k * 2.1 + z.i; rect(k % 2 ? [90, 190, 80] : [140, 230, 120], z.x + Math.cos(ang) * 6, top - 2 + Math.sin(ang) * 2, 2, 1); }   // folhas de arruda
     if (z.burn) for (let k = 0; k < 3; k++) rect(pick(['#ffd040', '#ff8a20', '#ff5020']), z.x - 3 + Math.random() * 6, z.y - 6 - Math.random() * 12, 1, 2);
     if (z.hp < z.hp0) {
       const by = z.y - 19 * (L.scale || 1) - 3;
@@ -2988,15 +3810,48 @@ const Scene = (() => {
           if (age >= 0 && age < 0.3) demoBoom(z.x, z.y - 2, age, false);
           break;
         }
-        case 'stun':   // chicote do domador
-          if (age >= 0 && age < 0.2) {
-            const z = at(e.z[1] ?? e.z[0]);
-            ctx.strokeStyle = 'rgba(120,80,40,0.95)'; ctx.lineWidth = 0.8;
-            ctx.beginPath(); ctx.moveTo(tip.x, tip.y); ctx.quadraticCurveTo((tip.x + z.x) / 2, tip.y - 20, z.x, z.y - 12); ctx.stroke();
+        case 'stun': {   // chicote do domador: estende ondulando, estala no grupo e recolhe
+          const z = at(e.z[1] ?? e.z[0]), u = age + 0.25;
+          if (u >= 0 && u < 0.6) {
+            const ext = Math.min(1, u / 0.25), back = u > 0.35 ? Math.min(1, (u - 0.35) / 0.25) : 0, reach = ext * (1 - back);
+            const tx = tip.x + (z.x - tip.x) * reach, ty = tip.y + (z.y - 12 - tip.y) * reach;
+            ctx.strokeStyle = 'rgba(110,70,36,0.95)'; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(tip.x, tip.y);
+            for (let k = 1; k <= 12; k++) { const p = k / 12; ctx.lineTo(tip.x + (tx - tip.x) * p, tip.y + (ty - tip.y) * p - Math.sin(p * Math.PI) * 16 * reach + Math.sin(p * 9 - u * 40) * 3 * (1 - p) * (1 - ext * 0.6)); }
+            ctx.stroke();
           }
+          if (age >= -0.03 && age < 0.25) for (let k = 0; k < 8; k++) { const ang = k / 8 * Math.PI * 2, r = 3 + Math.max(0, age) * 40; rect(k % 2 ? '#fff096' : '#ffffff', z.x + Math.cos(ang) * r, z.y - 12 + Math.sin(ang) * r * 0.6, 1, 1); }
           if (age >= 0) demoText(at(e.z[0]).x + 6, 46, 'ESTALO!', '#ffe066', age, 0.7);
           break;
-        case 'hypno': case 'confuse':
+        }
+        case 'circus': {   // Grande espetáculo: holofotes varrendo e confete
+          if (age < 0 || age > e.dur) break;
+          const a = Math.min(1, age / 0.3) * Math.min(1, (e.dur - age) / 0.5);
+          ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          for (const [sx, col, sp, ph] of [[DWALL + 30, '255,220,110', 1.6, 0], [DW - 6, '255,120,200', 2, 2]]) {
+            const tx = DWALL + 40 + (DW - DWALL - 60) * (0.5 + 0.5 * Math.sin(age * sp + ph));
+            ctx.fillStyle = `rgba(${col},${0.22 * a})`; ctx.beginPath(); ctx.moveTo(sx - 1, 0); ctx.lineTo(sx + 1, 0); ctx.lineTo(tx + 14, 90); ctx.lineTo(tx - 14, 90); ctx.closePath(); ctx.fill();
+          }
+          ctx.restore();
+          ctx.globalAlpha = a;
+          for (let k = 0; k < 24; k++) rect(['#ff5a7a', '#ffe066', '#5ad0ff', '#8fd14f', '#d07aff'][k % 5], DWALL + 6 + ((k * 37.3) % (DW - DWALL - 8)) + Math.sin(age * 3 + k) * 3, (k * 19.7 + age * (22 + k % 4 * 6)) % 90, 2, 1);
+          ctx.globalAlpha = 1;
+          break;
+        }
+        case 'confuse':   // A Imune: ondas de sussurro saindo dela até o grupo (ou atravessando o campo, no Chamado)
+          if (age >= -0.5 && age < 0.3) for (let k = 0; k < 3; k++) {
+            const u = (age + 0.5) / 0.8 * 1.3 - k * 0.15;
+            if (u < 0 || u > 1) continue;
+            const cx = e.z.reduce((a, i) => a + at(i).x, 0) / e.z.length, x = tip.x + (cx - tip.x) * u, y = tip.y + (66 - tip.y) * u, al = Math.sin(u * Math.PI);
+            ctx.strokeStyle = `rgba(190,140,255,${0.8 * al})`; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.arc(x, y, (e.z.length > 4 ? 8 : 4) + u * 6, -0.9, 0.9); ctx.stroke();
+          }
+          if (e.z.length > 4 && age >= 0 && age < 0.9) {   // o Chamado: anéis roxos atravessando o campo
+            ctx.strokeStyle = `rgba(190,140,255,${0.5 * (1 - age / 0.9)})`; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.ellipse(tip.x, 74, 10 + age * 170, 6 + age * 30, 0, -1.4, 1.4); ctx.stroke();
+          }
+          break;
+        case 'hypno':
           if (age >= 0 && age < 0.8) {
             ctx.strokeStyle = `rgba(${spec.col},${0.8 * (1 - age / 0.8)})`; ctx.lineWidth = 1;
             const cx = e.z.reduce((a, i) => a + at(i).x, 0) / e.z.length;
@@ -3013,6 +3868,32 @@ const Scene = (() => {
             ctx.beginPath(); ctx.arc(DWALL + 4, 70, 8 + age * (e.big ? 120 : 70), -1.2, 1.2); ctx.stroke();
           }
           break;
+        case 'prayer': {   // Dona Zica: luz do céu e o terço girando sobre o grupo
+          if (age < 0 || age > 1.6) break;
+          const cx = e.z.reduce((a, i) => a + at(i).x, 0) / e.z.length, gy = at(e.z[0]).y, cy = gy - 32;
+          if (age < 0.8) {
+            const a = Math.min(1, age / 0.15) * (1 - age / 0.8), g = ctx.createLinearGradient(0, 0, 0, gy);
+            g.addColorStop(0, 'rgba(255,240,170,0)'); g.addColorStop(0.6, `rgba(190,255,190,${0.35 * a})`); g.addColorStop(1, `rgba(255,250,200,${0.55 * a})`);
+            ctx.fillStyle = g; ctx.fillRect(cx - 16, 0, 32, gy + 2);
+          }
+          ctx.globalAlpha = Math.min(1, age / 0.2) * Math.min(1, (1.6 - age) / 0.4);
+          const r = 9 + Math.min(1, age / 0.3) * 4;
+          for (let k = 0; k < 12; k++) { const ang = age * 2.2 + k / 12 * Math.PI * 2; rect(k % 4 ? [230, 220, 190] : [140, 220, 150], cx + Math.cos(ang) * r, cy + Math.sin(ang) * r * 0.45, 1, 1); }
+          rect([230, 220, 190], cx, cy + r * 0.45, 1, 4); rect([255, 230, 140], cx, cy + r * 0.45 + 4, 1, 5); rect([255, 230, 140], cx - 2, cy + r * 0.45 + 5, 5, 1);
+          ctx.globalAlpha = 1;
+          break;
+        }
+        case 'shield': {   // Dona Zica: redoma verde sobre o muro, com faíscas quando os zumbis batem
+          if (age < 0 || age > e.dur) break;
+          const a = Math.min(1, age / 0.3) * Math.min(1, (e.dur - age) / 0.5), pulse = 0.5 + 0.5 * Math.sin(age * 8), cx = DWALL + 4, cy = 62;
+          ctx.globalAlpha = a;
+          ctx.fillStyle = `rgba(120,220,140,${0.1 + 0.06 * pulse})`; ctx.beginPath(); ctx.ellipse(cx, cy, 16, 40, 0, -Math.PI / 2, Math.PI / 2); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = `rgba(170,255,180,${0.5 + 0.3 * pulse})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(cx, cy, 16, 40, 0, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+          for (let k = 0; k < 5; k++) { const ang = -Math.PI / 2 + ((k / 5 + age * 0.1) % 1) * Math.PI, x = cx + Math.cos(ang) * 16, y = cy + Math.sin(ang) * 40; rect([230, 255, 220], x, y - 1, 1, 3); rect([230, 255, 220], x - 1, y, 3, 1); }
+          if ((age * 4) % 1 < 0.35) for (let k = 0; k < 4; k++) rect([170, 255, 180], cx + 15 + ((age * 37 + k * 5) % 7), 70 + ((k * 13 + age * 29) % 14) - 8, 1, 1);   // faíscas dos golpes
+          ctx.globalAlpha = 1;
+          break;
+        }
         case 'banner':
           if (age >= 0 && age < 1.4) {
             ctx.globalAlpha = Math.min(1, (1.4 - age) * 3);

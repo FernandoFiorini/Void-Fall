@@ -94,6 +94,9 @@ const Endgame = (() => {
                 short: 'Mais fortes e rápidos, mas rendem comida e sucata!', hp: 1.4, speed: 1.3, count: 1.15, loot: 2, food: 1, reward: { comida: 6, municao: 3 }, danger: true },
     saque:    { nome: 'Noite dos Saqueadores', icon: '🏴‍☠️', desc: 'Humanos no lugar dos zumbis: correm, golpeiam o muro sem parar e jogam coquetéis molotov de longe. Carregam comida e munição.',
                 short: 'Humanos armados atacam o abrigo!', humans: true, count: 0.6, danger: true, min: 6 },
+    // season: só existe durante aquele evento sazonal e é sorteada por Season.rollNight (uma vez por cidade), nunca no sorteio comum
+    bruxas:   { nome: 'Noite das Bruxas',     icon: '🎃', desc: 'Os mortos saíram fantasiados: muitos Zumbis Fantasiados e uma névoa roxa no campo. 🍬 Doces em dobro.',
+                short: 'Os mortos saíram fantasiados!', season: 'halloween' },
   };
   const EVENT_CHANCE = 0.25, EVENT_MIN_WAVE = 5;
 
@@ -253,8 +256,10 @@ const Endgame = (() => {
   function rollEvent(n) {
     // ondas de chefe não têm noite especial, exceto às vezes os saqueadores (com o Chefe Saqueador)
     if (bossCount(n)) return n % 10 === 0 && n >= 20 && Math.random() < 0.2 ? 'saque' : null;
+    const sn = typeof Season !== 'undefined' ? Season.rollNight(n) : null;
+    if (sn) return sn;
     if (n < EVENT_MIN_WAVE || Math.random() > EVENT_CHANCE) return null;
-    return pick(Object.keys(EVENTS).filter(k => n >= (EVENTS[k].min || 0)));
+    return pick(Object.keys(EVENTS).filter(k => n >= (EVENTS[k].min || 0) && !EVENTS[k].season));
   }
   // Onda perigosa (alarme e contagem regressiva): noites marcadas como perigosas e ondas de chefe
   function danger(ev, n) {
@@ -299,7 +304,7 @@ const Endgame = (() => {
       count('bosses', 1);
       if (Math.random() < 0.15) gainHero(`derrotando ${Bosses.the(z.type)}`, 'chefe');
     }
-    const drops = DROPS[z.type];
+    const drops = DROPS[zbase(z.type)];
     if (!drops) return;
     const mul = (ev && ev.samples) || 1;
     for (const k in drops) {
@@ -316,7 +321,7 @@ const Endgame = (() => {
     count('kills', k);
     if (ev) count('evKills', k);
     if (ZTYPES[type].boss) { count('bosses', k); for (let i = 0; i < k; i++) if (Math.random() < 0.15) gainHero(`derrotando ${Bosses.the(type)}`, 'chefe'); }
-    const drops = DROPS[type];
+    const drops = DROPS[zbase(type)];
     if (!drops) return;
     const mul = (ev && ev.samples) || 1;
     for (const s in drops) {
@@ -393,7 +398,7 @@ const Endgame = (() => {
         const m = M();
         const keep = { cash: m.cash, ach: m.ach, stats: m.stats, heroes: m.heroes, weapons: m.weapons, active: m.active, hid: m.hid,
           records: m.records, weekly: m.weekly, boosts: m.boosts, tutorial: m.tutorial, memorial: m.memorial, fallen: m.fallen, lw: m.lw, champ: m.champ, legado: m.legado + g, worlds: m.worlds + 1,
-          player: m.player, look: m.look, wsk: m.wsk, osk: m.osk, glos: m.glos, cxSeen: m.cxSeen, story: m.story, pets: m.pets, lockSeen: m.lockSeen, runId: m.runId, minDiff: m.minDiff, wins: m.wins, diffChosen: true };
+          player: m.player, look: m.look, wsk: m.wsk, osk: m.osk, glos: m.glos, cxSeen: m.cxSeen, story: m.story, pets: m.pets, lockSeen: m.lockSeen, runId: m.runId, minDiff: m.minDiff, wins: m.wins, season: m.season, login: m.login, diffChosen: true };
         S = newState(Object.assign(newMeta(), keep), diff);
         addLog(`🌍 Bem-vindo ao Mundo ${S.meta.worlds}! +${g} de Legado (total ${S.meta.legado}).`, 'good');
         emit('evacuate', { city: 1, g: 0, world: S.meta.worlds });

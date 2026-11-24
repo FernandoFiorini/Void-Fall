@@ -18,10 +18,19 @@ const Bosses = (() => {
     // no Fácil (especiais 1 onda depois) a onda 10 contaria como 9 e não haveria chefe liberado: o mínimo é o grupo da onda 10
     const e = Math.max(10, n + D().early);
     const pool = BOSS_POOL.filter(k => e >= ZTYPES[k].wave);
+    // chefes novos do evento em andamento (Dama de Branco...): entram no lugar de um chefe comum de vez em quando
+    const ev = typeof Season !== 'undefined' ? Season.current() : null;
+    const evPool = ev ? Object.keys(ZTYPES).filter(k => ZTYPES[k].boss && ZTYPES[k].season === ev && !ZTYPES[k].base && e >= ZTYPES[k].wave) : [];
     let lastB = S.lastBoss;
     const chosen = [];
     const q = queue.map(t => {
       if (t !== 'chefe') return t;
+      const evOpts = evPool.filter(k => k !== lastB && !chosen.includes(k));
+      if (evOpts.length && Math.random() < (SEASONS[ev].newBossRate || 0)) {
+        const k = evOpts[Math.floor(Math.random() * evOpts.length)];
+        chosen.push(k); lastB = k;
+        return k;
+      }
       let opts = pool.filter(k => k !== lastB && !chosen.includes(k));
       if (!opts.length) opts = pool.filter(k => k !== lastB);
       if (!opts.length) opts = pool;
@@ -49,6 +58,13 @@ const Bosses = (() => {
     if (src === 'wall' || src === 'melee') return dmg;
     const blast = o.blast || src === 'explode' || src === 'air';
     if (z.under) return 0;
+    if (z.ghost) { ricochet(z, src, 'atravessou! espere ela ficar sólida'); return 0; }
+    if (z.whirl) { ricochet(z, src, 'sumiu no redemoinho!'); return 0; }
+    if (z.fake) { poof(z, true); return 0; }
+    if (Z.ai === 'segments') {
+      if (o.fire || src === 'burn') { z.burn = 0; ricochet(z, src, 'fogo não queima o Boitatá!'); return 0; }
+      if ((blast || o.rocket) && segsOf(z) > 0) return dmg * Z.segments.blast;   // a explosão pega vários segmentos de uma vez
+    }
     if (z.rolling) {
       if (o.rocket) { Codex.discover('rocket_rolador'); return dmg; }
       if (blast || o.fire) return dmg * 0.4;
@@ -88,6 +104,17 @@ const Bosses = (() => {
         addLog(z.ph === 1 ? `🗿 A casca do Colosso quebrou! Ele ficou menor e bem mais rápido.` : `🗿 O Colosso desabou e agora RASTEJA até o muro!`, 'warn');
       }
     }
+    if (Z.ai === 'segments') {   // Boitatá: perdeu segmentos? fica mais rápido
+      const n = segsOf(z);
+      if (z.segN == null) z.segN = Z.segments.n;
+      if (n < z.segN) {
+        const lost = z.segN - n;
+        z.segN = n;
+        z.speed = (z.speed0 || (z.speed0 = z.speed)) * (1 + Z.segments.haste * (Z.segments.n - n));
+        emit('boss', { k: 'segment', x: z.x + (n + 1) * 7, y: zy(z), id: z.id, n, lost });
+        if (!n) addLog('🐍 O Boitatá perdeu o último segmento: agora a cabeça está exposta, e ele está muito rápido!', 'warn');
+      }
+    }
     if (Z.ai === 'burrow' && !z.fled && f <= Z.burrow.again && (z.state === 'walk' || z.state === 'attack') && !S.wallDown) {
       z.fled = true;
       dig(z, true);
@@ -100,6 +127,14 @@ const Bosses = (() => {
     z.under = false; z.rolling = false;
     if (Z.split && z.burn > 0) { emit('weak', { x: z.x, y: zy(z), text: 'queimou: não se dividiu!' }); Codex.discover('burn_split'); }
     else if (Z.split) split(z, Z.split);
+    if (Z.ai === 'dark') { emit('boss', { k: 'dawn', x: z.x, y: zy(z) }); addLog('🕯️ O Senhor do Breu caiu: a luz voltou!', 'good'); }
+    if (Z.ai === 'illusion') for (const o of H.zs) if (o.fake && o.real === z.id) poof(o);   // morto o mágico, as cópias somem
+    if (Z.ai === 'saci' && z.stash > 0) {   // abatido: a munição escondida aparece
+      S.res.municao += z.stash;
+      addLog(`🌪️ Achamos a munição que o Saci escondeu: +${z.stash}!`, 'good');
+      emit('boss', { k: 'stash', x: z.x, y: zy(z), ammo: z.stash });
+      z.stash = 0;
+    }
     if (Z.ai === 'howl') {
       let n = 0;
       for (const o of live()) if (!ZTYPES[o.type].boss) { o.stun = Math.max(o.stun || 0, Z.howl.stun); n++; }
@@ -164,7 +199,9 @@ const Bosses = (() => {
     if (!Z.ai) return 0;
     // muro caído: o chefe larga o que estava fazendo e entra no abrigo
     if (S.wallDown) {
+      if (z.fake) { poof(z); return 1; }
       if (!['walk', 'attack', 'spit'].includes(z.state)) { z.state = 'walk'; z.lift = 0; z.rolling = false; z.under = false; }
+      z.ghost = false; z.whirl = false;
       return 0;
     }
     z.tt = (z.tt || 0) + dt;
@@ -177,6 +214,11 @@ const Bosses = (() => {
       case 'weakspot': return weak(z, dt, Z.weak);
       case 'artillery': return artillery(z, dt, Z.acid);
       case 'howl': return howl(z, dt, Z.howl);
+      case 'phantom': return phantom(z, dt, Z.phantom);
+      case 'saci': return saci(z, dt, Z.saci);
+      case 'segments': return segments(z, dt, Z.segments);
+      case 'illusion': return illusion(z, dt, Z.illusion);
+      case 'raise': return raise(z, dt, Z.raise);
     }
     if (z.state === 'stun') return stun(z);
     return 0;
@@ -385,9 +427,149 @@ const Bosses = (() => {
     return 0;
   }
 
-  // poças de ácido no pé do muro
+  // Dama de Branco: anda (ou bate no muro) normalmente, mas alterna sólida e translúcida.
+  // Translúcida, nada a fere; ao reaparecer, já está mais perto do muro e o grito cansa os guardas.
+  function phantom(z, dt, P) {
+    if (z.state !== 'walk' && z.state !== 'attack') return 0;
+    z.pt = (z.pt || 0) + dt;
+    if (!z.ghost && z.pt >= P.solid) {
+      z.ghost = true; z.pt = 0;
+      emit('boss', { k: 'fade', x: z.x, y: zy(z), id: z.id });
+    } else if (z.ghost && z.pt >= P.fade) {
+      z.ghost = false; z.pt = 0;
+      const x0 = z.x;
+      if (z.state === 'walk') z.x = Math.max(WX() + 8, z.x - P.blink);
+      if (S.jobs.guarda > 0) S.fatigue = Math.min(1, (S.fatigue || 0) + P.scream);
+      emit('boss', { k: 'appear', x: z.x, x0, y: zy(z), id: z.id, guards: S.jobs.guarda > 0 });
+    }
+    return 0;
+  }
+
+  // Senhor do Breu: multiplicador de pontaria contra o alvo z (1 = normal). Vale enquanto ele estiver vivo;
+  // quem está perto do muro (tochas do abrigo) e ele mesmo (a lanterna) continuam visíveis.
+  function dark(z) {
+    const H = S.horde;
+    if (!H || !H.active || !H.zs) return 1;
+    const b = H.zs.find(o => !o.dead && ZTYPES[o.type].ai === 'dark');
+    if (!b || z === b) return 1;
+    const P = ZTYPES[b.type].dark;
+    return z.x <= WX() + P.lit ? 1 : P.acc;
+  }
+
+  // Necromante: fica no fundo e levanta os zumbis que caíram (dos mais recentes), depois vai para o muro
+  function raise(z, dt, P) {
+    const H = S.horde;
+    if (z.state === 'walk' && z.spits < P.count) {
+      if (walkTo(z, dt, WX() + P.stop)) { z.state = 'raise'; z.tt = P.cd * 0.5; }
+      return 1;
+    }
+    if (z.state !== 'raise') return 0;
+    if (!z.told && z.tt >= P.cd - 1) { z.told = true; emit('boss', { k: 'raiseTell', x: z.x, y: zy(z), id: z.id }); }
+    if (z.tt < P.cd) return 1;
+    z.tt = 0; z.told = false; z.spits++;
+    const spots = (H.fallen || []).splice(-P.n).reverse(), pts = [];
+    for (const f of spots) {
+      const c = spawnZombie('normal', H, { x: f.x, y: f.y });
+      c.hp = c.maxHp = c.maxHp * P.hp;
+      Object.assign(c, { raised: true, rising: P.rise, stun: P.rise + 0.1 });
+      pts.push({ x: c.x, y: c.y });
+    }
+    emit('boss', { k: 'raise', x: z.x, y: zy(z), id: z.id, pts });
+    if (pts.length) addLog(`💀 O Necromante levantou ${pts.length} zumbi(s) dos mortos!`, 'warn');
+    if (z.spits >= P.count) z.state = 'walk';
+    return 1;
+  }
+
+  // Ilusionista: se divide em cópias e embaralha as faixas; as cópias somem no muro (não batem)
+  function illusion(z, dt, P) {
+    const H = S.horde;
+    if (z.fake) {
+      if (z.state === 'attack' || z.x <= WX() + 10) poof(z);
+      return z.dead ? 1 : 0;
+    }
+    if (z.state !== 'walk' || z.x <= WX() + P.far) return 0;
+    if (H.zs.some(o => o.fake && !o.dead && o.real === z.id)) return 0;   // só se divide de novo quando as cópias acabam
+    z.ct = (z.ct || 0) + dt;
+    if (z.ct < (z.split ? P.cd : P.first)) return 0;
+    z.ct = 0; z.split = true;
+    const m = (WORLD.LANE_MIN + WORLD.LANE_MAX) / 2, lanes = [WORLD.LANE_MIN + 5, m, WORLD.LANE_MAX - 5].slice(0, P.fakes + 1).sort(() => Math.random() - 0.5);
+    const ys = [];
+    for (let i = 0; i < P.fakes; i++) {
+      const c = spawnZombie(z.type, H, { x: z.x - 15 + rnd(-5, 5), y: lanes[i + 1] });   // spawnZombie soma 15 no x dos chefes
+      Object.assign(c, { fake: true, real: z.id, hp: z.hp, maxHp: z.maxHp, speed: z.speed, speed0: z.speed0 });
+      ys.push(c.y);
+    }
+    z.y = lanes[0]; ys.push(z.y);
+    emit('boss', { k: 'mirror', x: z.x, ys, id: z.id });
+    return 0;
+  }
+  // a cópia some numa nuvem roxa (hit: foi atingida por um tiro)
+  function poof(z, hit) {
+    if (z.dead) return;
+    z.dead = true;
+    emit('boss', { k: 'poof', x: z.x, y: zy(z), hit: !!hit });
+  }
+
+  // Boitatá: quantos segmentos ainda restam (a vida acima da cabeça, dividida em n partes iguais)
+  function segsOf(z) {
+    const P = ZTYPES[z.type].segments, head = z.maxHp * P.head, seg = (z.maxHp - head) / P.n;
+    return Math.max(0, Math.min(P.n, Math.ceil((z.hp - head) / seg - 1e-9)));
+  }
+  // serpenteia entre as faixas da rua; andar e atacar o muro seguem a lógica comum
+  function segments(z, dt, P) {
+    if (z.y0 == null) { z.y0 = Math.max(WORLD.LANE_MIN + P.sway, Math.min(WORLD.LANE_MAX - P.sway, z.y)); z.segN = segsOf(z); }
+    if (z.state === 'walk') z.y = z.y0 + Math.sin(z.tt * 1.4 + z.id) * P.sway;
+    return 0;
+  }
+
+  // Saci: redemoinho → pula até perto do muro → apronta (amarra uma torre e esconde munição) → some → volta lá do fundo
+  function saci(z, dt, P) {
+    const H = S.horde;
+    if (!z.sci) { z.sci = true; z.pranks = 0; z.stash = 0; z.state = 'arrive'; z.tt = 0; z.whirl = true; emit('boss', { k: 'whirl', x: z.x, y: zy(z), id: z.id }); }
+    switch (z.state) {
+      case 'arrive':
+        if (z.tt >= P.whirl) { z.whirl = false; z.state = 'walk'; z.tt = 0; }
+        return 1;
+      case 'walk':
+        if (walkTo(z, dt, WX() + P.stop)) { z.state = 'trick'; z.tt = 0; emit('boss', { k: 'trickTell', x: z.x, y: zy(z), id: z.id }); }
+        return 1;
+      case 'trick': {
+        if (z.tt < P.trick) return 1;
+        // amarra uma torre que esteja atirando; sem torre, esconde o dobro de munição
+        const free = Object.keys(TOWERS).filter(k => S.build[k] && !(H.tied && H.tied[k] > 0));
+        const tk = free.length ? free[Math.floor(Math.random() * free.length)] : null;
+        if (tk) { if (!H.tied) H.tied = {}; H.tied[tk] = P.tie; }
+        const want = Math.max(P.ammoMin, Math.round(S.res.municao * P.ammo)) * (tk ? 1 : 2);
+        const took = Math.min(Math.floor(S.res.municao), want);
+        S.res.municao -= took; z.stash += took; z.pranks++;
+        emit('boss', { k: 'prank', x: z.x, y: zy(z), id: z.id, slot: tk ? TOWERS[tk].slot : null, tower: tk, ammo: took });
+        addLog(`🌪️ O Saci aprontou: ${tk ? `amarrou a ${BUILD[tk].nome.toLowerCase()} por ${P.tie} s` : 'sem torre para amarrar'}${took ? ` e escondeu ${took} de munição` : ''}!`, 'warn');
+        z.state = 'vanish'; z.tt = 0; z.whirl = true;
+        emit('boss', { k: 'whirl', x: z.x, y: zy(z), id: z.id });
+        return 1;
+      }
+      case 'vanish':
+        if (z.tt < P.whirl) return 1;
+        if (z.pranks >= P.count) {   // cansou de aprontar: foge e leva a munição (não conta como abate)
+          z.dead = true;
+          emit('boss', { k: 'escape', x: z.x, y: zy(z), id: z.id, ammo: z.stash });
+          addLog(`🌪️ O Saci fugiu no redemoinho${z.stash ? ` levando ${z.stash} de munição` : ''}!`, 'bad');
+          return 1;
+        }
+        z.x = WORLD.SPAWN_X - rnd(10, 50);
+        z.y = rnd(WORLD.LANE_MIN, WORLD.LANE_MAX);
+        z.state = 'arrive'; z.tt = 0;
+        emit('boss', { k: 'whirl', x: z.x, y: zy(z), id: z.id });
+        return 1;
+    }
+    return 0;
+  }
+
+  // poças de ácido no pé do muro (e as torres amarradas pelo Saci se soltando)
   function hordeTick(dt) {
     const H = S.horde;
+    for (const o of H.zs) if (o.rising > 0) o.rising = Math.max(0, o.rising - dt);   // levantados pelo Necromante saindo da terra
+    if (H.tied) for (const k in H.tied) if (H.tied[k] > 0 && (H.tied[k] -= dt) <= 0) emit('boss', { k: 'untie', slot: TOWERS[k].slot });
     if (!H.pools || !H.pools.length) return true;
     const st = S;
     for (const p of H.pools) {
@@ -417,18 +599,24 @@ const Bosses = (() => {
     if (Z.ai === 'howl' && z.state === 'howl') return `uivos ${z.spits}/${Z.howl.count}`;
     if (Z.ai === 'artillery' && z.state === 'lob') return `ácido ${z.spits}/${Z.acid.count}`;
     if (Z.ai === 'phases') return ['', 'SEM CASCA', 'RASTEJANDO'][z.ph || 0];
+    if (Z.ai === 'phantom') return z.ghost ? 'INTANGÍVEL' : 'SÓLIDA! ATIRE';
+    if (Z.ai === 'dark') return 'TUDO ESCURO';
+    if (Z.ai === 'raise' && z.state === 'raise') return `feitiços ${z.spits}/${Z.raise.count}`;
+    if (Z.ai === 'illusion') return S.horde.zs.some(o => o.fake && !o.dead && o.real === z.id) ? 'QUAL É O VERDADEIRO?' : '';
+    if (Z.ai === 'segments') { const n = segsOf(z); return n ? `segmentos ${n}/${Z.segments.n}` : 'CABEÇA EXPOSTA!'; }
+    if (Z.ai === 'saci') return z.whirl ? 'NO REDEMOINHO' : z.state === 'trick' ? 'VAI APRONTAR!' : `travessuras ${z.pranks || 0}/${Z.saci.count}`;
     return '';
   }
   // ataque especial prestes a acontecer: a cena mostra um "!" piscando
   function warn(z) {
     const Z = ZTYPES[z.type];
     return z.state === 'crouch' || z.state === 'curl' || z.state === 'fuse' || z.state === 'dig' ||
-      (Z.ai === 'howl' && z.told) || (Z.ai === 'artillery' && z.told);
+      (Z.ai === 'howl' && z.told) || (Z.ai === 'artillery' && z.told) || (Z.ai === 'phantom' && z.ghost && (z.pt || 0) >= Z.phantom.fade - 0.6) || (Z.ai === 'saci' && z.state === 'trick') || (Z.ai === 'raise' && z.told);
   }
 
   // ---------- offline ----------
   // Lista de zumbis de uma onda resolvida de uma vez: chefes ficam mais duros e a Matriarca traz crias
-  return { assign, spawned, guard, hurt, onDeath, tick, hordeTick, status, warn, the, ofThe };
+  return { assign, spawned, guard, hurt, onDeath, tick, hordeTick, status, warn, the, ofThe, segsOf, poof, dark };
 })();
 
 // ---------- conquistas dos chefes ----------
@@ -436,7 +624,8 @@ const bossKills = t => {
   const st = S.meta.stats, bk = st.bk || {};
   // saves antigos só tinham a Abominação
   if (t === 'chefe') return Math.max(bk.chefe || 0, (st.bosses || 0) - Object.keys(bk).filter(k => k !== 'chefe').reduce((a, k) => a + bk[k], 0));
-  return bk[t] || 0;
+  // os chefes de evento contam como o chefe base (mesma luta)
+  return Object.keys(bk).filter(k => zbase(k) === t).reduce((a, k) => a + bk[k], 0);
 };
 ACH.push(
   { id: 'b_saltador',   icon: '🦘', nome: 'Pés no chão',            desc: 'Derrote o Saltador',             val: () => bossKills('saltador'), goal: 1, cash: 3 },

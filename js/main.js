@@ -32,7 +32,8 @@ function startGame(slot) {
 
   if (firstRun) startFirstRun();
   else if (legacyChoice) startLegacyChoice();
-  else if (returnReport) showReturn(returnReport);
+  else if (returnReport) showReturn(returnReport);   // ao fechar, abre o Diário do Abrigo
+  else if (!(S.wave === 1 && !S.best)) Daily.maybe();   // partida recém-criada: o Diário espera a abertura e o guia
   returnReport = null;
   // partida nova (criada pelo menu): a abertura da história, uma vez por save. O guia espera ela terminar.
   if (!firstRun && S.wave === 1 && !S.best && (S.meta.city || 1) === 1 && !(S.meta.worlds > 1)) Story.playOnce('intro');

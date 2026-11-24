@@ -42,7 +42,8 @@ function startWave(quiet) {
   // o evento pode ter sido sorteado antes, para o alarme de onda perigosa
   const event = S.pending !== undefined ? S.pending : Endgame.rollEvent(n);
   delete S.pending;
-  const queue = Endgame.modifyQueue(Bosses.assign(waveComposition(n), n), event);
+  const queue = Season.modifyQueue(Endgame.modifyQueue(Bosses.assign(waveComposition(n), n), event), event);
+  Season.onWaveStart(event);
   // debug: chefe escolhido no menu entra na frente da fila
   if (S.dbgBoss) { queue.unshift(S.dbgBoss); delete S.dbgBoss; }
   // quem foi liberado depois de uma mordida e não resistiu volta com a horda (saqueadores não trazem ninguém)
@@ -155,14 +156,21 @@ function damageZombie(z, dmg, src, o = {}) {
 
 function killZombie(z, src) {
   if (z.dead) return;
+  if (z.fake) { Bosses.poof(z); return; }   // cópia do Ilusionista: some, não é um abate
   if (z.dummy) { Debug.dummyHit(z, z.maxHp, src, { kill: true }); return; }   // abate direto no boneco
   const H = S.horde, Z = ZTYPES[z.type];
-  const loot = src === 'wall' ? 0 : Math.round(Z.loot * Endgame.lootMult() * crowdLoot(z.type, H.n));
+  // Cova funda (Sebastião): abates perto do muro rendem mais sucata
+  const grave = z.x <= WORLD.WALL_X + CHAMP_NEAR_WALL ? 1 + Champions.val('grave') : 1;
+  const loot = src === 'wall' || z.raised ? 0 : Math.round(Z.loot * Endgame.lootMult() * crowdLoot(z.type, H.n) * grave);
   z.hp = 0; z.dead = true;
+  // onde caem os zumbis comuns (o Necromante levanta daqui); quem já foi levantado não volta de novo
+  if (!Z.boss && !Z.human && !Z.explode && !z.raised && !z.buried) { (H.fallen || (H.fallen = [])).push({ x: z.x, y: z.y }); if (H.fallen.length > 30) H.fallen.shift(); }
   S.res.sucata += loot;
   S.kills++; H.kills++; H.loot += loot;
+  if (src === 'player') { Goals.count('lkills'); Goals.check(); }
+  if (src !== 'wall') Season.onKill(z);
   if (src !== 'wall') bountyOf(z.type, H);
-  emit('zdeath', { id: z.id, x: z.x, y: z.y, type: z.type, loot, src, scale: z.scale, ph: z.ph });
+  emit('zdeath', { id: z.id, x: z.x, y: z.y, type: z.type, loot, src, scale: z.scale, ph: z.ph, buried: !!z.buried });
   // morrendo queimando: o Hospedeiro não solta esporos e o ácido do Cuspidor explode
   const burning = z.burn > 0;
   if (Z.onDeath && !(burning && Z.onDeath === 'harden')) zombieBuff(z, Z.onDeath);
@@ -362,13 +370,13 @@ function updateHorde(dt) {
       S.res.municao -= 1;
       H.gcd[i] = GUARD_CD / gfm * (0.85 + Math.random() * 0.3);
       tire(1);
-      const hit = Math.random() < accuracy('guard');
+      const hit = Math.random() < accuracy('guard') * Bosses.dark(z);   // no breu, erra mais
       emit('shot', { src: 'guard', idx: i, x: z.x, y: zy(z), miss: !hit });
       if (hit) Endgame.hit(z, Endgame.mult('dmg'), 'guard');
     } else {
       H.gcd[i] = ROCK_CD / guardFire();
       tire(1);
-      const hit = Math.random() < ROCK_HIT;
+      const hit = Math.random() < ROCK_HIT * Bosses.dark(z);
       emit('shot', { src: 'rock', idx: i, x: z.x, y: zy(z), hit });
       if (hit) damageZombie(z, 1, 'rock');
     }
@@ -380,13 +388,14 @@ function updateHorde(dt) {
   for (const k in TOWERS) {
     if (!S.build[k]) continue;
     const T = TOWERS[k], ts = towerStat(k);
+    if (H.tied && H.tied[k] > 0) { j += ts.crew; continue; }   // amarrada pelo Saci
     for (let i = 0; i < ts.crew; i++, j++) {
       H.tcd[j] = (H.tcd[j] ?? Math.random() * ts.cd) - dt;
       if (H.tcd[j] > 0) continue;
       const z = towerTarget(T);
       if (!z) { H.tcd[j] = Math.random() * 0.4; continue; }
       H.tcd[j] = ts.cd / tfm / towerPay(k) * (0.85 + Math.random() * 0.3);
-      const hit = Math.random() < ts.acc;
+      const hit = Math.random() < ts.acc * Bosses.dark(z);
       emit('shot', { src: 'tower', tw: T.slot, idx: i, x: z.x, y: zy(z), miss: !hit, quiet: T.quiet && Math.random() < T.quiet });
       if (hit) { Endgame.hit(z, ts.dmg * Endgame.mult('dmg'), 'tower', { head: T.head }); Champions.onTowerHit(z); }
     }
@@ -556,7 +565,9 @@ function endWave() {
   Endgame.onWaveEnd(H);
   Champions.onWaveEnd(H);
   Invasion.onWaveEnd(H);
-  if (H.dmg === 0 && !H.inv && !S.wallDown && H.n >= 5) st.flawless++;
+  if (H.dmg === 0 && !H.inv && !S.wallDown && H.n >= 5) { st.flawless++; Goals.count('flaw'); }
+  if (ev) Goals.count('nights');
+  Goals.check();
   // cidade sendo tomada: aviso a cada 3 ondas além da 10 (a próxima onda já vem mais resistente)
   if (H.n >= SIEGE_WAVE && (H.n - SIEGE_WAVE) % 3 === 0 && H.n > SIEGE_WAVE)
     addLog(`☣️ A cidade está sendo tomada: a próxima horda vem com zumbis +${Math.round((siegeMult(H.n + 1) - 1) * 100)}% mais resistentes, e piora a cada onda. Evacue para recomeçar numa cidade nova.`, 'warn');
@@ -566,6 +577,7 @@ function endWave() {
 
 function wallDamage(d, y) {
   if (d <= 0) return 0;
+  if (S.horde && S.horde.shield > 0) { emit('shieldHit', { y: y ?? 175 }); return 0; }   // Fecha o corpo (Dona Zica): o golpe bate na redoma
   const st = S;
   const real = Math.min(d, S.wallHp);
   S.wallHp -= real;
@@ -619,10 +631,11 @@ function killSurvivors(n, reason, useMeds) {
 function gameOver() {
   // Apocalipse: o save morre junto com o abrigo
   if (D().permadeath) { Slots.perish(); return; }
-  const best = S.best, kills = S.kills, mods = S.mods;
+  const best = S.best, kills = S.kills, mods = S.mods, goals = Goals.carry(S.goals);
   S = newState(S.meta, S.diff);
-  // os desafios valem para a cidade inteira, mesmo depois de o abrigo cair
+  // os desafios e os objetivos valem para a cidade inteira, mesmo depois de o abrigo cair
   S.mods = mods;
+  if (goals) S.goals = goals;
   S.wallHp = maxWall();
   S.waveTimer = waveInterval();
   addLog(`💀 O abrigo caiu. Você chegou até a onda ${best} e abateu ${kills} zumbis. Um novo grupo recomeça...`, 'bad');
