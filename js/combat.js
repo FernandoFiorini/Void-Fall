@@ -571,7 +571,7 @@ function endWave() {
   // cidade sendo tomada: aviso a cada 3 ondas além da 10 (a próxima onda já vem mais resistente)
   if (H.n >= SIEGE_WAVE && (H.n - SIEGE_WAVE) % 3 === 0 && H.n > SIEGE_WAVE)
     addLog(`☣️ A cidade está sendo tomada: a próxima horda vem com zumbis +${Math.round((siegeMult(H.n + 1) - 1) * 100)}% mais resistentes, e piora a cada onda. Evacue para recomeçar numa cidade nova.`, 'warn');
-  if (H.n === EVAC_WAVE) addLog('🚁 Um helicóptero respondeu ao rádio! Agora você pode EVACUAR para outra cidade (aba Evacuar).', 'good');
+  Heli.waveEnd(H.n);   // o helicóptero chega, conta as ondas que espera, parte e volta
   emit('waveEnd', { n: H.n, kills: H.kills, humans: !!(ev && ev.humans) });
 }
 

@@ -6,6 +6,18 @@ As versões seguem o formato `MAIOR.MÉDIA.PEQUENA`:
 - **Média** (`1.00.000` → `1.01.000`): novos recursos ou mudanças grandes.
 - **Maior** (`1.00.000` → `2.00.000`): as maiores atualizações, que mudam o jogo como um todo.
 
+## 2.01.000
+
+O resgate de helicóptero vira a meta de cada cidade.
+
+- **🚁 Helicóptero de verdade:** ao sobreviver à onda 10, o helicóptero chega voando e fica pairando em cima do abrigo, com a escada de corda até o telhado (e um facho de luz à noite). Clique nele para embarcar.
+- **Com prazo:** ele espera 3 ondas. Na penúltima vem o aviso de última chance. Se ninguém embarcar, ele vai embora e volta 3 ondas depois. **Só dá para evacuar com o helicóptero esperando.** O lembrete antigo de evacuar a cada 2 ondas saiu: agora os avisos são o helicóptero chegando, a última chance e a partida.
+- **A meta sempre à vista:** um selo no topo mostra o resgate da cidade: antes, em que onda ele chega; com ele esperando, até quando fica e o botão **Embarcar** com a Esperança que você leva; depois que parte, quando volta. A abertura da história de um jogo novo também conta que o helicóptero vem buscar o grupo.
+- **Evacuar é vitória:** a janela da chegada agora é "Cidade concluída: o resgate chegou!" e mostra primeiro, em destaque, tudo o que você leva (Esperança e o bônus de produção, pesquisas, amostras, armas, heróis, cash, conquistas e skins); o que recomeça aparece menor, ao lado. A confirmação de embarque mostra o mesmo resumo.
+- **Tela de cidade concluída:** depois de evacuar, um resumo da cidade que ficou para trás (melhor onda, abates, quem embarcou, chefes, objetivos e Esperança ganha) e o que esperar da próxima.
+- **Saves em andamento:** quem já passou da onda 10 encontra o helicóptero esperando ao abrir o jogo.
+- **Topo da tela:** em telas médias e pequenas, os botões do topo mostram só o ícone e o selo do resgate fica compacto, para tudo caber numa linha.
+
 ## 2.00.000
 
 Eventos sazonais: começa a **🎃 Noite das Bruxas**. Chegam também o Diário do Abrigo, os objetivos por cidade e as dicas no estilo do jogo.

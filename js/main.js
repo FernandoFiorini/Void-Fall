@@ -19,6 +19,7 @@ function startGame(slot) {
   // o abrigo caiu no Apocalipse enquanto você estava fora
   if (Slots.dead) { Menu.death(); return; }
   Slots.ready = true;
+  Heli.sync();   // saves que já passaram da onda 10: o helicóptero está esperando
   buildUI();
   $('version').textContent = 'v' + VERSION;
   Scene.init($('scene'));

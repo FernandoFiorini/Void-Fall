@@ -22,7 +22,6 @@ Sem servidor, a data vem do relógio do aparelho (dá para adiantar): as recompe
 - [ ] **Ranking automático (depois):** Firebase para o vencedor entrar no ranking sem aprovação manual, com alguma verificação contra certificado forjado.
 
 ## Heróis de campo
-- [ ] **Animações dos heróis de campo:** refinar o visual do ataque básico, da ativa e da suprema de cada herói (hoje são efeitos simples: raios em zigue-zague, laser, feixe do disco, notas musicais, banners e flashes) e dar animações próprias a eles no telhado (cast, comemoração ao subir de nível).
 - [ ] **Ataque básico próprio de cada herói:** hoje todos usam o tiro genérico (exceto o raio do Profeta). Cada herói de campo deve ter uma animação única de ataque básico, combinando com o tema dele (as ativas e supremas da Dona Zica, Sebastião, Bilú e Imune já têm efeitos próprios).
 - [ ] **Sons dos heróis de campo:** sons especiais para cada herói (ataque básico, ativa e suprema). Hoje usam o som de tiro comum.
 - [ ] **Limite de caixas guardadas:** (o nível e o sorteio fixo já foram feitos na 1.07.000) se um dia as caixas forem vendidas, limitar o acúmulo (ex.: 20) e converter o excesso em 🏷️ Tampinhas.

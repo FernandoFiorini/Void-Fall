@@ -1920,3 +1920,27 @@ button.danger-solid:hover:not(:disabled) { background: #c23a30; border-color: #f
 @keyframes cdPulse { 50% { transform: translateY(-2px); } }
 @media (max-width: 560px) { .cal-days { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .cd.now { animation: none; } }
+
+/* ---------- resgate: selo do helicóptero no topo (heli.js) ---------- */
+.heli-pill { display: flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; white-space: nowrap; cursor: pointer;
+  border: 1px solid #3a4a3a; background: linear-gradient(90deg, #1a221a, #141a14); color: #b8c8b0; }
+.heli-pill[hidden] { display: none; }
+.heli-pill:hover { filter: brightness(1.15); }
+.heli-pill.here { border-color: #8fd14f; color: #e8f5d8; background: linear-gradient(90deg, #24361a, #1a2614); box-shadow: 0 0 12px rgba(143, 209, 79, 0.3); animation: heliPulse 1.6s ease-in-out infinite; }
+.heli-pill.away { border-color: #6a5a3a; color: #e0c890; }
+.heli-pill .hp-go { padding: 1px 7px; border-radius: 999px; background: #8fd14f; color: #142010; }
+@keyframes heliPulse { 50% { box-shadow: 0 0 18px rgba(143, 209, 79, 0.55); } }
+@media (max-width: 1600px) { .heli-pill .hp-name { display: none; } }
+@media (prefers-reduced-motion: reduce) { .heli-pill.here { animation: none; } }
+/* o que você leva / o que recomeça (janelas de evacuação) */
+.carry { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; margin: 8px 0; text-align: left; }
+.carry-col { display: grid; gap: 3px; align-content: start; padding: 8px 10px; border-radius: 8px; font-size: 12px; }
+.carry-col.keep { background: rgba(124, 201, 107, 0.1); border: 1px solid rgba(124, 201, 107, 0.45); color: #cfe8c4; }
+.carry-col.keep > b { color: #7cc96b; }
+.carry-col.lose { background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); color: var(--muted); }
+@media (max-width: 560px) { .carry { grid-template-columns: 1fr; } }
+.city-done { margin: 8px 0; }
+/* topo cheio (selo do resgate, do evento e o Diário): só os ícones nos botões em telas médias */
+@media (max-width: 1480px) { .hub-btn span { display: none; } .hub-btn { padding: 5px 9px; } .heli-pill.here .hp-st { display: none; } }
+.heli-pill .hp-short { display: none; }
+@media (max-width: 1340px) { .heli-pill .hp-st { display: none; } .heli-pill .hp-short { display: inline; } .heli-pill .hp-gl { display: none; } .heli-pill { padding: 3px 8px; } .hub-btns { gap: 4px; } .hub-btn { padding: 5px 7px; } }

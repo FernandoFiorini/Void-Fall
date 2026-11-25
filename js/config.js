@@ -1,6 +1,6 @@
 'use strict';
 
-const VERSION = '2.00.000';
+const VERSION = '2.01.000';
 const SAVE_KEY = 'ultimoAbrigo.v1';   // save único das versões até a 1.06 (migrado para o espaço 1)
 const SLOT_COUNT = 3;                 // espaços de salvamento
 const REPO_URL = 'https://github.com/FernandoFiorini/Void-Fall';
@@ -52,6 +52,8 @@ const GOAL_COUNT = 3, HOPE_GOAL = 0.15;
 const WAVE_CAP = 500, CROWD_EXP = 0.5;
 // Depois de liberar a evacuação, lembra de evacuar a cada EVAC_REMIND ondas (enquanto houver Esperança para levar)
 const EVAC_REMIND = 2;
+// Resgate (heli.js): depois da onda EVAC_WAVE o helicóptero espera HELI_STAY ondas; se ninguém embarca, volta HELI_BACK ondas depois
+const HELI_STAY = 3, HELI_BACK = 3;
 const EVAC_WAVE = 10;             // onda mínima sobrevivida para poder evacuar
 const EVENT_FIRST = 150;            // segundos até o primeiro dilema da cidade
 const EVENT_GAP = [200, 340];       // intervalo entre dilemas (mín., máx.)

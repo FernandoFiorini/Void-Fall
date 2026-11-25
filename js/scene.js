@@ -1080,7 +1080,9 @@ const Scene = (() => {
     }
   }
 
+  let heliT = 0;
   function on(type, d) {
+    if (type === 'heli' && (d.k === 'arrive' || d.k === 'leave')) heliAnim = { k: d.k === 'arrive' ? 'in' : 'out', t: 0 };
     switch (type) {
       case 'weaponSwap': leaderSwap = 0.22; break;
       case 'shot': {
@@ -1936,6 +1938,60 @@ const Scene = (() => {
       drawHuman(b.x, b.y, { ...looks[i], pose: 'zwalk', phase: 0, rot: (b.flip ? -1 : 1) * Math.PI / 2, alpha: 0.9 });
     });
   }
+
+  // ---------- resgate: o helicóptero esperando em cima do abrigo (heli.js) ----------
+  const HELI_X = 12, HELI_Y = 60;   // onde ele fica pairando (canto de cima à esquerda do corpo)
+  let heliAnim = null;              // { k: 'in' | 'out', t }: chegando ou partindo
+  function heliPos() {
+    const bob = Math.sin(time * 1.6) * 1.5;
+    if (heliAnim && heliAnim.k === 'in') {
+      const f = Math.min(1, heliAnim.t / 3), e = 1 - (1 - f) ** 3;
+      return { x: -70 + (HELI_X + 70) * e, y: 14 + (HELI_Y - 14) * e + bob, f, ladder: f >= 1 };
+    }
+    if (heliAnim && heliAnim.k === 'out') {
+      const f = Math.min(1, heliAnim.t / 3.5), e = f * f;
+      return { x: HELI_X + (W + 60 - HELI_X) * e, y: HELI_Y - 50 * Math.min(1, f * 2) + bob, f, ladder: false };
+    }
+    return { x: HELI_X, y: HELI_Y + bob, f: 1, ladder: true };
+  }
+  function drawHeli(dt) {
+    if (heliAnim) { heliAnim.t += dt; if ((heliAnim.k === 'in' && heliAnim.t > 3) || (heliAnim.k === 'out' && heliAnim.t > 3.5)) heliAnim = null; }
+    const show = Heli.here() || (heliAnim && heliAnim.k === 'out');
+    if (!show) return;
+    const p = heliPos(), hx = Math.round(p.x), hy = Math.round(p.y), body = [86, 112, 80], dark = [56, 74, 54];
+    // facho de luz no telhado (à noite) e a escada de corda
+    if (night > 0.3 && p.ladder) {
+      ctx.save(); ctx.globalAlpha = 0.08 * night; ctx.fillStyle = '#fff4c8'; ctx.beginPath();
+      ctx.moveTo(hx + 8, hy + 8); ctx.lineTo(hx - 8, 99); ctx.lineTo(hx + 30, 99); ctx.closePath(); ctx.fill(); ctx.restore();
+    }
+    if (p.ladder) {
+      const sway = Math.round(Math.sin(time * 1.3) * 1);
+      rect([150, 120, 80], hx + 9 + sway, hy + 10, 1, 99 - hy - 12); rect([150, 120, 80], hx + 13 + sway, hy + 10, 1, 99 - hy - 12);
+      for (let y = hy + 13; y < 97; y += 4) rect([170, 140, 96], hx + 9 + sway, y, 5, 1);
+    }
+    // corpo, cabine, cauda e esqui (frente para a esquerda)
+    rect(body, hx, hy, 22, 8); rect(body, hx + 2, hy - 1, 16, 1); rect(dark, hx, hy + 6, 22, 2);
+    rect([138, 192, 208], hx + 1, hy + 1, 6, 3); rect([200, 230, 240], hx + 2, hy + 1, 2, 1);
+    rect(body, hx + 22, hy + 2, 16, 2); rect(body, hx + 36, hy - 2, 2, 5);
+    rect([90, 90, 90], hx + 3, hy + 10, 17, 1); rect([90, 90, 90], hx + 6, hy + 8, 1, 2); rect([90, 90, 90], hx + 15, hy + 8, 1, 2);
+    rect([230, 230, 220], hx + 10, hy + 3, 7, 2); rect([200, 40, 40], hx + 12, hy + 3, 3, 2);   // faixa com a cruz de resgate
+    const rw = 4 + Math.abs(Math.sin(time * 30)) * 18;
+    rect([150, 150, 150], hx + 11 - rw, hy - 3, rw * 2, 1); rect([90, 90, 90], hx + 10, hy - 2, 2, 2);
+    const tr = Math.abs(Math.sin(time * 40)) * 4;
+    rect([150, 150, 150], hx + 37, hy - tr, 1, tr * 2 + 1);
+    if (Math.sin(time * 7) > 0.4) { rect('#ff3020', hx + 37, hy - 3, 1, 1); light(hx + 37, hy - 3, 8, '255,60,40', 0.5); }
+    if (Math.sin(time * 7 + 2) > 0.4) { rect('#40ff60', hx, hy + 2, 1, 1); }
+    light(hx + 11, hy + 4, 18, '255,240,200', 0.12 + night * 0.15);
+    // vento da hélice levantando poeira no telhado
+    if (p.ladder && Math.random() < 0.3) parts.push({ x: hx + rand(-6, 30), y: 98, vx: rand(-25, 25), vy: rand(-8, -2), life: 0.5, max: 0.5, c: [150, 140, 120], s: 1, a: 0.5 });
+    // balão de "embarcar" (só esperando, de dia)
+    if (Heli.here() && !heliAnim && !S.horde.active && Math.sin(time * 3) > -0.6) {
+      ctx.font = 'bold 6px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#000'; ctx.fillText('🚁 EMBARCAR', hx + 19.5, hy - 6.5);
+      ctx.fillStyle = '#ffe066'; ctx.fillText('🚁 EMBARCAR', hx + 19, hy - 7);
+    }
+  }
+  const heliHit = (x, y) => { if (!Heli.here() || heliAnim) return false; const p = heliPos(); return x >= p.x - 4 && x <= p.x + 40 && y >= p.y - 10 && y <= 99; };
 
   function drawShelter() {
     // prédio
@@ -3009,6 +3065,7 @@ const Scene = (() => {
       if (S.horde.active && Airdrop.click(ptr.x, ptr.y)) return;   // clique na caixa do airdrop
       if (S.horde.active) { ptr.down = true; Weapons.fire(ptr.x, ptr.y); return; }
       if (Pets.click(ptr.x, ptr.y, petApi)) { personTip(e); return; }   // carinho num pet
+      if (heliHit(ptr.x, ptr.y)) { Heli.board(); return; }              // embarcar no helicóptero
       if (!dayHintT) { texts.push({ x: ptr.x, y: ptr.y, t: 'Use o botão 🔍 Vasculhar', c: '#ece6d0', life: 1.2 }); dayHintT = 1.5; }
     });
     cv.addEventListener('wheel', e => {
@@ -3394,6 +3451,7 @@ const Scene = (() => {
     drawGround();
     drawScenery();
     drawShelter();
+    drawHeli(Math.max(0, Math.min(0.1, time - heliT))); heliT = time;
     drawTowers();
     drawWall();
     drawSeasonDeco();

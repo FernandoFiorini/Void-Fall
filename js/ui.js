@@ -181,6 +181,7 @@ function buildUI() {
   $('btn-locker').onclick = () => showLocker('armas');
   $('btn-codex').onclick = () => Codex.open();
   $('btn-daily').onclick = () => Daily.open();
+  $('heli-pill').onclick = () => Heli.board();
   actions.lwSkin = k => showLocker('armas', k);
   $('btn-speed').onclick = () => { Settings.set('speed2x', !Settings.get('speed2x')); render(); };
   applyBodyPrefs();
@@ -198,9 +199,14 @@ function buildUI() {
     }
     if (t === 'goalDone' && !simulating) toast({ icon: '🎯', label: 'Objetivo da cidade cumprido', name: `${d.icon} ${d.txt}`,
       desc: `+${Math.round(HOPE_GOAL * 100)}% de ✨ Esperança quando você evacuar desta cidade.`, btn: 'Ver objetivos', onBtn: () => openTab('evacuacao') });
-    if (t !== 'waveEnd') return;
-    if (d.n === EVAC_WAVE) heliPrompt();
-    else if (d.n > EVAC_WAVE && (d.n - EVAC_WAVE) % EVAC_REMIND === 0) evacRemind(d.n);
+    // resgate (heli.js): a janela grande na primeira chegada; avisos quando volta, na última onda e quando parte
+    if (t === 'heli' && !simulating) {
+      const g = hopeGain();
+      if (d.k === 'arrive' && d.first) Heli.prompt();
+      else if (d.k === 'arrive') toast({ icon: '🚁', label: 'O helicóptero voltou', name: `Evacuar agora: +${g} ✨ Esperança`, desc: `Ele espera até o fim da onda ${d.until}.`, btn: 'Embarcar', onBtn: () => Heli.board(), time: 10000 });
+      else if (d.k === 'last') toast({ icon: '🚁', label: 'Última chance', name: 'O helicóptero parte no fim da próxima onda', desc: `Evacuar agora rende +${g} ✨ Esperança. Se ninguém embarcar, ele só volta ${HELI_BACK} ondas depois.`, btn: 'Embarcar', onBtn: () => Heli.board(), time: 12000 });
+      else if (d.k === 'leave') toast({ icon: '🚁', label: 'O helicóptero partiu', name: `Ele volta depois da onda ${d.back}`, desc: 'Ninguém embarcou. Aguente até ele voltar para evacuar.', time: 9000 });
+    }
   });
   $('btn-menu').onclick = () => Slots.toMenu();
   $('btn-bug').onclick = () => BugReport.open();
@@ -239,29 +245,6 @@ function renderTabs() {
   const act = document.querySelector('.side > .tabs .tab.active');
   if (act && act.hidden && !act.classList.contains('hub-tab')) openTab('equipe');
 }
-
-// Fim da onda 10: o helicóptero chegou. Explica o que a evacuação dá e por que ela é o caminho (uma vez por cidade).
-function heliPrompt() {
-  if (S.heliShown || !hopeGain()) return;
-  S.heliShown = true;
-  const g = hopeGain(), now = hopePct(), after = hopePct(S.meta.hopeTotal + g);
-  const cureNext = Endgame.CURE[Math.min(S.meta.cureStage || 0, Endgame.CURE.length - 1)];
-  openDialog({
-    title: '🚁 O helicóptero chegou!',
-    body: `<p class="event-text">Um helicóptero respondeu ao rádio e pode levar o grupo para a <b>cidade ${S.meta.city + 1}</b>.</p>
-      <div class="stat"><span>✨ Esperança ao evacuar agora</span><span><b>+${g}</b></span></div>
-      <div class="stat"><span>Bônus de produção permanente</span><span>+${now}% → <b>+${after}%</b></span></div>
-      <p class="hint">A Esperança também compra melhorias permanentes na aba Evacuar. Quanto mais longe você for nesta cidade, mais Esperança leva, e ela aumenta com cada sobrevivente vivo que embarca e cada chefe derrotado aqui.</p>
-      <p class="hint warn-text">☣️ A partir de agora a cidade vai sendo tomada: cada onda deixa os zumbis ${Math.round(SIEGE_HP * 100)}% mais resistentes.</p>
-      ${!S.meta.cured ? `<p class="hint">🧬 A Cura só avança em cidades novas: a próxima etapa (${cureNext.nome}) exige a cidade ${cureNext.city}.</p>` : ''}
-      <p class="hint">Evacuar recomeça do zero (grupo, recursos e construções). Ficam: Esperança, pesquisa, amostras, armas do líder, heróis e cash.</p>`,
-    buttons: [{ label: '🚁 Evacuar agora', cls: 'primary', onClick: () => evacuate() }],
-    cancel: 'Ficar mais um pouco',
-  });
-}
-
-// a onda n já passou do teto de zumbis (WAVE_CAP): não cresce mais em número, só em força
-const atCap = n => rawWaveSize(n) > WAVE_CAP;
 
 // Depois da onda 10, a cada EVAC_REMIND ondas: lembra que evacuar é o caminho (a horda só fica mais forte)
 // preview: debug (mostra mesmo sem Esperança para levar, com um valor de exemplo)
@@ -505,8 +488,10 @@ function render() {
     <div class="stat" title="+${pc(HOPE_GOAL)}% de Esperança por objetivo da cidade cumprido"><span>🎯 Objetivos cumpridos (${Goals.done()}/${Goals.list().length})</span><span>+${pc(hp.goals)}% ✨</span></div>` : ''}
     <div class="stat"><span>Bônus de produção permanente</span><span>+${hopePct()}%</span></div>
     <div class="stat"><span>Desafios desta cidade</span><span>${S.mods.length ? S.mods.map(k => `<span title="${MODS[k].nome}: ${MODS[k].desc}">${MODS[k].icon}</span>`).join(' ') + ` (+${Math.round(modBonus() * 100)}% ✨)` : 'nenhum'}</span></div>`;
-  $('btn-evac').textContent = g ? `🚁 Evacuar (+${g} ✨ Esperança)` : `🔒 Sobreviva até a onda ${EVAC_WAVE} para evacuar`;
-  $('btn-evac').disabled = !g;
+  const hh = Heli.here();
+  $('btn-evac').textContent = !g ? `🔒 Sobreviva até a onda ${EVAC_WAVE}: o helicóptero vem buscar vocês`
+    : hh ? `🚁 Embarcar (+${g} ✨ Esperança) · ${Heli.status()}` : `🚁 O helicóptero ${Heli.status()}`;
+  $('btn-evac').disabled = !g || !hh;
   for (const k in PERKS) {
     const lv = perk(k), max = lv >= PERKS[k].max, c = perkCost(k);
     $('pr-' + k).classList.toggle('built', lv > 0);
@@ -527,6 +512,9 @@ function render() {
   $('tb-loja').textContent = `💵 ${S.meta.cash}`;
   $('tb-caps').textContent = `🏷️ ${(S.meta.champ && S.meta.champ.caps) || 0}`;
   // selo do evento sazonal (season.js): só aparece durante o evento
+  // resgate (heli.js): a meta da cidade, sempre à vista
+  const heliEl = $('heli-pill'), hpl = Heli.pill();
+  if (heliEl && heliEl.dataset.k !== hpl.html) { heliEl.dataset.k = hpl.html; heliEl.innerHTML = hpl.html; heliEl.className = `heli-pill ${hpl.cls}`; heliEl.title = hpl.tip || ''; heliEl.hidden = !hpl.html; }
   const seasonEl = $('season-pill'), seasonHtml = Season.pill();
   if (seasonEl && seasonEl.dataset.k !== seasonHtml) { seasonEl.dataset.k = seasonHtml; seasonEl.innerHTML = seasonHtml; seasonEl.hidden = !seasonHtml; }
   // 🎃 Barraca do evento na Loja: a sub-aba só existe durante o evento

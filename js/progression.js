@@ -35,13 +35,18 @@ function expReturn(e) {
 function evacuate() {
   const g = hopeGain();
   if (!g) return;
+  // só com o helicóptero esperando (heli.js)
+  if (!Heli.here()) { toast({ icon: '🚁', label: 'Sem helicóptero', name: `O helicóptero ${Heli.status()}`, desc: 'Só dá para evacuar com ele em cima do abrigo.', time: 6000 }); return; }
   chooseDifficulty({
-    title: `🚁 Evacuar para a cidade ${S.meta.city + 1}`,
-    sub: `Você ganha <b>✨ ${g} de Esperança</b> e recomeça do zero (sobreviventes, recursos e construções). A próxima cidade continua no ${D().icon} ${D().nome}.`,
+    title: `🚁 Embarcar para a cidade ${S.meta.city + 1}`,
+    sub: `${Heli.carryHtml(g)}A próxima cidade continua no ${D().icon} ${D().nome}.`,
     cancel: true,
     only: S.diff,
     onPick: diff => {
       const meta = S.meta;
+      // resumo da cidade que fica para trás (tela "Cidade concluída")
+      const sum = { city: meta.city, best: S.best, kills: S.kills, surv: S.survivors, bosses: S.bossKills || 0,
+        goals: (S.goals || []).filter(x => x.done).length, g, pct0: hopePct(), pct1: hopePct(meta.hopeTotal + g) };
       meta.hope += g;
       meta.hopeTotal += g;
       meta.city++;
@@ -50,9 +55,9 @@ function evacuate() {
       addLog(`🚁 Evacuação concluída! Cidade ${meta.city} (${DIFFS[diff].icon} ${DIFFS[diff].nome}). +${g} de Esperança (agora +${hopePct(meta.hopeTotal)}% de produção).`, 'good');
       emit('evacuate', { city: meta.city, g });
       save();
-      // primeira evacuação: a cena do rastro da equipe Aurora, depois os desafios da cidade nova
-      if (typeof Story !== 'undefined') Story.playOnce('evac', chooseMods);
-      else chooseMods();
+      // resumo da cidade; depois, na primeira evacuação, a cena do rastro da equipe Aurora e os desafios da cidade nova
+      const next = () => { if (typeof Story !== 'undefined') Story.playOnce('evac', chooseMods); else chooseMods(); };
+      Heli.cityDone(sum, next);
     },
   });
 }

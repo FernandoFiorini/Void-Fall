@@ -353,6 +353,7 @@ const Story = (() => {
       { art: 'outbreak', sfx: 'boom', text: 'Uma noite, algo escapou do laboratório. Em três dias, os mortos voltaram a andar.' },
       { art: 'map', sfx: 'drone', text: 'A equipe da Aurora fugiu, cada um levando uma parte da pesquisa para uma cidade diferente. Ninguém sabe quem ainda está vivo.' },
       { art: 'shelter', sfx: 'fire', text: 'Você juntou quem sobrou num armazém abandonado. A horda chega ao anoitecer. Este é o último abrigo.' },
+      { art: 'heli', sfx: 'heli', text: 'No rádio, uma voz: "…resistam dez noites… o helicóptero vai buscar vocês…" A meta é sobreviver até o resgate e seguir para a próxima cidade.' },
     ] },
     evac: { icon: '🚁', title: 'O rastro da Aurora', frames: [
       { art: 'heli', sfx: 'heli', text: 'O rádio do helicóptero chia: "…aqui é da equipe Aurora… os dados da próxima etapa… estão na cidade…"' },

@@ -648,6 +648,11 @@ const Debug = (() => {
       }],
       // teto de zumbis por onda (WAVE_CAP) e lembrete de evacuar
       ['Evacuação e horda concentrada', {
+        heliVem: ['🚁 Helicóptero chega agora', () => { Heli.dbgArrive(); note(`o helicóptero chegou (janela grande, como na onda ${EVAC_WAVE}); espera até o fim da onda ${S.heli.until}.`); return true; }, 'a chegada com a janela da primeira vez, o selo no topo e ele em cima do abrigo'],
+        heliUltima: ['⏳ Helicóptero: última onda', () => { Heli.dbgLast(); note('aviso de última chance: ele parte no fim da próxima onda.'); return true; }, 'o aviso de última chance'],
+        heliParte: ['🛫 Helicóptero parte agora', () => { Heli.dbgLeave(); note(`o helicóptero partiu: volta depois da onda ${S.heli.back}.`); return true; }, 'ele vai embora (sem ninguém embarcar) e o selo mostra quando volta'],
+        heliFim: ['🏁 Ver "Cidade concluída"', () => { setTimeout(() => Heli.cityDone({ city: S.meta.city, best: Math.max(S.best, EVAC_WAVE), kills: S.kills || 1234, surv: S.survivors, bosses: S.bossKills || 1,
+          goals: (S.goals || []).filter(x => x.done).length, g: hopeGain() || 123, pct0: hopePct(), pct1: hopePct(S.meta.hopeTotal + (hopeGain() || 123)) })); return true; }, 'prévia da tela depois de evacuar (não evacua)'],
         avisoEvac: ['🚁 Ver aviso de evacuar', () => { setTimeout(() => evacRemind(Math.max(S.wave, EVAC_WAVE + EVAC_REMIND), true)); return true; },
           `o lembrete que aparece a cada ${EVAC_REMIND} ondas depois da ${EVAC_WAVE} (sem Esperança para levar, mostra +123 de exemplo)`],
         avisoTeto: ['🧟 Ver aviso de horda no máximo', () => { setTimeout(() => capNotice(S.wave, true)); return true; },

@@ -1137,6 +1137,11 @@ const Sound = (() => {
       const t = ac.currentTime;
       [57, 55, 53, 50].forEach((m, i) => tone({ type: 'sawtooth', f: mtof(m), a: 0.05, d: 0.9, vol: 0.06, t: t + i * 0.5, filter: { f: 900 }, send: 0.6 }));
     },
+    // resgate: hélice chegando ou partindo (heli.js); na última onda, um bipe de rádio
+    heli(d) {
+      if (d.k === 'arrive' || d.k === 'leave') { rotor(d.k === 'arrive' ? 3.2 : 3.6); return; }
+      if (d.k === 'last') { const t = ac.currentTime; for (let i = 0; i < 3; i++) tone({ type: 'square', f: 1200, d: 0.08, vol: 0.04, t: t + i * 0.16, filter: { f: 2500 } }); }
+    },
     evacuate() {
       // hélice do helicóptero
       const t = ac.currentTime, src = ac.createBufferSource();
@@ -1156,6 +1161,22 @@ const Sound = (() => {
       [60, 64, 67, 72, 76].forEach((m, i) => tone({ type: 'triangle', f: mtof(m), d: 1.2, vol: 0.06, t: t + 0.5 + i * 0.15, send: 0.6 }));
     },
   };
+  // hélice: ruído grave pulsando, entra e sai em `dur` segundos
+  function rotor(dur) {
+    const t = ac.currentTime, src = ac.createBufferSource();
+    src.buffer = noiseBuf; src.loop = true;
+    const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 260;
+    const g = ac.createGain(); g.gain.value = 0;
+    const lfo = ac.createOscillator(), lg = ac.createGain();
+    lfo.frequency.value = 13; lg.gain.value = 0.2;
+    lfo.connect(lg); lg.connect(g.gain);
+    const env = ac.createGain();
+    src.connect(f); f.connect(g); g.connect(env); env.connect(sfxBus);
+    env.gain.setValueAtTime(0.0001, t);
+    env.gain.exponentialRampToValueAtTime(0.8, t + dur * 0.35);
+    env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.start(t); lfo.start(t); src.stop(t + dur + 0.1); lfo.stop(t + dur + 0.1);
+  }
   const GAPS = { champPick: 0.4, outOfRange: 0.15, armor: 0.07, headshot: 0.05, zbuff: 0.15, sample: 0.1, crit: 0.08, trap: 0.06, shock: 0.1, research: 0.2, weapon: 0.3, assign: 0.06, unassign: 0.06, shot: 0.035, hit: 0.04, zdeath: 0.07, wallHit: 0.09, spit: 0.15, melee: 0.06, injured: 0.15, bitten: 0.3, harvest: 1.2, scavenge: 0.03 };
 
   function on(type, d) {
