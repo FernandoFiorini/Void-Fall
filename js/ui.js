@@ -312,7 +312,8 @@ function render() {
   if (typeof pauseTick === 'function') pauseTick();
   const fast = Settings.get('speed2x'), sp = $('btn-speed');
   sp.classList.toggle('active', fast);
-  setHtml(sp, (fast ? (S.horde.active ? '⏩ 2x · pausado na horda' : '⏩ 2x ligado') : '⏩ 2x') + ' ' + hk('F'));
+  const mob = Mobile.on();   // celular: textos curtos e sem os atalhos de teclado
+  setHtml(sp, mob ? (fast ? '⏩ 2x ✔' : '⏩ 2x') : (fast ? (S.horde.active ? '⏩ 2x · pausado na horda' : '⏩ 2x ligado') : '⏩ 2x') + ' ' + hk('F'));
   sp.title = 'Acelera o dia. Na horda o jogo volta ao normal.';
   const mc = $('btn-merchant');
   mc.classList.toggle('hidden', !S.merchant);
@@ -365,7 +366,12 @@ function render() {
 
   const rc = recruitCost(), why = recruitBlock(), cap = D().recruitDay;
   const capTxt = cap ? ` · ${recruitLeft()}/${cap} hoje` : '';
-  setHtml($('btn-recruit'), ({
+  setHtml($('btn-recruit'), Mobile.on() ? ({
+    iso: '📵 Isolados',
+    full: '🧍 Lotado',
+    night: '🌙 Recrutar de dia',
+    cap: `🧍 0/${cap} hoje`,
+  }[why] || `🧍 ${RES.comida.icon}${fmt(rc)}${cap ? ` · ${recruitLeft()}/${cap}` : ''}`) : ({
     iso: '📵 Isolados: sem recrutamento',
     full: '🧍 Lotado · construa barracas',
     night: '🌙 Recrutar: só de dia',
@@ -406,7 +412,7 @@ function render() {
     $('bl-' + k).textContent = S.build[k] ? ` nv. ${S.build[k]}` : '';
     $('bn-' + k).textContent = S.build[k] ? `Atual: ${BUILD_FX[k](S.build[k])}` : '';
     const blocked = buildBlocked(k), locked = buildLocked(k);
-    $('bb-' + k).textContent = blocked ? '🚫 Bloqueado' : locked ? `🔒 Onda ${BUILD[k].unlock}` : S.build[k] ? `Melhorar para nv. ${S.build[k] + 1}` : 'Construir';
+    $('bb-' + k).textContent = blocked ? '🚫 Bloqueado' : locked ? `🔒 Onda ${BUILD[k].unlock}` : S.build[k] ? (Mobile.on() ? `⬆ nv. ${S.build[k] + 1}` : `Melhorar para nv. ${S.build[k] + 1}`) : 'Construir';
     $('bb-' + k).title = blocked ? 'Desafio "Sem torres" ativo nesta cidade' : locked ? `Libera quando a horda ${BUILD[k].unlock} estiver chegando` : '';
     $('bc-' + k).innerHTML = blocked || locked ? '' : costHtml(c);
     $('bb-' + k).disabled = blocked || locked || !canAfford(c);
@@ -447,7 +453,7 @@ function render() {
       return `<div class="stat" title="Cobrada no começo de cada horda. Torre sem manutenção atira na metade da velocidade naquela horda."><span>🔧 Manutenção das torres</span><span class="${bad ? 'warn-text' : ''}">${S.horde.active && bad ? 'não paga: torres mais lentas' : nbsp(Object.entries(up).map(([r, v]) => `${fmt(v)} ${RES[r].icon}`).join(' + ') + ' por horda')}</span></div>`;
     })() : ''}`;
 
-  setHtml($('btn-repair'), `🔨 Reparar muro · ${RES.sucata.icon} ${fmt(REPAIR_COST)} ${hk('C')}`);
+  setHtml($('btn-repair'), Mobile.on() ? `🔨 Muro · ${RES.sucata.icon}${fmt(REPAIR_COST)}` : `🔨 Reparar muro · ${RES.sucata.icon} ${fmt(REPAIR_COST)} ${hk('C')}`);
   $('btn-repair').disabled = S.res.sucata < REPAIR_COST || S.wallHp >= maxWall();
   $('btn-repair').title = `Custa ${exact(REPAIR_COST)} de sucata e recupera ${exact(Math.round(REPAIR_AMOUNT * (1 + Endgame.ab('repair'))))} de resistência. Muro: ${exact(Math.ceil(S.wallHp))} / ${exact(maxWall())}`;
 
