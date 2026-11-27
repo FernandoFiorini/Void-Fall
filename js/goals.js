@@ -19,11 +19,19 @@ const Goals = (() => {
     noites: { icon: '🌙', n: 3, txt: n => `Sobreviva a ${n} noites especiais`, val: () => c('nights') },
     onda: { icon: '🌊', n: 25, txt: n => `Chegue à onda ${n}`, val: () => S.best },
     embarque: { icon: '🚁', n: 18, txt: n => `Evacue com ${n} sobreviventes ou mais`, val: () => S.survivors, evac: true },
+    // só na primeira cidade (metas de ensino, fixas e curtas)
+    obras: { icon: '🔨', n: 15, txt: n => `Construa ou melhore ${n} vezes`, val: () => c('builds') },
+    chefe1: { icon: '👹', n: 1, txt: () => 'Derrote o chefe da onda 10', val: () => S.bossKills || 0 },
   };
+  // a primeira cidade tem sempre as mesmas 3 metas, curtas e que ensinam o jogo; da cidade 2 em diante, sorteadas
+  // (a meta de obras saiu: vasculhando sem parar, 15 obras saem no primeiro dia; fica só para saves que já a tinham)
+  const FIRST = [{ k: 'grupo', n: 15 }, { k: 'exped', n: 2 }, { k: 'chefe1', n: 1 }];
+  const POOL = Object.keys(DEFS).filter(k => k !== 'obras' && k !== 'chefe1');
 
   // sorteia as metas de uma cidade nova (ou de um save de antes dos objetivos)
   function roll() {
-    const keys = Object.keys(DEFS).sort(() => Math.random() - 0.5).slice(0, GOAL_COUNT);
+    if (S && S.meta && S.meta.city === 1) return FIRST.map(g => ({ ...g, done: false, failed: false }));
+    const keys = POOL.slice().sort(() => Math.random() - 0.5).slice(0, GOAL_COUNT);
     return keys.map(k => ({ k, n: DEFS[k].n, done: false, failed: false }));
   }
   function list() {
@@ -67,5 +75,15 @@ const Goals = (() => {
       <p class="hint">Cada objetivo cumprido vale <b>+${Math.round(HOPE_GOAL * 100)}% de ✨ Esperança</b> ao evacuar. Valem até a próxima evacuação, mesmo se o abrigo cair.</p></div>`;
   }
 
-  return { DEFS, roll, list, check, count, done, carry, html };
+  // cartão compacto na coluna da esquerda (só na primeira cidade, antes da aba Evacuar): as metas com barra
+  function mini() {
+    const rows = list().map(g => {
+      const D = DEFS[g.k], v = Math.max(0, Math.min(g.n, D.val())), ok = g.done || (!g.failed && !D.evac && v >= g.n);
+      return `<div class="mg${ok ? ' done' : ''}"><span>${ok ? '✔' : D.icon} ${D.txt(g.n)}</span><span>${ok ? '' : `${fmt(v)}/${fmt(g.n)}`}</span>
+        ${ok ? '' : `<div class="bar mini"><div style="width:${(v / g.n) * 100}%"></div></div>`}</div>`;
+    }).join('');
+    return `<div class="mg-head">🎯 Objetivos da cidade <small>cada um: +${Math.round(HOPE_GOAL * 100)}% de ✨ ao evacuar</small></div>${rows}`;
+  }
+
+  return { DEFS, roll, list, check, count, done, carry, html, mini };
 })();

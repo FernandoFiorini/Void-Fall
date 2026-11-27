@@ -184,7 +184,7 @@ function buildUI() {
   $('btn-daily').onclick = () => Daily.open();
   $('heli-pill').onclick = () => Heli.board();
   actions.lwSkin = k => showLocker('armas', k);
-  $('btn-speed').onclick = () => { Settings.set('speed2x', !Settings.get('speed2x')); render(); };
+  $('btn-speed').onclick = () => { const on = !Settings.get('speed2x'); Settings.set('speed2x', on); if (on) S.meta.used2x = true; render(); };
   applyBodyPrefs();
   Settings.on(k => { if (k === 'colorblind' || k === 'reduceFx') applyBodyPrefs(); });
   $('btn-merchant').onclick = () => Events.openMerchant();
@@ -314,8 +314,9 @@ function render() {
   const fast = Settings.get('speed2x'), sp = $('btn-speed');
   sp.classList.toggle('active', fast);
   const mob = Mobile.on();   // celular: textos curtos e sem os atalhos de teclado
-  setHtml(sp, mob ? (fast ? '⏩ 2x ✔' : '⏩ 2x') : (fast ? (S.horde.active ? '⏩ 2x · pausado na horda' : '⏩ 2x ligado') : '⏩ 2x') + ' ' + hk('F'));
-  sp.title = 'Acelera o dia. Na horda o jogo volta ao normal.';
+  const nudge = sp.classList.contains('nudge2x');   // dia parado (ver mais abaixo): o botão vira "Acelere o dia"
+  setHtml(sp, nudge ? '⏩ Acelere o dia' + (mob ? '' : ' ' + hk('F')) : mob ? (fast ? '⏩ 2x ✔' : '⏩ 2x') : (fast ? (S.horde.active ? '⏩ 2x · pausado na horda' : '⏩ 2x ligado') : '⏩ 2x') + ' ' + hk('F'));
+  sp.title = nudge ? 'Nada para fazer agora: acelere o dia até a horda.' : 'Acelera o dia. Na horda o jogo volta ao normal.';
   const mc = $('btn-merchant');
   mc.classList.toggle('hidden', !S.merchant);
   if (S.merchant) setHtml(mc, `🛒 Comerciante · ${Math.ceil(S.merchant.t)}s ${hk('O')}`);
@@ -379,6 +380,15 @@ function render() {
     cap: '🧍 Recrutas de hoje esgotados',
   }[why] || `🧍 Recrutar · ${RES.comida.icon} ${fmt(rc)}${capTxt}`) + ' ' + hk('R'));
   $('btn-recruit').disabled = !!why;
+  // dia parado (nada para vasculhar, recrutar ou construir, e ainda falta mais de meio minuto): o 2x pisca com a dica,
+  // até a pessoa usar o 2x pela primeira vez
+  {
+    const sp2 = $('btn-speed');
+    const canBuild = Object.keys(BUILD).some(k => !buildBlocked(k) && !buildLocked(k) && canAfford(buildCost(k)));
+    const stalled = !S.meta.used2x && !Settings.get('speed2x') && !S.horde.active && !paused && S.waveTimer > 30
+      && $('btn-scavenge').disabled && !!why && !canBuild && !(typeof Guide !== 'undefined' && Guide.active());
+    if (sp2.classList.contains('nudge2x') !== stalled) sp2.classList.toggle('nudge2x', stalled);   // o texto acompanha no próximo desenho
+  }
   $('btn-recruit').title = why === 'iso' || why === 'full' ? ''
     : why === 'night' ? `No ${D().nome}, só dá para recrutar de dia, entre as hordas.`
     : why === 'cap' ? `No ${D().nome}, dá para recrutar ${cap} pessoa(s) por dia. Volta depois da próxima horda.`
@@ -489,6 +499,13 @@ function render() {
   const hp = hopeParts(), g = hp.total, pc = v => Math.round(v * 100);
   const gk = JSON.stringify([S.goals, S.gc, S.best, S.bossKills, S.survivors]);   // só redesenha os objetivos quando algo muda
   if ($('city-goals') && $('city-goals').dataset.k !== gk) { $('city-goals').dataset.k = gk; $('city-goals').innerHTML = Goals.html(); }
+  // primeira cidade: os objetivos ficam à vista na coluna da esquerda
+  const mg = $('mini-goals');
+  if (mg) {
+    const show = S.meta.city === 1;
+    if (mg.hidden === show) mg.hidden = !show;
+    if (show) { const mk = Goals.mini(); if (mg.dataset.k !== mk) { mg.dataset.k = mk; mg.innerHTML = mk; } }
+  }
   $('prestige').innerHTML = `
     <div class="stat"><span>Cidade atual</span><span>${S.meta.city}</span></div>
     <div class="stat"><span>Esperança disponível</span><span>✨ ${S.meta.hope}</span></div>

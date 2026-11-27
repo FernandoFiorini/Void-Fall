@@ -18,6 +18,7 @@ const BoxArt = (() => {
     diario: { b: '#7e4a2e', d: '#52301b', l: '#a0623e', x: '#33190c' },
     airdrop: { b: '#5a6b34', d: '#3c4822', l: '#7a8c4a', x: '#262e15' },
     presente: { b: '#b88a4e', d: '#80592c', l: '#d8ab6a', x: '#5a3c1c' },
+    resgate: { b: '#4f5f3a', d: '#36422a', l: '#6c7d52', x: '#222a18' },
   };
   const RIBBON = { 1: ['#c0392b', '#ec5f4f', '#7a1f16'], 2: ['#2f6fc4', '#6fb0ff', '#1a3f73'], 3: ['#d9a521', '#ffe27a', '#7d5c0c'] };
   const PUMP_GLOW = { 1: '#ffb347', 2: '#7fe6ff', 3: '#ffe066' };
@@ -38,7 +39,7 @@ const BoxArt = (() => {
     // aba da tampa (a frente)
     px(6, 15, 36, 4, M.b); px(6, 15, 36, 1, M.l); px(6, 18, 36, 1, M.d);
     px(6, 15, 3, 4, T.trim); px(6, 15, 1, 4, T.trimL); px(39, 15, 3, 4, T.trim); px(41, 15, 1, 4, T.trimD);
-    if (kind === 'airdrop') {
+    if (kind === 'airdrop' || kind === 'resgate') {
       for (const sx of [14, 32]) { for (let y = 8; y <= 14; y++) px(sx + Math.round((sx < 24 ? -1 : 1) * (y - 8) * 0.25), y, 2, 1, '#cbbb8c'); px(sx, 15, 2, 4, '#cbbb8c'); px(sx + 1, 15, 1, 4, '#9c8d63'); }
     }
     if (kind === 'presente') {
@@ -81,6 +82,12 @@ const BoxArt = (() => {
       for (let x = 6; x < 42; x++) for (let y = 27; y <= 30; y++) px(x, y, 1, 1, ((x + y) >> 1) % 2 ? '#e8c22c' : '#1d1d18');
       for (const sx of [14, 32]) { px(sx, 20, 2, 16, '#cbbb8c'); px(sx + 1, 20, 1, 16, '#9c8d63'); }
       alpha(0.8, () => { px(20, 22, 8, 1, '#e8e4d0'); px(23, 21, 2, 1, '#e8e4d0'); px(21, 33, 6, 1, '#e8e4d0'); });   // estêncil
+    }
+    if (kind === 'resgate') {
+      // caixa do resgate: faixa branca com a cruz vermelha da equipe Aurora e as alças do helicóptero
+      px(6, 25, 36, 7, '#e6e2d4'); px(6, 25, 36, 1, '#ffffff'); px(6, 31, 36, 1, '#b8b2a0');
+      px(22, 25, 4, 7, '#c0392b'); px(20, 27, 8, 3, '#c0392b'); px(22, 25, 1, 7, '#e05a4a');
+      for (const sx of [14, 32]) { px(sx, 20, 2, 16, '#cbbb8c'); px(sx + 1, 20, 1, 16, '#9c8d63'); }
     }
     if (kind === 'presente') {
       const [r, rl, rd] = RIBBON[tier];
@@ -165,7 +172,8 @@ const BoxArt = (() => {
   // desenha num contexto 48×40. o: { kind, tier, part: 'body' | 'lid' | 'all', open, heat (0..1), t (segundos) }
   function draw(ctx, o) {
     g = ctx;
-    const kind = WOOD[o.kind] || o.kind === 'abobora' ? o.kind : 'chefe', tier = Math.max(1, Math.min(3, o.tier || 1)), T = TIER[tier];
+    const k0 = o.kind === 'aurora' ? 'resgate' : o.kind;   // a caixa da Aurora (rádio) usa o desenho da caixa do resgate
+    const kind = WOOD[k0] || k0 === 'abobora' ? k0 : 'chefe', tier = Math.max(1, Math.min(3, o.tier || 1)), T = TIER[tier];
     const t = o.t || 0, heat = o.heat || 0, part = o.part || 'all';
     const a = Math.min(1, T.base * (0.75 + 0.25 * Math.sin(t * 3)) + heat * 0.9);
     g.clearRect(0, 0, W, H);

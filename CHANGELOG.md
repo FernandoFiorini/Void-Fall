@@ -47,6 +47,15 @@ Voidfall agora dá para jogar no celular, com o aparelho deitado, e pode ser ins
   - Os botões mudam de cor suavemente e afundam um pouco ao apertar.
   - **Números subindo:** um ganho grande de uma vez (caixa, airdrop, expedição) faz o número contar até o valor novo, o recurso piscar em verde e um "+X" subir dele. Pegar Doces faz o selo do evento dar um pulinho.
   - Com **Reduzir efeitos visuais** ligado (ou o "reduzir movimento" do sistema), tudo aparece na hora, sem animação.
+- **🚁 A caixa garantida agora vem com a evacuação:** a caixa misteriosa com o primeiro herói de campo não chega mais na onda 10. Ela vem no helicóptero, na **primeira evacuação**, e abre ali mesmo na tela "Cidade concluída". A partir da segunda, cada evacuação traz a **Caixa do resgate ★★**: uma caixa militar com a cruz vermelha da equipe Aurora, com fragmentos de heróis, Tampinhas, recursos e amostras. A confirmação de embarque já avisa qual caixa vem junto.
+- **Um começo mais claro (primeira cidade):**
+  - **Marcos do resgate:** no caminho até o helicóptero, o rádio da equipe Aurora responde nas ondas 3 e 7 com um prêmio (sucata, munição e Tampinhas). O selo do topo mostra os marcos (📡 1/2).
+  - **Caixa da Aurora:** depois da onda 5 chega pelo rádio a primeira caixa do jogo, ★★. Ela sorteia **um herói de campo** (sempre um dos fixos, nunca de evento) e traz 3 ou 4 fragmentos só dele, além de recursos. Na **primeira evacuação**, a caixa misteriosa completa **esse mesmo herói**, e a confirmação de embarque já mostra quem vem. Abre na hora, uma vez por save.
+  - **Objetivos de ensino:** na primeira cidade os objetivos são sempre "Tenha 15 sobreviventes", "Volte de 2 expedições" e "Derrote o chefe da onda 10", à vista na coluna da esquerda com a barra de progresso. Da cidade 2 em diante, sorteados como antes.
+  - **O guia vai até o helicóptero:** capítulos novos na onda 5 (armeiros, médicos e os objetivos), na 7 (pesquisa e quanto falta) e na 10 (o primeiro chefe e, depois dele, onde clicar para embarcar).
+  - **Primeiro dia mais curto:** num save novo, o primeiro dia dura 60 s em vez de 90 s.
+  - **Acelere o dia:** quando não há nada para fazer de dia e ainda falta mais de meio minuto para a horda, o botão 2x pisca e vira "⏩ Acelere o dia", até você usar o 2x pela primeira vez.
+- **A onda 10 é do chefe e do helicóptero:** as torres médias passam a liberar na onda 8, o Rádio e a Base militar na 11, e os distritos na 12 (Centro comercial e Fazendas). Vale para todas as cidades.
 - **Correção:** um erro aparecia no começo de algumas hordas e ao chamar o helicóptero pelo debug.
 
 ## 2.01.000

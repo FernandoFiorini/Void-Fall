@@ -300,6 +300,7 @@ vm.runInContext(String.raw`
         cash: cashIn, heroes: Object.keys(ch.owned).length, caps: ch.caps, capsBought: capsBought * CAPS_PACK, frags: meta.stats.fragsBought || 0,
         mods: mods.join(', '), real: Math.round((hordeT + dayT / 2) / 60), full: FULL ? fullSummary() : null, curedAt });
       if (why === 'save apagado' || why === 'Cura encontrada') break;
+      Champions.evacBox();   // a caixa que vem no helicóptero (a 1ª traz o primeiro herói); abre na cidade nova
       meta.hope += g; meta.hopeTotal += g; meta.city++;
       // compra as melhorias permanentes mais baratas enquanto der
       for (let i = 0; i < 100; i++) {

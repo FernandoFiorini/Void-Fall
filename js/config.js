@@ -391,10 +391,10 @@ const BUILD = {
   beliche: { nome: 'Barracas', icon: '⛺', desc: '+2 vagas para sobreviventes', cost: { sucata: 25, comida: 10 }, mult: 1.4 },
   // torres: a chave 'torre' é a média (saves antigos continuam com o mesmo nível)
   torreC: { nome: 'Torre curta', icon: '💥', desc: 'Metralhadora junto ao muro: muitos tiros fracos, só em quem chega perto. Ignora blindados. Não gasta munição', cost: { sucata: 90, municao: 20 }, mult: 1.42, unlock: 12 },
-  torre: { nome: 'Torre média', icon: '🗼', desc: 'Fuzil de uso geral: atira no zumbi mais próximo do muro. Não gasta munição', cost: { sucata: 60, municao: 10 }, mult: 1.42, unlock: 10 },
+  torre: { nome: 'Torre média', icon: '🗼', desc: 'Fuzil de uso geral: atira no zumbi mais próximo do muro. Não gasta munição', cost: { sucata: 60, municao: 10 }, mult: 1.42, unlock: 8 },
   torreL: { nome: 'Torre longa', icon: '🎯', desc: 'Atirador de elite: tiro lento e devastador no zumbi mais resistente (brutamontes, chefes). Sempre acerta a cabeça. Não gasta munição', cost: { sucata: 150, municao: 30 }, mult: 1.45, unlock: 15 },
   alojamento: { nome: 'Alojamento', icon: '🛏️', desc: 'Guardas descansam melhor entre as hordas: +30% de recuperação do cansaço', cost: { sucata: 80, comida: 40 }, mult: 1.5, unlock: 7 },
-  radio: { nome: 'Rádio', icon: '📻', desc: 'Atrai sobreviventes sozinho de vez em quando', cost: { sucata: 120, remedio: 2 }, mult: 1.7, unlock: 10 },
+  radio: { nome: 'Rádio', icon: '📻', desc: 'Atrai sobreviventes sozinho de vez em quando', cost: { sucata: 120, remedio: 2 }, mult: 1.7, unlock: 11 },
   lab: { nome: 'Laboratório', icon: '🧪', desc: 'Libera cientistas (+2 vagas por nível) e +25% de pesquisa por nível acima do 1º', cost: { sucata: 150, remedio: 3 }, mult: 1.6, unlock: 7 },
 };
 
@@ -403,7 +403,7 @@ const EXPED = {
   ferro: { nome: 'Ferro-velho', icon: '🚗', dur: 60, min: 1, risk: 0.12, unlock: 4, loot: { sucata: [25, 50] } },
   delegacia: { nome: 'Delegacia', icon: '🚓', dur: 90, min: 2, risk: 0.15, unlock: 5, loot: { municao: [12, 25], sucata: [8, 15] } },
   hospital: { nome: 'Hospital', icon: '🏥', dur: 120, min: 2, risk: 0.20, unlock: 5, loot: { remedio: [1, 3], comida: [8, 16] } },
-  base: { nome: 'Base militar', icon: '🪖', dur: 240, min: 3, risk: 0.25, unlock: 10, loot: { municao: [40, 80], sucata: [40, 70], remedio: [1, 3] } },
+  base: { nome: 'Base militar', icon: '🪖', dur: 240, min: 3, risk: 0.25, unlock: 11, loot: { municao: [40, 80], sucata: [40, 70], remedio: [1, 3] } },
 };
 
 // O cash só vem de conquistas e dos chefes (os zumbis mais fortes da horda)

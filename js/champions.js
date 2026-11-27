@@ -12,7 +12,8 @@ const CHAMP_RANK_COST = [1, 2, 3];       // pontos para comprar o grau 1, 2 e 3 
 // abates do próprio herói valem 3x) · SUP_BOSS: segundos descontados por chefe abatido
 const CHAMP_SUP_CD = [150, 130, 110], CHAMP_SUP_KILL = 30, CHAMP_SUP_BOSS = 8;
 const CHAMP_LVL_DMG = 0.12;              // +dano do ataque básico por nível
-const CHAMP_GIFT_WAVE = 10;              // onda em que chega o primeiro herói (uma vez por save)
+// a caixa garantida vem com a evacuação (não mais na onda 10): a 1ª traz um herói completo, as seguintes são ★★
+const AURORA_BOX_WAVE = 5;              // primeira cidade: a caixa da Aurora chega pelo rádio depois desta onda (uma vez por save)
 const CHAMP_POS = { x: 38, y: 99 };      // no telhado, à esquerda do líder
 const CHAMP_NEAR_WALL = 70;              // "perto do muro": até essa distância dele
 // Caixas de heróis (só de chefes derrotados ao vivo). Ao abrir, a caixa começa em ★ e pode subir:
@@ -401,19 +402,35 @@ const Champions = (() => {
   function onWaveEnd(H) {
     const c = C();
     if (cur()) gainXp(6 * H.n);
-    // primeiro herói de campo: chega uma única vez por save, a partir da onda 10
-    if (!c.gift && H.n >= CHAMP_GIFT_WAVE) {
-      c.gift = true;
-      if (regular().some(k => !c.owned[k])) {
-        addBox('presente', `Depois da onda ${H.n}, uma caixa misteriosa apareceu na porta do abrigo`);
-        // ao vivo, ela abre na hora (com a animação)
-        if (!simulating && typeof document !== 'undefined' && !document.hidden) setTimeout(() => { if (!modalOpen) openBox(); }, 1200);
-        return;
-      }
+    // primeira caixa do jogo: na primeira cidade, depois da onda 5, a equipe Aurora manda uma caixa ★★ pelo rádio
+    // (uma vez por save). Ela sorteia UM herói fixo (nunca de evento, mesmo com evento ativo) e traz só fragmentos dele;
+    // a caixa misteriosa da primeira evacuação completa esse mesmo herói (c.promised). Ao vivo, ela abre na hora
+    if (!c.radio && S.meta.city === 1 && H.n >= AURORA_BOX_WAVE) {
+      c.radio = true;
+      const pool = missing().filter(k => !isReady(k)), hero = pool.length ? pickOf(pool) : null;
+      if (hero) c.promised = hero;
+      addBox('aurora', 'A equipe Aurora mandou uma caixa pelo rádio', null, hero ? { hero } : null); toFront();
+      if (!simulating && typeof document !== 'undefined' && !document.hidden) setTimeout(() => { if (!modalOpen) openBox(); }, 1400);
+      return;
     }
     // caixas guardadas: no fim da horda, a caixa do cenário chama para abrir
     if (!simulating && typeof document !== 'undefined' && c.boxes.length) setTimeout(() => { if (!S.horde.active) nudge(); }, 1800);
   }
+
+  // Caixa da evacuação: vem no helicóptero, junto com a tela "Cidade concluída" (chamar antes de trocar de cidade, para o
+  // nível ser a onda alcançada). A primeira de cada save é a caixa misteriosa com um herói completo garantido
+  // (se ainda faltar algum); as outras são a Caixa do resgate, sempre ★★. Devolve o tipo da caixa.
+  function evacBox() {
+    const c = C();
+    // ela vai para a frente da fila: é a que abre na tela "Cidade concluída" (as caixas guardadas continuam depois)
+    if (!c.gift && regular().some(k => !c.owned[k])) { c.gift = true; addBox('presente', 'O helicóptero trouxe uma caixa misteriosa'); toFront(); return 'presente'; }
+    c.gift = true;
+    addBox('resgate', 'O helicóptero trouxe a caixa do resgate'); toFront();
+    return 'resgate';
+  }
+
+  // a última caixa que entrou vai para a frente da fila (é a próxima a abrir)
+  const toFront = () => { const b = boxes(); b.unshift(b.pop()); };
 
   // ---------- caixas e fragmentos
   // at: onde a caixa caiu no cenário (chefe derrotado), para a animação
@@ -457,16 +474,24 @@ const Champions = (() => {
     const c = C(), all = missing(), miss = all.filter(k => !isReady(k));   // miss: quem ainda precisa de fragmentos
     let stars = 1;
     if (kind === 'presente' && all.length) stars = 3;
-    else if (kind === 'airdrop' || kind === 'diario') stars = 2;   // a carga rara do airdrop e o 7º dia do Diário
+    else if (kind === 'airdrop' || kind === 'diario' || kind === 'resgate' || kind === 'aurora') stars = 2;   // a carga rara do airdrop, o 7º dia do Diário e a caixa da evacuação
     // a ★★★ sai mesmo com todos os heróis liberados: aí o herói vem repetido e vira Tampinhas
     else if (rng() < BOX.up2) { stars = 2; if (rng() < BOX.up3) stars = 3; }
     // garantia: depois de BOX.pity - 1 caixas seguidas sem fragmento de herói novo, a próxima sai ★★
     else if (miss.length && c.pity + 1 >= BOX.pity) stars = 2;
     const r = { kind, w: box.w, stars, frags: {}, hero: null, res: {}, samples: {}, caps: BOX.capsBy[stars] || 0 };
-    // ★★★: prefere quem ainda precisa de fragmentos, depois quem falta; com todos liberados, qualquer um (repetido)
-    if (stars === 3) { r.hero = pickR(miss.length ? miss : all.length ? all : regular()); return r; }
+    // ★★★: prefere quem ainda precisa de fragmentos, depois quem falta; com todos liberados, qualquer um (repetido).
+    // A caixa misteriosa da 1ª evacuação completa o herói prometido pela caixa da Aurora (se ele ainda faltar)
+    if (stars === 3) {
+      const promised = kind === 'presente' && c.promised && !c.owned[c.promised] ? c.promised : null;
+      r.hero = promised || pickR(miss.length ? miss : all.length ? all : regular());
+      return r;
+    }
+    // caixa da Aurora: 3 ou 4 fragmentos, todos do herói sorteado (sem completar: ele chega inteiro na evacuação)
+    const focus = kind === 'aurora' && box.hero && !c.owned[box.hero] ? box.hero : null;
+    if (focus) r.frags[focus] = Math.max(1, Math.min(3 + (rng() < 0.5 ? 1 : 0), BOX.frags - 1 - (c.frags[focus] || 0)));
     // fragmentos só na ★★ (3 ou 4, ao menos um de quem ainda falta); a ★ traz só recursos
-    if (stars === 2) {
+    else if (stars === 2) {
       const add = k => { r.frags[k] = (r.frags[k] || 0) + 1; };
       const n = 3 + (rng() < 0.5 ? 1 : 0), every = regular();
       for (let i = 0; i < n; i++) add(pickR(every));
@@ -542,8 +567,9 @@ const Champions = (() => {
     return out;
   }
 
-  // Abre a próxima caixa. silent: sem animação (bot e testes)
-  function openBox(silent) {
+  // Abre a próxima caixa. silent: sem animação (bot e testes) · after: chamado quando a janela da caixa (ou a invocação
+  // que sair dela) fecha
+  function openBox(silent, after) {
     const c = C();
     if (!boxes().length) return null;
     const box = c.boxes.shift(), r = rollBox(box), out = applyBox(r);
@@ -557,8 +583,8 @@ const Champions = (() => {
       : `herói completo, ${CHAMPS[r.hero].icon} ${CHAMPS[r.hero].nome}!${r.caps ? ` E +${r.caps} 🏷️` : ''}`);
     // o registro só aparece quando a caixa abre (para não estragar a surpresa)
     const log = () => addLog(`${r.kind === 'abobora' ? '🎃 Caixa de Abóbora' : '📦 Caixa'} ${'★'.repeat(r.stars)} (Nv. ${r.w}): ${r.hero ? heroTxt : parts.join(', ')}`, r.stars > 1 ? 'good' : '');
-    if (silent) { log(); readyList().forEach(k => summon(k, true)); }   // bot e testes: invoca direto
-    else showBox(r, out, log);
+    if (silent) { log(); readyList().forEach(k => summon(k, true)); if (after) after(); }   // bot e testes: invoca direto
+    else showBox(r, out, log, after);
     return r;
   }
 
@@ -606,12 +632,12 @@ const Champions = (() => {
   }
 
   // ---------- invocar: os 6 fragmentos se juntam e o herói aparece (silent: sem animação)
-  function summon(k, silent) {
+  function summon(k, silent, after) {
     if (!isReady(k)) return false;
     const c = C();
     let granted = false;
     const finish = () => { if (granted) return; granted = true; c.frags[k] -= BOX.frags; grant(k, `${BOX.frags} fragmentos reunidos`); };
-    if (silent || typeof document === 'undefined') { finish(); return true; }
+    if (silent || typeof document === 'undefined') { finish(); if (after) after(); return true; }
     const T = CHAMPS[k], col = `rgb(${T.color})`;
     // fragmentos espalhados em volta, cada um com a sua fatia do retrato
     const pieces = HEX.map((p, i) => {
@@ -621,7 +647,7 @@ const Champions = (() => {
     const steps = [];
     const d = openDialog({
       title: '✨ Invocação',
-      plain: true, staticBody: true, cancel: 'Continuar', onClose: () => { steps.forEach(clearTimeout); finish(); },
+      plain: true, staticBody: true, cancel: 'Continuar', onClose: () => { steps.forEach(clearTimeout); finish(); if (after) after(); },
       body: `<div class="summon" id="summon" style="--hc:${col}">
         <div class="sm-stage"><div class="sm-rays"></div><div class="sm-ring"></div>${pieces}
           <div class="sm-hero">${face(k, 120)}</div><div class="sm-flash"></div><div class="box-fx" id="sm-fx"></div></div>
@@ -665,8 +691,8 @@ const Champions = (() => {
   // tem BOX_TRIES cliques: cada um sacode a caixa e é uma tentativa de subir uma estrela. Depois ela abre.
   const BOX_TRIES = 2;
   const BOX_COLOR = ['', '#e8e8e8', '#8fc8ff', '#ffd84a'];
-  const BOX_NAME = { chefe: '📦 Caixa de herói', airdrop: '🪂 Caixa do airdrop', presente: '🎁 Caixa misteriosa', diario: '📅 Caixa do Diário', abobora: '🎃 Caixa de Abóbora' };
-  const BOX_INTRO = { chefe: 'O chefe deixou isto para trás...', airdrop: 'A carga rara do airdrop...', presente: 'Alguém deixou isto na porta...', diario: 'O prêmio do 7º dia...', abobora: 'Uma abóbora entalhada, quente por dentro...' };
+  const BOX_NAME = { chefe: '📦 Caixa de herói', airdrop: '🪂 Caixa do airdrop', presente: '🎁 Caixa misteriosa', diario: '📅 Caixa do Diário', abobora: '🎃 Caixa de Abóbora', resgate: '🚁 Caixa do resgate', aurora: '📻 Caixa da Aurora' };
+  const BOX_INTRO = { chefe: 'O chefe deixou isto para trás...', airdrop: 'A carga rara do airdrop...', presente: 'A equipe Aurora mandou isto no helicóptero...', diario: 'O prêmio do 7º dia...', abobora: 'Uma abóbora entalhada, quente por dentro...', resgate: 'Suprimentos da equipe Aurora, pela cidade concluída...', aurora: 'O rádio chiou: "…aguentem firme… mandamos uma ajuda…"' };
   // em qual clique cada estrela sobe: ★ nunca sobe, ★★★ sobe nos dois, ★★ sobe no 1º ou no 2º
   function boxPath(stars) {
     if (stars >= 3) return [true, true];
@@ -674,7 +700,7 @@ const Champions = (() => {
     return [false, false];
   }
 
-  function showBox(r, out, log) {
+  function showBox(r, out, log, after) {
     // prêmios como cartas do mesmo tamanho: raridade (cor), ícone, quantidade, nome e rodapé (barra ou nota)
     // r: 'hero' (herói completo) · 'new' (fragmento de quem falta) · 'caps' (repetido, vira Tampinhas) · 'res' · 'sample'
     const items = [];
@@ -705,7 +731,7 @@ const Champions = (() => {
       // o retrato em 6 fragmentos: os que você tem acesos, os novos brilham ao encaixar
       const full = out.ready.includes(i.k), left = BOX.frags - i.have;
       card(full ? 'hero' : 'new', full ? 'Completo!' : 'Fragmento de herói', shards(i.k, 52, i.have, i.n), `+${i.n} ${fr}`, T.nome,
-        full ? `<b class="bx-ready">✨ Pronto para invocar!</b>` : `<small>${i.have}/${BOX.frags} · faltam <b>${left}</b> para liberar</small>`);
+        full ? `<b class="bx-ready">✨ Pronto para invocar!</b>` : r.kind === 'aurora' && i.k === C().promised ? `<small>${i.have}/${BOX.frags} · <b>chega completo ao evacuar</b></small>` : `<small>${i.have}/${BOX.frags} · faltam <b>${left}</b> para liberar</small>`);
     }
     if (r.res.sucata) card('res', 'Recurso', '🔩', `+${fmt(r.res.sucata)}`, 'sucata');
     if (r.res.municao) card('res', 'Recurso', '🔫', `+${fmt(r.res.municao)}`, 'munição');
@@ -718,10 +744,10 @@ const Champions = (() => {
     const doLog = () => { if (!logged) { logged = true; log(); } };
     const d = openDialog({
       title: `${BOX_NAME[kind]} · Nv. ${r.w}`,
-      plain: true, staticBody: true, cancel: 'Continuar', onClose: () => { if (art) art.stop(); doLog(); },
+      plain: true, staticBody: true, cancel: 'Continuar', onClose: () => { if (art) art.stop(); doLog(); if (after) after(); },
       // completou os fragmentos de alguém: dá para invocar direto daqui
       buttons: out.ready.map(k => ({ label: `✨ Invocar ${CHAMPS[k].nome}`, cls: 'primary', hidden: () => !done,
-        onClick: () => { doLog(); summon(k); } })),
+        onClick: () => { doLog(); summon(k, false, after); } })),
       body: `<div class="box-anim lv1 k-${kind}" id="box-anim">
         <div class="box-confetti" id="box-confetti"></div>
         <div class="box-top">
@@ -1140,7 +1166,7 @@ const Champions = (() => {
         <span class="cg-name">${T.icon} ${T.nome.split(',')[0]}</span><span class="cg-sub">${sub}</span></button>`;
     }).join('');
     el.innerHTML = `
-      ${owned.length ? '' : `<p class="hint">⭐ O primeiro herói de campo chega depois da onda ${CHAMP_GIFT_WAVE}.</p>`}
+      ${owned.length ? '' : `<p class="hint">⭐ O primeiro herói de campo vem na caixa da primeira evacuação: resista até o helicóptero chegar (onda ${EVAC_WAVE}) e embarque.</p>`}
       <div class="champ-grid">${grid}</div>
       <div class="champ-detail">${card(s)}</div>`;
     paintFaces(el);
@@ -1307,7 +1333,7 @@ const Champions = (() => {
 
   return {
     blank, cur, tag: () => tag, val, slow, fury, grant, gainXp, useActive, useSupreme, hordeTick, onTowerHit, onKill, onWaveEnd,
-    render, buildUI, hudNope, buyFrag, fragBlock, fragPicker, look: k => heroLook(k), rank, xpNeed, addBox, openBox, rollBox, summon, isReady,
+    render, buildUI, hudNope, buyFrag, fragBlock, fragPicker, look: k => heroLook(k), rank, xpNeed, addBox, openBox, evacBox, rollBox, summon, isReady,
     canRaise, raise,
   };
 })();

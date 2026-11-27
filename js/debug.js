@@ -505,7 +505,7 @@ const Debug = (() => {
       ['Herói em campo', {
         nivel: ['+5 níveis', () => { const h = S.meta.champ.owned[Champions.cur()]; if (h) h.lvl = Math.min(CHAMP_MAX_LVL, h.lvl + 5); }, 'no herói que está no telhado'],
         carga: ['Suprema e ativa prontas', () => { S.meta.champ.charge = 1; S.meta.champ.actT = 0; }, 'suprema cheia e ativa sem recarga'],
-        presente: ['Herói da onda 10 de novo', () => { S.meta.champ.gift = false; }, 'a caixa misteriosa pode chegar outra vez'],
+        presente: ['Herói da 1ª evacuação de novo', () => { S.meta.champ.gift = false; }, 'a próxima evacuação traz de novo a caixa misteriosa com herói'],
       }],
       ['Caixas', {
         caixa: ['📦 +1 caixa de chefe', () => { Champions.addBox('chefe', 'Debug'); }, 'clique na caixa no cenário'],

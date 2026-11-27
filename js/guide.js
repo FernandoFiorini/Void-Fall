@@ -1,6 +1,6 @@
 'use strict';
 
-// Tutorial guiado das duas primeiras ondas: pausa o jogo, escurece a tela, destaca onde clicar e explica o fluxo
+// Tutorial guiado do começo (das primeiras ondas até o helicóptero): pausa o jogo, escurece a tela, destaca onde clicar e explica o fluxo
 // num balão. Aparece uma vez por navegador (ultimoAbrigo.guide); dá para desligar ou rever nas Configurações.
 // Passos com `ev` esperam aquela ação (evento do jogo); passos com `done` esperam a condição; os demais têm "Próximo".
 // `run: true` deixa o jogo correr durante o passo (ex.: atirar na horda).
@@ -16,7 +16,8 @@ const Guide = (() => {
   const tabOn = t => !!document.querySelector(`.tab.active[data-tab="${t}"]`);
   const canRecruit = () => !hasMod('isolados') && S.survivors < maxSurv() && S.res.comida >= recruitCost();
   const affordable = () => Object.keys(BUILD).find(k => !buildBlocked(k) && !buildLocked(k) && canAfford(buildCost(k)));
-  const veteran = () => Math.max(S.best || 0, (S.meta.stats && S.meta.stats.bestWave) || 0) > 3;
+  // quem já jogava antes do guia (passou da onda 3 sem fazer o começo dele) não vê o guia; quem fez o começo segue até o helicóptero
+  const veteran = () => !(prog.ch || {}).intro && Math.max(S.best || 0, (S.meta.stats && S.meta.stats.bestWave) || 0) > 3;
 
   const CH = [
     { id: 'intro', tips: ['equipe', 'vasculhar'], when: () => !S.horde.active && S.wave === 1 && !S.best, steps: [
@@ -39,7 +40,7 @@ const Guide = (() => {
       { at: '#btn-repair', title: 'Conserte o muro', text: 'O muro levou pancada. Clique em <b>Reparar muro</b> (custa sucata). Atalho: <b>(C)</b>.', ev: 'repair', skip: () => S.wallHp >= maxWall() || S.res.sucata < REPAIR_COST },
       { at: '.tab[data-tab="construir"]', title: 'Construir', text: 'Abra a aba <b>Construir</b>.', done: () => tabOn('construir'), skip: () => tabOn('construir') },
       { at: () => '#bb-' + affordable(), title: 'Construa', text: () => `Você já pode pagar <b>${BUILD[affordable()].icon} ${BUILD[affordable()].nome}</b>. Clique em <b>Construir</b>.`, ev: 'built', skip: () => !affordable() },
-      { at: '#buildings', title: 'Construções', text: 'Barracas ⛺ abrigam mais gente, o muro 🧱 aguenta mais pancada, a horta 🥬 e a oficina 🛠️ aumentam a produção. Mais construções aparecem conforme as ondas (as torres 🗼, na onda 10). Junte sucata e volte aqui sempre.' },
+      { at: '#buildings', title: 'Construções', text: 'Barracas ⛺ abrigam mais gente, o muro 🧱 aguenta mais pancada, a horta 🥬 e a oficina 🛠️ aumentam a produção. Mais construções aparecem conforme as ondas (as torres 🗼, na onda 8). Junte sucata e volte aqui sempre.' },
       { title: 'Rumo à segunda noite', text: 'Quando estiver pronto, é só esperar o cronômetro. O guia volta na próxima horda.' },
     ] },
     { id: 'wave2', when: () => S.horde.active && S.horde.n === 2, while: () => S.horde.active, steps: [
@@ -55,7 +56,24 @@ const Guide = (() => {
     { id: 'after3', tips: ['expedicoes', 'armas'], when: () => !S.horde.active && S.wave === 4 && S.best >= 3, steps: [
       { at: '.tab[data-tab="cidade"]', title: '🗺️ Cidade', text: 'Nova aba! Mande sobreviventes <b>ociosos</b> em expedições atrás de suprimentos. Mais gente traz mais coisa, mas cada um corre o risco de não voltar.', skip: () => hasMod('semexp') },
       { at: '.tab[data-tab="armas"]', title: '🔫 Armas', text: 'Nova aba! Compre e melhore armas para o líder. Elas ficam para sempre, mesmo depois de evacuar.' },
-      { title: '✅ Tudo pronto!', text: 'Esse é o ciclo: <b>produzir de dia, defender à noite e crescer a cada horda</b>. Novas funções, construções e abas vão aparecendo conforme você sobrevive. Boa sorte, líder!<br><small>Dá para rever este guia em ⚙️ Configurações.</small>' },
+      { title: '✅ Esse é o ciclo', text: () => `<b>Produzir de dia, defender à noite e crescer a cada horda.</b> A meta da cidade está no selo 🚁 do topo: <b>resistir até a onda ${EVAC_WAVE}</b>, quando o helicóptero vem buscar vocês. O guia volta quando aparecer algo novo.` },
+    ] },
+    { id: 'after4', tips: ['u-armeiro'], when: () => !S.horde.active && S.wave === 5 && S.best >= 4, steps: [
+      { title: '⚙️ Armeiros e médicos', text: 'Duas funções novas. <b>Armeiros</b> transformam sucata em munição, para os guardas não ficarem sem tiro. <b>Médicos</b> tratam os feridos e fazem remédios, que salvam vidas quando o muro cai.' },
+      { at: '.tab[data-tab="equipe"]', title: 'Aba Equipe', text: 'Abra a aba <b>Equipe</b>.', done: () => tabOn('equipe'), skip: () => tabOn('equipe') },
+      { at: '#jr-armeiro', title: 'Um armeiro', text: 'Com guardas atirando, a munição acaba rápido. Coloque alguém como <b>armeiro ⚙️</b> (se ninguém estiver ocioso, use − em outra função antes).' },
+      { at: '#mini-goals', title: '🎯 Objetivos da cidade', text: 'Aqui ficam as metas desta cidade. Cada uma cumprida aumenta a <b>✨ Esperança</b> que você leva ao evacuar.', skip: () => !target({ at: '#mini-goals' }) },
+    ] },
+    { id: 'after6', tips: ['u-pesquisa'], when: () => !S.horde.active && S.wave === 7 && S.best >= 6, steps: [
+      { at: '.tab[data-tab="pesquisa"]', title: '🧪 Pesquisa', text: 'Nova aba! Construa um <b>Laboratório</b> e coloque <b>cientistas</b> para pesquisar melhorias. As pesquisas ficam para sempre, mesmo depois de evacuar.' },
+      { at: '#heli-pill', title: 'Faltam poucas ondas', text: () => `O helicóptero chega depois da <b>onda ${EVAC_WAVE}</b>, e a horda ${EVAC_WAVE} traz o primeiro <b>chefe</b>. Reforce o muro e os guardas até lá.` },
+    ] },
+    { id: 'after9', when: () => !S.horde.active && S.wave === EVAC_WAVE && S.best >= EVAC_WAVE - 1, steps: [
+      { at: '#defense', title: '👹 O chefe vem aí', text: 'A próxima horda traz o primeiro <b>chefe</b>: um zumbi gigante com um jeito próprio de atacar (o 📖 Bestiário explica cada um). Derrotá-lo deixa uma <b>caixa de herói</b>. Se o abrigo segurar essa noite, o helicóptero chega logo depois.' },
+    ] },
+    { id: 'heli', when: () => !S.horde.active && typeof Heli !== 'undefined' && Heli.here() && S.meta.city === 1, steps: [
+      { at: '#heli-pill', title: '🚁 O resgate chegou!', text: 'O helicóptero está em cima do abrigo. Clique nele (no cenário) ou neste selo para <b>embarcar</b>: você leva a ✨ Esperança e ganha uma caixa com o seu <b>primeiro herói de campo</b>. Ele espera só algumas ondas, então não demore.' },
+      { title: '✅ Fim do guia', text: 'Na cidade nova o abrigo recomeça do zero, mas com a produção mais alta e com o herói lutando ao seu lado. Boa sorte, líder!<br><small>Dá para rever este guia em ⚙️ Configurações.</small>' },
     ] },
   ];
 

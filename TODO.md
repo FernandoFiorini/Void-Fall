@@ -8,14 +8,10 @@ Ideias aprovadas para versões futuras, ainda não implementadas.
 - [ ] **Notificações do navegador:** avisar quando a horda chega com a aba em segundo plano (com permissão do jogador).
 
 ## Conteúdo e interface
-- [ ] **Os primeiros 10 minutos:** revisar o começo com olhar de quem nunca jogou: uma meta clara a cada poucas ondas e uma pequena vitória cedo (primeira caixa, primeiro herói), para a pessoa não largar antes de entender o jogo.
 - [ ] **Compartilhar a partida:** ao evacuar ou vencer, gerar uma imagem com o resumo (cidade, ondas, abates, heróis, quem sobreviveu) para mandar no WhatsApp, Discord e redes. Divulgação de graça, combinando com o Hall da Fama.
 - [ ] **Acessibilidade:** além do modo daltônico, tamanho de texto ajustável (bom para o celular), legendas para os avisos sonoros importantes (chefe surgindo, muro caindo) e um modo de alto contraste.
 - [ ] **Fim de jogo com mais variedade:** depois da Cura, um modo infinito com modificadores semanais (como os desafios da semana, mas mais pesados), para quem já venceu ter motivo para voltar.
 - [ ] **Versão em inglês:** separar todos os textos em um arquivo por idioma e adicionar o seletor de idioma nas Configurações.
-
-## Extração
-- [ ] **Caixa garantida na extração, não na onda 10:** tirar a caixa de herói garantida da onda 10 e dar uma caixa ao evacuar (na tela de "Cidade concluída"), para a extração virar mais um motivo de comemorar e incentivar ainda mais a pessoa a evacuar.
 
 ## Eventos (depois do lançamento: precisam de jogadores voltando para valer a pena)
 Sem servidor, a data vem do relógio do aparelho (dá para adiantar): as recompensas de eventos devem ser só cosméticas (skins, filtros, selos).

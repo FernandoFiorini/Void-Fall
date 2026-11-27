@@ -20,8 +20,27 @@ const Heli = (() => {
     if (!S.heli && S.best >= EVAC_WAVE && hopeGain() > 0) S.heli = { state: 'here', until: Math.max(S.best, S.wave - 1) + HELI_STAY };
   }
 
+  // Marcos do resgate (só na primeira cidade, uma vez por save): no fim das ondas 3 e 7 o rádio da Aurora responde,
+  // com um prêmio pequeno, para a pessoa ver que está avançando até o helicóptero
+  const MARKS = [{ n: 3, res: { sucata: 30, municao: 20 }, caps: 5 }, { n: 7, res: { sucata: 60, municao: 40 }, caps: 8 }];
+  const marksOn = () => S.meta.city === 1;
+  const marksDone = () => (S.meta.marks || []).length;
+  function mark(n) {
+    if (!marksOn()) return;
+    const i = MARKS.findIndex(m => m.n === n), M = MARKS[i];
+    if (!M || (S.meta.marks || []).includes(n)) return;
+    (S.meta.marks = S.meta.marks || []).push(n);
+    for (const [r, v] of Object.entries(M.res)) S.res[r] += v;
+    if (S.meta.champ) S.meta.champ.caps = (S.meta.champ.caps || 0) + M.caps;
+    const txt = `${Object.entries(M.res).map(([r, v]) => `+${v} ${RES[r].icon}`).join(' ')} +${M.caps} 🏷️`;
+    addLog(`📡 Marco do resgate ${i + 1}/${MARKS.length}: o rádio da Aurora respondeu! ${txt}. O helicóptero vem na onda ${EVAC_WAVE}.`, 'good');
+    emit('heliMark', { i: i + 1, of: MARKS.length });
+    if (!simulating && typeof toast === 'function') toast({ icon: '📡', label: `Marco do resgate ${i + 1}/${MARKS.length}`, name: 'O rádio da Aurora respondeu!', desc: `${txt} · o helicóptero vem na onda ${EVAC_WAVE}`, time: 6000 });
+  }
+
   // fim da onda n
   function waveEnd(n) {
+    mark(n);
     if (n < EVAC_WAVE || !hopeGain()) return;
     const h = S.heli;
     if (!h) { arrive(n, true); return; }
@@ -57,9 +76,15 @@ const Heli = (() => {
       tip: `O helicóptero está em cima do abrigo e ${status()}. Clique para evacuar e levar a Esperança para a próxima cidade.` };
     if (away()) return { cls: 'away', html: `🚁 <span class="hp-name">Helicóptero</span> <span class="hp-st">${status(true)}</span><span class="hp-short">onda ${S.heli.back}</span>`,
       tip: 'Ninguém embarcou e o helicóptero foi embora. Ele volta para buscar vocês.' };
-    return { cls: 'wait', html: `🚁 <span class="hp-name">Cidade ${city} · resgate na</span> <span class="hp-st">${status(true)}</span><span class="hp-short">onda ${EVAC_WAVE}</span>`,
-      tip: `A meta de cada cidade: sobreviver até o helicóptero chegar (${status()}) e evacuar levando ✨ Esperança.` };
+    // primeira cidade: os marcos do caminho (📡 1/2) ao lado
+    const mk = marksOn() ? ` <span class="hp-mk" title="Marcos do resgate">📡 ${marksDone()}/${MARKS.length}</span>` : '';
+    return { cls: 'wait', html: `🚁 <span class="hp-name">Cidade ${city} · resgate na</span> <span class="hp-st">${status(true)}</span><span class="hp-short">onda ${EVAC_WAVE}</span>${mk}`,
+      tip: `A meta de cada cidade: sobreviver até o helicóptero chegar (${status()}) e evacuar levando ✨ Esperança.` +
+        (marksOn() ? ` No caminho, o rádio da Aurora responde nas ondas ${MARKS.map(m => m.n).join(' e ')} com um prêmio (${marksDone()}/${MARKS.length} marcos).` : '') };
   }
+
+  // o herói prometido pela caixa da Aurora (ícone e nome), se ainda faltar: a caixa da 1ª evacuação o completa
+  const promisedHero = () => { const c = S.meta.champ, k = c && c.promised; return k && CHAMPS[k] && !c.owned[k] ? `${CHAMPS[k].icon} ${CHAMPS[k].nome}` : ''; };
 
   // o que você leva / o que fica (janelas de evacuação)
   function carryHtml(g) {
@@ -67,6 +92,7 @@ const Heli = (() => {
     return `<div class="carry">
       <div class="carry-col keep"><b>✔ Você leva</b>
         <span>✨ <b>+${g}</b> de Esperança (produção +${now}% → <b>+${after}%</b> para sempre)</span>
+        <span>${!(S.meta.champ && S.meta.champ.gift) ? (promisedHero() ? `🎁 <b>${promisedHero()} completo</b>, na caixa do herói` : '🎁 <b>uma caixa com um herói de campo garantido</b>') : '🚁 <b>a Caixa do resgate ★★</b>, aberta na chegada'}</span>
         <span>🔬 pesquisas e 🧬 amostras</span>
         <span>🔫 armas do líder, 🦸 heróis e 💵 cash</span>
         <span>🏆 conquistas, recordes e skins</span>
@@ -110,12 +136,17 @@ const Heli = (() => {
           ${row('✨ Esperança ganha', `<b>+${sum.g}</b>`)}
           ${row('📈 Produção permanente', `+${sum.pct0}% → <b>+${sum.pct1}%</b>`)}
         </div>
+        ${sum.box ? `<div class="evac-box">${typeof BoxArt !== 'undefined' ? BoxArt.img(sum.box, sum.box === 'presente' ? 3 : 2, 'ba-ico evac-box-art') : '📦'}
+          <div><b>${sum.box === 'presente' ? '🎁 Caixa misteriosa: um herói de campo garantido!' : '🚁 Caixa do resgate ★★'}</b>
+          <small>${sum.box === 'presente' ? (sum.hero ? `Os fragmentos de ${sum.hero} se completaram: abra para recebê-lo.` : 'A equipe Aurora mandou o seu primeiro herói. Abra para conhecê-lo.') : 'Fragmentos de heróis, Tampinhas, recursos e amostras, pela cidade concluída.'}</small></div></div>` : ''}
         <h3>🗺️ Cidade ${S.meta.city}</h3>
         <p class="hint">Um abrigo novo, do zero, mas com a produção mais alta. A ameaça da cidade é um pouco maior, com objetivos novos e desafios opcionais que aumentam a Esperança. A meta é a mesma: resistir até o helicóptero voltar (onda ${EVAC_WAVE}).
         ${cure ? `<br>🧬 Cura: a próxima etapa (${cure.nome}) ${S.meta.city >= cure.city ? '<b>já pode ser pesquisada nesta cidade!</b>' : `exige a cidade ${cure.city}.`}` : ''}
         ${S.meta.hope > 0 ? `<br>✨ Você tem ${S.meta.hope} de Esperança para gastar em melhorias permanentes na aba Evacuar.` : ''}</p>`,
-      cancel: 'Seguir para a cidade nova',
-      onClose: then,
+      // com a caixa: o botão abre a caixa e, quando ela fecha, segue para a cidade nova
+      ...(sum.box ? {
+        buttons: [{ label: '📦 Abrir a caixa', cls: 'primary', onClick: () => setTimeout(() => Champions.openBox(false, then), 0) }],
+      } : { cancel: 'Seguir para a cidade nova', onClose: then }),
     });
   }
 

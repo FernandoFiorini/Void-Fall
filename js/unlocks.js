@@ -6,7 +6,8 @@
 // usam o próprio campo `unlock` (config.js / endgame.js) e valem por cidade.
 // Abas e funções, uma vez liberadas, ficam liberadas para sempre (também nas próximas cidades).
 const UNLOCK_JOBS = { forrageiro: 1, coletor: 1, guarda: 3, armeiro: 5, medico: 5, cientista: 7 };
-const UNLOCK_TABS = { equipe: 1, construir: 1, cidade: 4, armas: 4, pesquisa: 7, distritos: 10 };
+// a onda 10 fica só para o chefe e o helicóptero: torres na 8, rádio e base militar na 11, distritos na 12
+const UNLOCK_TABS = { equipe: 1, construir: 1, cidade: 4, armas: 4, pesquisa: 7, distritos: 12 };
 // o que cada desbloqueio explica no aviso (ícone, nome, texto curto)
 const UNLOCK_INFO = {
   'job:guarda':   ['🛡️', 'Guardas', 'Guardas atiram sozinhos na horda (1 munição por tiro). Sem munição, jogam pedras. Dê a função na aba Equipe.'],

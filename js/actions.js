@@ -49,6 +49,7 @@ const actions = {
     if (k === 'muro') { S.wallHp += Math.round(50 * (1 + 0.2 * perk('engenharia'))); S.wallDown = false; S.overflow = 0; }
     const lv = S.build[k];
     S.meta.stats.builds++;
+    Goals.count('builds');   // objetivo da 1ª cidade: construir ou melhorar
     addLog(lv === 1
       ? `🏗️ ${BUILD[k].icon} ${BUILD[k].nome} construído: nível 1. Agora: ${BUILD_FX[k](lv)}.`
       : `⬆️ ${BUILD[k].icon} ${BUILD[k].nome} melhorado: nível ${lv - 1} → ${lv}. Agora: ${BUILD_FX[k](lv)}.`, 'good');

@@ -47,6 +47,10 @@ function evacuate() {
       // resumo da cidade que fica para trás (tela "Cidade concluída")
       const sum = { city: meta.city, best: S.best, kills: S.kills, surv: S.survivors, bosses: S.bossKills || 0,
         goals: (S.goals || []).filter(x => x.done).length, g, pct0: hopePct(), pct1: hopePct(meta.hopeTotal + g) };
+      // caixa do resgate (a 1ª evacuação traz o primeiro herói): sai antes da troca de cidade, no nível da onda alcançada
+      sum.hero = null;
+      { const c = meta.champ, k = c && c.promised; if (!c.gift && k && CHAMPS[k] && !c.owned[k]) sum.hero = `${CHAMPS[k].icon} ${CHAMPS[k].nome}`; }
+      sum.box = Champions.evacBox();
       meta.hope += g;
       meta.hopeTotal += g;
       meta.city++;

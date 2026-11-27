@@ -44,7 +44,8 @@ function newState(meta = newMeta(), diff = 'normal') {
     returning: [],   // liberados que resistiram à infecção: { n, t }
     mourn: 0,        // segundos de luto restantes
     wave: 1,
-    waveTimer: DIFFS[diff].firstDay || DIFFS[diff].interval,   // o primeiro dia pode ser mais longo (Apocalipse)
+    // o primeiro dia pode ser mais longo (Apocalipse); no save novo, o primeiro dia da cidade 1 é curto (até 60 s): a ação chega logo
+    waveTimer: DIFFS[diff].firstDay || (meta.city === 1 && !(meta.stats && meta.stats.bestWave) ? Math.min(60, DIFFS[diff].interval) : DIFFS[diff].interval),
     horde: { active: false, queue: [], zs: [] },
     exps: [],
     ops: [],

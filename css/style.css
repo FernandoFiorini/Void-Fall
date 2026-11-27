@@ -2272,3 +2272,25 @@ body.calm *, body.calm *::before, body.calm *::after { animation-duration: 0.001
 body.calm .res-plus { display: none; }
 .season-pill.gain { animation: pillGain 0.5s var(--ease-spring); }
 @keyframes pillGain { 30% { transform: scale(1.08); box-shadow: 0 0 14px #ff9a3c88; border-color: #ffb060; } }
+/* tela "Cidade concluída": a caixa que veio no helicóptero, em destaque */
+.evac-box { display: flex; align-items: center; gap: 14px; margin: 12px 0; padding: 10px 14px; border: 1px solid #c9a929; border-radius: 10px;
+  background: linear-gradient(135deg, #3a300a, #1a1604 75%); box-shadow: 0 0 16px #f3d36a33; }
+.evac-box b { display: block; color: #ffe066; font-size: 15px; }
+.evac-box small { color: #e0d8b8; }
+.evac-box .evac-box-art { width: 72px; height: 60px; flex: none; animation: baIdle 1.6s ease-in-out infinite; filter: drop-shadow(0 0 8px #ffd84a88); }
+
+/* objetivos da primeira cidade, compactos na coluna da esquerda */
+.mini-goals { display: grid; gap: 6px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.mini-goals[hidden] { display: none; }
+.mini-goals .mg-head { font-weight: 700; color: var(--accent); }
+.mini-goals .mg-head small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; }
+.mini-goals .mg { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: 12.5px; }
+.mini-goals .mg .bar { grid-column: 1 / -1; margin: 0; }
+.mini-goals .mg.done { color: var(--good); }
+
+/* marcos do resgate no selo do helicóptero (primeira cidade) */
+.heli-pill .hp-mk { margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #1f3016; color: #d8f5c8; font-weight: 700; font-size: 0.92em; }
+
+/* dia parado: o botão 2x pisca e vira "Acelere o dia" (até a pessoa usar o 2x uma vez) */
+#btn-speed.nudge2x { border-color: var(--accent); color: #d8f5c8; font-weight: 700; animation: nudge2x 1.3s ease-in-out infinite; }
+@keyframes nudge2x { 50% { box-shadow: 0 0 0 3px #8fd14f55, 0 0 14px #8fd14f88; background-color: #2a3d1f; } }

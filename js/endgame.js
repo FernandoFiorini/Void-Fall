@@ -114,8 +114,8 @@ const Endgame = (() => {
   ];
 
   const DISTRICTS = {
-    shopping:     { nome: 'Centro comercial',   icon: '🏬', unlock: 10,  n: 2, dur: 90,  power: 30,  bonus: '+25% de sucata',                     fx: { scrap: 0.25 } },
-    fazendas:     { nome: 'Fazendas',           icon: '🌾', unlock: 11,  n: 2, dur: 120, power: 45,  bonus: '+30% de comida',                     fx: { food: 0.3 } },
+    shopping:     { nome: 'Centro comercial',   icon: '🏬', unlock: 12,  n: 2, dur: 90,  power: 30,  bonus: '+25% de sucata',                     fx: { scrap: 0.25 } },
+    fazendas:     { nome: 'Fazendas',           icon: '🌾', unlock: 12,  n: 2, dur: 120, power: 45,  bonus: '+30% de comida',                     fx: { food: 0.3 } },
     fabrica:      { nome: 'Fábrica de munição', icon: '🏭', unlock: 12,  n: 3, dur: 150, power: 80,  bonus: '+40% de munição',                    fx: { ammo: 0.4 } },
     hospital:     { nome: 'Hospital central',   icon: '🏥', unlock: 14,  n: 3, dur: 180, power: 130, bonus: '+50% de remédios e +2 vagas de cientista', fx: { meds: 0.5, sci: 2 } },
     universidade: { nome: 'Universidade',       icon: '🎓', unlock: 16, n: 4, dur: 240, power: 200, bonus: '+40% de pesquisa',                   fx: { rp: 0.4 } },
