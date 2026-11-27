@@ -21,6 +21,32 @@ Voidfall agora dá para jogar no celular, com o aparelho deitado, e pode ser ins
   - **Cada arma tem a sua vibração ao atirar:** cresce da pistola, bem leve, passa pela rajada da submetralhadora e pelo coice do rifle e chega à bazuca, que treme forte ao explodir.
   - **Cada chefe tem a sua assinatura:** o galope da Mula sem Cabeça, os passos pesados do Colosso, a broca do Escavador, o uivo crescente do Rei Uivador, o tambor do Necromante, o tremor longo e fundo do Senhor do Breu e assim por diante. Os golpes também vibram: o aviso é leve, e o salto que cai no muro, a rolagem que bate ou a explosão do Inchado vêm fortes. Derrotar um chefe tem a sua vibração de vitória.
   - Um tiro não corta a vibração de um golpe de chefe no meio. Dá para desligar nas Configurações (tiros e chefes separados).
+- **📦 Caixas refeitas:** as caixas agora são desenhadas no estilo do jogo, com uma cara para cada tipo: o caixote do chefe com a caveira estampada, a caixa militar do airdrop com a faixa de perigo, o presente com fita e laço, a caixa do Diário com a folhinha do 7º dia e a abóbora entalhada do evento. A caixa muda de material conforme sobe de estrela: ferro no ★, aço azul no ★★ e ouro com brilhos no ★★★, com a luz vazando pelas frestas.
+- **Abertura mais emocionante:**
+  - A caixa cai no palco, sob um holofote, e quica levantando poeira.
+  - Ao sacudir, as frestas acendem e um anel de energia se fecha em volta dela.
+  - Ao abrir, ela se encolhe, a tampa voa longe e sobe um facho de luz.
+  - As cartas saem voando de dentro da caixa e viram uma a uma, da mais comum para a mais rara. Antes de uma carta rara, o verso acende na cor dela e treme, com um som de suspense. O herói novo ganha um momento só dele, com o resto da tela escurecendo.
+  - Toque nas cartas para revelar tudo de uma vez. No celular, a caixa fica à esquerda e as cartas à direita.
+- **🦸 Ataque próprio de cada herói de campo:** cada herói tem o seu ataque básico, com desenho e som próprios, no lugar do tiro genérico:
+  - Profeta: raio, agora com estalo elétrico.
+  - X-9: laser vermelho.
+  - Seu Waldir: raio ondulado de outro mundo, com anéis.
+  - Seu Bilú: facas de circo girando.
+  - A Imune: pedradas com rastro roxo.
+  - Zé Distorção: palhetas, uma nota de guitarra a cada ataque e as notas musicais saindo.
+  - Dona Zica: ramos de arruda com uma cruz de luz ao acertar.
+  - Sebastião: torrões de terra do cemitério.
+
+  As prévias da aba Exército mostram o ataque novo.
+- **Herói chegando ao telhado:** ao levar um herói ao telhado, ele cai do céu num facho de luz na cor dele, pousa com um estrondo que treme a tela e o nome dele aparece em destaque, antes do tema dele tocar. O botão **⬆ Levar ao telhado** ficou dourado e se destaca dos outros; com o herói já lá, vira o selo verde **⭐ No telhado**.
+- **Animações mais suaves:** a interface ganhou movimentos com as mesmas curvas em todo lugar.
+  - As janelas abrem com o fundo escurecendo aos poucos e a caixa subindo, e agora também fecham animadas. Trocar de uma janela para outra reanima a caixa.
+  - O ☰ do celular abre e fecha do canto, e Conquistas e Loja sobem de baixo.
+  - As sub-abas deslizam como as abas.
+  - Os botões mudam de cor suavemente e afundam um pouco ao apertar.
+  - **Números subindo:** um ganho grande de uma vez (caixa, airdrop, expedição) faz o número contar até o valor novo, o recurso piscar em verde e um "+X" subir dele. Pegar Doces faz o selo do evento dar um pulinho.
+  - Com **Reduzir efeitos visuais** ligado (ou o "reduzir movimento" do sistema), tudo aparece na hora, sem animação.
 - **Correção:** um erro aparecia no começo de algumas hordas e ao chamar o helicóptero pelo debug.
 
 ## 2.01.000

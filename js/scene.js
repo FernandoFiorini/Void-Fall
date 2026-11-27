@@ -1223,6 +1223,10 @@ const Scene = (() => {
         for (let i = 0; i < 4; i++) parts.push({ x: d.x - 4, y: d.y + rand(-6, 6), vx: rand(-20, 20), vy: rand(-20, 20), life: 0.2, max: 0.2, c: '#a0e0ff', s: 1, glow: '120,200,255' });
         break;
       // ---- heróis de campo
+      case 'hshot':   // ataque básico próprio de cada herói (o Profeta usa o hbolt)
+        if (HSHOT[d.k]) hshots.push({ k: d.k, a: { x: CHAMP_POS.x + 8, y: CHAMP_POS.y - 11 }, b: { x: d.x, y: d.y }, t: 0 });
+        break;
+      case 'champPick': deployFx(d.k); break;
       case 'hbolt': {
         // raio: segmentos tortos entre os pontos da cadeia
         for (let i = 0; i < d.pts.length - 1; i++) {
@@ -2134,7 +2138,8 @@ const Scene = (() => {
     const ck = Champions.cur();
     if (ck) {
       const P = CHAMP_POS, c = S.meta.champ;
-      drawLook(P.x, P.y, Champions.look(ck), { pose: S.horde.active ? 'aim' : 'stand', face: 1, phase: 0 });
+      const drop = deployDraw();   // chegando ao telhado: cai do céu
+      drawLook(P.x, P.y - drop, Champions.look(ck), { pose: S.horde.active || drop ? 'aim' : 'stand', face: 1, phase: 0 });
       if (champMuzzle > 0) { rect('#fff4b0', P.x + 8, P.y - 12, 2, 2); light(P.x + 9, P.y - 11, 10, CHAMPS[ck].color, 0.7); }
       if (Champions.rank('sup') >= 1) {
         rect([30, 30, 30], P.x - 5, P.y - 25, 10, 2);
@@ -3333,6 +3338,188 @@ const Scene = (() => {
 
   let prayersT = 0;
 
+  // ---------- ataque básico de cada herói de campo (o jogo e as prévias usam o mesmo desenho)
+  // O Profeta usa o raio em cadeia (hbolt). fly: tempo de voo do projétil (0 = feixe na hora) · dur: quanto o feixe fica
+  // na tela · arc: altura do arco do arremesso. O desenho depende só do tempo desde o disparo (age), sem estado.
+  const HSHOT = {
+    x9: { fly: 0, dur: 0.13 },               // laser vermelho
+    waldir: { fly: 0, dur: 0.24 },           // raio ondulado de outro mundo, com anéis correndo por ele
+    bilu: { fly: 0.22 },                     // faca de circo girando
+    imune: { fly: 0.4, arc: 14 },            // pedra com rastro roxo (a horda "escuta")
+    ze: { fly: 0.2 },                        // palheta, notas musicais e ondas de som saindo da guitarra
+    zica: { fly: 0.3, arc: 9 },              // ramo de arruda girando e soltando faíscas verdes
+    sebastiao: { fly: 0.34, arc: 18 },       // torrão de terra de cemitério jogado com a pá
+  };
+  const hsEnd = k => (HSHOT[k].fly || 0) + (HSHOT[k].dur || 0) + 0.32;
+  const hsDir = i => { const a = i * 2.39996; return { x: Math.cos(a), y: Math.sin(a) }; };
+  function hsBurst(x, y, u, n, dist, cols, size = 1, grav = 0) {
+    ctx.globalAlpha = Math.max(0, 1 - u);
+    for (let i = 0; i < n; i++) {
+      const d = hsDir(i + n), r = dist * (0.5 + (i % 3) * 0.25) * Math.min(1, u * 2.2);
+      rect(cols[i % cols.length], x + d.x * r, y + d.y * r * 0.7 + grav * u * u, size, size);
+    }
+    ctx.globalAlpha = 1;
+  }
+  function drawHeroShot(k, a, b, age) {
+    const S_ = HSHOT[k];
+    if (!S_ || age < 0) return;
+    const fly = S_.fly || 0;
+    if (k === 'x9' || k === 'waldir') {
+      const dur = S_.dur, u = age / dur;
+      if (age < dur) {
+        const fade = 1 - u;
+        if (k === 'x9') {
+          const seg = () => { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); };
+          ctx.strokeStyle = `rgba(255,50,50,${0.3 * fade})`; ctx.lineWidth = 4; seg(); ctx.stroke();
+          ctx.strokeStyle = `rgba(255,90,90,${0.85 * fade})`; ctx.lineWidth = 1.6; seg(); ctx.stroke();
+          ctx.strokeStyle = `rgba(255,255,255,${0.95 * fade})`; ctx.lineWidth = 0.6; seg(); ctx.stroke();
+          rect('#ff5050', a.x - 1, a.y - 1, 3, 2);
+        } else {
+          // o raio ondula, com três anéis correndo do disco até o alvo
+          const len = Math.hypot(b.x - a.x, b.y - a.y) || 1, nx = -(b.y - a.y) / len, ny = (b.x - a.x) / len, N = 18;
+          ctx.strokeStyle = `rgba(120,255,140,${0.8 * fade})`; ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          for (let s = 0; s <= N; s++) {
+            const f = s / N, w = Math.sin(f * 14 - age * 70) * 2.2 * Math.sin(f * Math.PI);
+            const x = a.x + (b.x - a.x) * f + nx * w, y = a.y + (b.y - a.y) * f + ny * w;
+            if (s) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+          }
+          ctx.stroke();
+          ctx.strokeStyle = `rgba(200,255,210,${0.9 * fade})`; ctx.lineWidth = 0.8;
+          for (let i = 0; i < 3; i++) {
+            const f = (u * 1.6 + i / 3) % 1, x = a.x + (b.x - a.x) * f, y = a.y + (b.y - a.y) * f;
+            ctx.beginPath(); ctx.ellipse(x, y, 1.2, 3, Math.atan2(b.y - a.y, b.x - a.x), 0, Math.PI * 2); ctx.stroke();
+          }
+        }
+      }
+      // impacto: chamuscado vermelho (X-9) ou um anel verde se abrindo (Waldir)
+      const ia = age - 0.02;
+      if (ia >= 0 && ia < dur + 0.25) {
+        const v = ia / (dur + 0.25);
+        if (k === 'x9') { hsBurst(b.x, b.y, v, 7, 7, ['#ff5a5a', '#ffd0c0', '#ff2a2a']); rect('#2a1010', b.x - 1, b.y, 2, 1); }
+        else { ctx.strokeStyle = `rgba(120,255,140,${1 - v})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(b.x, b.y, 2 + v * 9, 1 + v * 4, 0, 0, Math.PI * 2); ctx.stroke(); }
+      }
+      return;
+    }
+    // arremessos: posição no arco e rotação pelo tempo
+    const pos = f => ({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f - Math.sin(Math.min(1, f) * Math.PI) * (S_.arc || 0) });
+    if (k === 'ze' && age < 0.4) {
+      // notas e ondas de som saindo da guitarra
+      const v = age / 0.4;
+      ctx.globalAlpha = 1 - v;
+      ctx.strokeStyle = '#ff8c3c'; ctx.lineWidth = 0.8;
+      for (const r of [3 + v * 14, 1 + v * 9]) { ctx.beginPath(); ctx.arc(a.x - 2, a.y + 2, r, -0.9, 0.9); ctx.stroke(); }
+      for (const [dx, sp] of [[-2, 1], [3, 1.4]]) {
+        const nx = a.x + dx + v * 8 * sp, ny = a.y - 4 - v * 16 * sp;
+        rect('#ffd27a', nx, ny, 2, 2); rect('#ffd27a', nx + 1, ny - 4, 1, 4); rect('#ffd27a', nx + 2, ny - 4, 1, 1);
+      }
+      ctx.globalAlpha = 1;
+    }
+    if (age < fly) {
+      const f = age / fly, p = pos(f);
+      // rastros
+      for (let i = 1; i <= 3; i++) {
+        const q = pos(Math.max(0, f - i * 0.07));
+        ctx.globalAlpha = 0.5 - i * 0.13;
+        if (k === 'imune') rect('#b98cff', q.x, q.y, 1, 1);
+        else if (k === 'zica') rect(i % 2 ? '#c8ffb0' : '#5ab84a', q.x + (i % 2), q.y - (i % 2), 1, 1);
+        else if (k === 'ze') rect('#ff8c3c', q.x, q.y, 1, 1);
+        else if (k === 'sebastiao') rect('#6a4a2a', q.x, q.y + i * 1.5, 1, 1);   // farelos caindo
+        else if (k === 'bilu') rect('#ffffff', q.x, q.y, 1, 1);
+        ctx.globalAlpha = 1;
+      }
+      ctx.save(); ctx.translate(p.x, p.y);
+      if (k === 'bilu') {
+        ctx.rotate(age * 42);
+        rect('#e6e8f0', -3, -0.5, 4, 1); rect('#ffffff', 1, -0.5, 1, 1); rect('#8a2a20', -5, -0.5, 2, 1);
+      } else if (k === 'imune') {
+        ctx.rotate(age * 9);
+        rect([128, 120, 108], -1.5, -1.5, 3, 3); rect([90, 84, 76], 0, 0, 1.5, 1.5); rect([170, 160, 145], -1.5, -1.5, 1, 1);
+      } else if (k === 'ze') {
+        ctx.rotate(age * 30);
+        ctx.fillStyle = '#ff8c3c'; ctx.beginPath(); ctx.moveTo(-2, -2); ctx.lineTo(2, -2); ctx.lineTo(0, 2.5); ctx.closePath(); ctx.fill();
+        rect('#ffd27a', -1, -1.5, 1, 1);
+      } else if (k === 'zica') {
+        ctx.rotate(age * 14);
+        rect('#3f7a2a', -3, -0.3, 6, 0.8);
+        for (const lx of [-2, 0, 2]) { rect('#5ab84a', lx, -1.5, 1, 1); rect('#7fd65a', lx - 0.5, 0.8, 1, 1); }
+      } else if (k === 'sebastiao') {
+        ctx.rotate(age * 5);
+        rect([92, 64, 36], -2, -1.5, 4, 3); rect([120, 86, 50], -2, -1.5, 2, 1); rect([60, 40, 22], 0, 0.5, 2, 1);
+      }
+      ctx.restore();
+      return;
+    }
+    // impacto
+    const v = (age - fly) / 0.32;
+    if (v >= 1) return;
+    if (k === 'bilu') {
+      // estrela de "tink" na lâmina
+      ctx.globalAlpha = 1 - v;
+      const r = 2 + v * 5;
+      for (let i = 0; i < 4; i++) rect('#fff6c0', b.x + Math.cos(i * Math.PI / 2) * r, b.y + Math.sin(i * Math.PI / 2) * r, 1, 1);
+      rect('#ffffff', b.x, b.y, 1, 1);
+      ctx.globalAlpha = 1;
+    } else if (k === 'imune') {
+      hsBurst(b.x, b.y + 2, v, 6, 6, ['#8a8070', '#a69c88'], 1, 6);
+      ctx.strokeStyle = `rgba(185,140,255,${0.8 * (1 - v)})`; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.ellipse(b.x, b.y, 2 + v * 8, 1 + v * 3, 0, 0, Math.PI * 2); ctx.stroke();
+    } else if (k === 'ze') {
+      hsBurst(b.x, b.y, v, 7, 8, ['#ff8c3c', '#ffd27a', '#ffffff']);
+    } else if (k === 'zica') {
+      hsBurst(b.x, b.y, v, 8, 8, ['#5ab84a', '#7fd65a', '#c8ffb0'], 1, 4);
+      ctx.globalAlpha = 1 - v;   // pequena cruz de luz (a benção)
+      rect('#ffffff', b.x, b.y - 4 - v * 4, 1, 5); rect('#ffffff', b.x - 2, b.y - 3 - v * 4, 5, 1);
+      ctx.globalAlpha = 1;
+    } else if (k === 'sebastiao') {
+      hsBurst(b.x, b.y, v, 9, 9, ['#5c4026', '#7a5634', '#3c2a18'], 1.5, 14);
+    }
+  }
+  const hshots = [];
+  let hshotT = 0;
+  function drawHeroShots() {
+    const dt = Math.max(0, Math.min(0.1, time - hshotT)); hshotT = time;
+    for (let i = hshots.length - 1; i >= 0; i--) {
+      const s = hshots[i];
+      s.t += dt;
+      if (s.t > hsEnd(s.k)) { hshots.splice(i, 1); continue; }
+      drawHeroShot(s.k, s.a, s.b, s.t);
+      if (s.t <= 0.1 && (s.k === 'x9' || s.k === 'waldir')) light(s.a.x, s.a.y, 12, CHAMPS[s.k].color, 0.6);
+    }
+  }
+
+  // ---------- herói chegando ao telhado: cai do céu num facho de luz, estronda no telhado e o nome aparece
+  let deploy = null, deployT = 0;
+  function deployFx(k) {
+    deploy = { k, t: 0 };
+    after(0.42, () => {
+      const P = CHAMP_POS, c = CHAMPS[k].color;
+      shake = Math.max(shake, 7);
+      flashes.push({ x: P.x, y: P.y - 8, r: 60, c, a: 0.9, life: 0.5, max: 0.5 });
+      dust(P.x, P.y, 14, 10);
+      for (let i = 0; i < 26; i++) {
+        const ang = Math.PI + (i / 25) * Math.PI;
+        parts.push({ x: P.x, y: P.y - 2, vx: Math.cos(ang) * rand(30, 70), vy: Math.sin(ang) * rand(20, 60), g: 90, life: 0.8, max: 0.8, c: i % 3 ? `rgb(${c})` : '#ffffff', s: pick([1, 2]), glow: c });
+      }
+      banner = { t: `${CHAMPS[k].icon} ${CHAMPS[k].nome.toUpperCase()}`, sub: 'assumiu o posto no telhado!', c: `rgb(${c})`, life: 2.8, max: 2.8 };
+    });
+  }
+  // desenha o facho e devolve quanto o herói ainda está acima do telhado (em pixels)
+  function deployDraw() {
+    const dt = Math.max(0, Math.min(0.1, time - deployT)); deployT = time;
+    if (!deploy) return 0;
+    deploy.t += dt;
+    const t = deploy.t, P = CHAMP_POS, c = CHAMPS[deploy.k] ? CHAMPS[deploy.k].color : '255,255,255';
+    if (t > 1.3) { deploy = null; return 0; }
+    const a = t < 0.42 ? 0.15 + t * 1.6 : Math.max(0, 0.8 - (t - 0.42) * 0.9);
+    const g = ctx.createLinearGradient(0, 0, 0, P.y);
+    g.addColorStop(0, `rgba(${c},0)`); g.addColorStop(1, `rgba(${c},${a})`);
+    ctx.fillStyle = g; ctx.fillRect(P.x - 7, 0, 14, P.y);
+    ctx.fillStyle = `rgba(255,255,255,${a * 0.8})`; ctx.fillRect(P.x - 1.5, 0, 3, P.y);
+    light(P.x, P.y - 10, 26, c, a);
+    if (t < 0.42) { const u = 1 - t / 0.42; return u * u * 130; }
+    return 0;
+  }
+
   // ---------- Seu Bilú e A Imune ----------
   // efeitos de habilidade com duração: whip (chicote), circus (Grande espetáculo), whisper (Sussurro), hive (Chamado da colmeia)
   const heroFx = [];
@@ -3484,6 +3671,7 @@ const Scene = (() => {
     drawKillFx();
     { const dt = Math.max(0, Math.min(0.1, time - prayersT)); prayersT = time; if (prayers.length) drawPrayers(dt); }
     { const dt = Math.max(0, Math.min(0.1, time - heroFxT)); heroFxT = time; if (heroFx.length) drawHeroFx(dt); }
+    drawHeroShots();
     drawShield();
     drawBreu();
     drawLights();
@@ -3565,19 +3753,19 @@ const Scene = (() => {
     add('profeta', 'sup', { dur: 3.8, zs: six(110, 22),
       ev: [{ t: 1.4, k: 'sky', z: all6, d: 999, cast: true }, ban(1.2, 'profeta', 'sup')], note: 'todos os comuns da tela' });
 
-    add('x9', 'basic', { zs: [Z(170, 28, 80, 30)], ev: [0.8, 1.9, 3].map(t => ({ t, k: 'beam', z: [0], d: 10, c: '255,90,90', w: 1 })), note: 'laser' });
+    add('x9', 'basic', { zs: [Z(170, 28, 80, 30)], ev: [0.8, 1.9, 3].map(t => ({ t, k: 'hshot', hero: 'x9', z: [0], d: 10 })), note: 'laser' });
     add('x9', 'act', { zs: [Z(120, 30, 80, 16), Z(138, 30, 80, 16), Z(158, 30, 80, 16), Z(180, 30, 80, 30, 'tanque')],
       ev: [{ t: 1.3, k: 'beam', z: [0, 1, 2, 3], d: 48, c: '255,90,90', w: 3, far: true, dur: 0.35, cast: true }, ban(1.3, 'x9', 'act')], note: 'atravessa a faixa inteira' });
     add('x9', 'sup', { dur: 3.8, zs: six(110, 18),
       ev: [[0, 1], [2], [3, 4], [5]].map((z, i) => ({ t: 1.4 + i * 0.35, k: 'orbital', z, d: 999, cast: i === 0 })).concat([ban(1.1, 'x9', 'sup')]), note: 'explosões varrem o campo' });
 
-    add('bilu', 'basic', { zs: [Z(165, 30, 80, 16)], ev: [0.8, 1.7, 2.6].map(t => ({ t, k: 'proj', z: [0], d: 6, fly: 0.25, c: '#dcdce4' })), note: 'facas de circo' });
+    add('bilu', 'basic', { zs: [Z(165, 30, 80, 16)], ev: [0.8, 1.7, 2.6].map(t => ({ t, k: 'hshot', hero: 'bilu', z: [0], d: 6, fly: HSHOT.bilu.fly })), note: 'facas de circo' });
     add('bilu', 'act', { zs: [Z(105, 40, 78, 16), Z(115, 40, 84, 16), Z(125, 40, 80, 16), Z(200, 30, 80, 16)],
       ev: [{ t: 1.3, k: 'stun', hold: true, z: [0, 1, 2], dur: 1.8, cast: true }, ban(1.3, 'bilu', 'act')], note: 'atordoa quem está no muro' });
     add('bilu', 'sup', { dur: 3.8, zs: six(115, 28),
       ev: [{ t: 1.1, k: 'hypno', hold: true, z: all6, dur: 2.4, cast: true }, { t: 1.1, k: 'circus', dur: 2.6 }, ban(1.1, 'bilu', 'sup')], note: 'holofotes e confete: a horda inteira parada' });
 
-    add('imune', 'basic', { zs: [Z(170, 28, 80, 20)], ev: [1, 2.4].map(t => ({ t, k: 'proj', z: [0], d: 8, fly: 0.45, arc: 12, c: '#8a8070' })), note: 'pedradas' });
+    add('imune', 'basic', { zs: [Z(170, 28, 80, 20)], ev: [1, 2.4].map(t => ({ t, k: 'hshot', hero: 'imune', z: [0], d: 8, fly: HSHOT.imune.fly })), note: 'pedradas' });
     add('imune', 'act', { zs: [Z(130, 30, 78, 16), Z(140, 30, 84, 16), Z(150, 30, 80, 16), Z(195, 30, 80, 16)],
       ev: [{ t: 1, k: 'confuse', hold: true, z: [0, 1, 2], dur: 2.2, cast: true }, ban(1, 'imune', 'act'),
         ...every(1.3, 3.0, 0.35, t => ({ t, k: 'tick', z: [0, 1, 2], d: 2.6, quiet: true }))], note: 'o grupo se ataca' });
@@ -3585,7 +3773,7 @@ const Scene = (() => {
       ev: [{ t: 1, k: 'confuse', hold: true, z: all6, dur: 2.5, cast: true }, ban(1, 'imune', 'sup'),
         ...every(1.3, 3.3, 0.35, t => ({ t, k: 'tick', z: all6, d: 2.6, quiet: true }))], note: 'todos os comuns lutam entre si' });
 
-    add('waldir', 'basic', { zs: [Z(170, 28, 80, 24)], ev: [0.9, 2.3].map(t => ({ t, k: 'beam', z: [0], d: 12, c: '120,255,140', w: 1.6 })), note: 'raio de outro mundo' });
+    add('waldir', 'basic', { zs: [Z(170, 28, 80, 24)], ev: [0.9, 2.3].map(t => ({ t, k: 'hshot', hero: 'waldir', z: [0], d: 12 })), note: 'raio de outro mundo' });
     add('waldir', 'act', { zs: [Z(130, 22, 80, 40, 'tanque'), Z(150, 25, 76, 16), Z(165, 25, 84, 16)],
       ev: [{ t: 1.9, k: 'tractor', hold: true, pre: 0.8, z: [0], d: 999, cast: true }, ban(1.1, 'waldir', 'act')], note: 'ergue e derruba o mais forte' });
     // o disco passa da esquerda para a direita (x = 4 + 70t) e abduz cada zumbi (x0 - 12t) quando está sobre ele
@@ -3593,20 +3781,20 @@ const Scene = (() => {
     add('waldir', 'sup', { dur: 3.6, ufo: { t0: 0.5, t1: 3.1, x0: 4, v: 70 }, zs: wz.map((x, i) => Z(x, 12, 76 + (i * 5) % 10, 16)),
       ev: wz.map((x, i) => ({ t: +((x - 4) / 82).toFixed(2), k: 'abduct', z: [i], d: 999, cast: i === 0 })).concat([ban(0.8, 'waldir', 'sup')]), note: 'abduz os zumbis comuns' });
 
-    add('ze', 'basic', { zs: [Z(165, 30, 80, 16)], ev: every(0.8, 3.2, 0.8, t => ({ t, k: 'proj', z: [0], d: 4, fly: 0.2, c: '#ff8c3c' })), note: 'palhetas' });
+    add('ze', 'basic', { zs: [Z(165, 30, 80, 16)], ev: every(0.8, 3.2, 0.8, t => ({ t, k: 'hshot', hero: 'ze', z: [0], d: 4, fly: HSHOT.ze.fly })), note: 'palhetas' });
     add('ze', 'act', { zs: [Z(100, 40, 78, 16), Z(110, 40, 84, 16), Z(122, 40, 80, 16), Z(200, 30, 80, 16)],
       ev: [{ t: 1.2, k: 'riff', hold: true, z: [0, 1, 2], dur: 1.8, cast: true }, ban(1.2, 'ze', 'act')], note: 'atordoa quem está no muro' });
     add('ze', 'sup', { zs: [Z(95, 40, 78, 16), Z(105, 40, 84, 16), Z(115, 40, 80, 30, 'tanque'), Z(175, 30, 77, 16), Z(195, 30, 83, 16)],
       ev: [{ t: 1.3, k: 'riff', big: true, z: [0, 1, 2], d: 999, cast: true }, ban(1.3, 'ze', 'sup')], note: 'derruba quem está no muro' });
 
     // heróis do evento de Halloween
-    add('zica', 'basic', { zs: [Z(165, 30, 80, 16)], ev: [0.8, 1.7, 2.6].map(t => ({ t, k: 'proj', z: [0], d: 6, fly: 0.3, arc: 8, c: '#5ab84a' })), note: 'ramos de arruda' });
+    add('zica', 'basic', { zs: [Z(165, 30, 80, 16)], ev: [0.8, 1.7, 2.6].map(t => ({ t, k: 'hshot', hero: 'zica', z: [0], d: 6, fly: HSHOT.zica.fly })), note: 'ramos de arruda' });
     add('zica', 'act', { zs: [Z(105, 40, 78, 16), Z(115, 40, 84, 16), Z(125, 40, 80, 16), Z(200, 30, 80, 16)],
       ev: [{ t: 1.3, k: 'prayer', hold: true, z: [0, 1, 2], dur: 1.9, cast: true }, ban(1.3, 'zica', 'act')], note: 'luz do céu e terço: o grupo fica parado' });
     add('zica', 'sup', { dur: 3.8, zs: [Z(80, 40, 78, 30, 'tanque'), Z(90, 40, 84, 16), Z(100, 40, 80, 16), Z(150, 30, 77, 16)],
       ev: [{ t: 0.9, k: 'shield', dur: 2.8, cast: true }, { t: 1.6, k: 'text', x: DWALL + 20, y: 34, text: 'sem dano', c: '#aaffb4' }, ban(0.9, 'zica', 'sup')], note: 'redoma: o muro não leva dano' });
 
-    add('sebastiao', 'basic', { zs: [Z(110, 40, 80, 24)], ev: [1.2, 2.7].map(t => ({ t, k: 'proj', z: [0], d: 12, fly: 0.15, c: '#9a9aa6' })), note: 'golpes de pá' });
+    add('sebastiao', 'basic', { zs: [Z(110, 40, 80, 24)], ev: [1.2, 2.7].map(t => ({ t, k: 'hshot', hero: 'sebastiao', z: [0], d: 12, fly: HSHOT.sebastiao.fly })), note: 'terra do cemitério' });
     add('sebastiao', 'act', { zs: [Z(130, 22, 80, 40, 'tanque'), Z(150, 25, 76, 16), Z(165, 25, 84, 16)],
       ev: [{ t: 1.5, k: 'grave', z: [0], d: 999, cast: true }, { t: 2.3, k: 'text', x: 136, y: 50, text: '⚰️ AFUNDOU!', c: '#c8aa6e' }, ban(1.2, 'sebastiao', 'act')], note: 'o mais forte afunda numa cova' });
     add('sebastiao', 'sup', { dur: 3.8, zs: [Z(95, 40, 78, 16), Z(105, 40, 84, 16), Z(115, 40, 80, 30, 'tanque'), Z(175, 30, 77, 16), Z(195, 30, 83, 16)],
@@ -3678,7 +3866,7 @@ const Scene = (() => {
   }
   function demoShooter(spec, t) {
     rect([122, 90, 48], DLX - 8, DLY, 16, 28); rect([90, 64, 32], DLX - 8, DLY, 16, 2);   // caixotes
-    const fired = spec.ev.some(e => e.t - (e.fly || 0) <= t && t - (e.t - (e.fly || 0)) < 0.06 && ['bullet', 'pellets', 'pierce', 'grenade', 'rocket', 'proj', 'beam', 'hbolt'].includes(e.k));
+    const fired = spec.ev.some(e => e.t - (e.fly || 0) <= t && t - (e.t - (e.fly || 0)) < 0.06 && ['bullet', 'pellets', 'pierce', 'grenade', 'rocket', 'proj', 'beam', 'hbolt', 'hshot'].includes(e.k));
     if (spec.hero) {
       // brilho na cor do herói ao usar a habilidade
       const cast = spec.ev.find(e => e.cast && t >= e.t - (e.pre || 0) - 0.4 && t < e.t + 0.3);
@@ -3828,6 +4016,7 @@ const Scene = (() => {
         case 'sky':
           if (age >= 0 && age < 0.25) for (const i of e.z) { const z = at(i); zig(z.x + ((i * 13) % 20) - 10, 0, z.x, z.y - 10, spec.col); }
           break;
+        case 'hshot': { const z = at(e.z[0]); drawHeroShot(e.hero, tip, { x: z.x, y: z.y - 10 }, age + (e.fly || 0)); break; }
         case 'beam': {
           const dur = e.dur || 0.08;
           if (age < 0 || age > dur) break;

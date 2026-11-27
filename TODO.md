@@ -8,7 +8,6 @@ Ideias aprovadas para versões futuras, ainda não implementadas.
 - [ ] **Notificações do navegador:** avisar quando a horda chega com a aba em segundo plano (com permissão do jogador).
 
 ## Conteúdo e interface
-- [ ] **Animações mais suaves:** revisar as transições da interface para ficarem mais fluidas: abrir e fechar menus, janelas e o ☰, troca de painéis, coleta de itens (recursos, caixas, airdrops, Doces), números subindo, toasts e avisos. Usar curvas de movimento consistentes e respeitar a opção de reduzir movimento.
 - [ ] **Os primeiros 10 minutos:** revisar o começo com olhar de quem nunca jogou: uma meta clara a cada poucas ondas e uma pequena vitória cedo (primeira caixa, primeiro herói), para a pessoa não largar antes de entender o jogo.
 - [ ] **Compartilhar a partida:** ao evacuar ou vencer, gerar uma imagem com o resumo (cidade, ondas, abates, heróis, quem sobreviveu) para mandar no WhatsApp, Discord e redes. Divulgação de graça, combinando com o Hall da Fama.
 - [ ] **Acessibilidade:** além do modo daltônico, tamanho de texto ajustável (bom para o celular), legendas para os avisos sonoros importantes (chefe surgindo, muro caindo) e um modo de alto contraste.
@@ -29,9 +28,6 @@ Sem servidor, a data vem do relógio do aparelho (dá para adiantar): as recompe
 - [ ] **Ranking automático (depois):** Firebase para o vencedor entrar no ranking sem aprovação manual, com alguma verificação contra certificado forjado.
 
 ## Heróis de campo
-- [ ] **Ataque básico próprio de cada herói:** hoje todos usam o tiro genérico (exceto o raio do Profeta). Cada herói de campo deve ter uma animação única de ataque básico, combinando com o tema dele (as ativas e supremas da Dona Zica, Sebastião, Bilú e Imune já têm efeitos próprios).
-- [ ] **Sons dos heróis de campo:** sons especiais para cada herói (ataque básico, ativa e suprema). Hoje usam o som de tiro comum.
-- [ ] **Abertura de caixas mais empolgante:** refazer a animação de abrir caixa (de herói, de chefe, de airdrop e a Caixa de Abóbora) para ser mais emocionante: mais suspense ao sacudir, explosão de luz e partículas ao abrir, cartas virando uma a uma com destaque crescente pela raridade (herói novo e ★★★ com um momento especial) e sons acompanhando cada etapa. Trocar também o visual da caixa em si (hoje é o emoji 📦, muito padrão): uma caixa desenhada no estilo do jogo, com cara própria para cada tipo (herói, chefe, airdrop, presente, Caixa de Abóbora) e que muda de aparência conforme sobe de estrela.
 - [ ] **Limite de caixas guardadas:** (o nível e o sorteio fixo já foram feitos na 1.07.000) se um dia as caixas forem vendidas, limitar o acúmulo (ex.: 20) e converter o excesso em 🏷️ Tampinhas.
 
 ## Desenvolvimento

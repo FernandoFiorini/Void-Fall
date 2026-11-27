@@ -230,7 +230,7 @@ const Champions = (() => {
       bolt(from, chain);
       chain.forEach((o, i) => hurt(o, heroDmg(i ? 0.7 : 1), { head: true }));
     } else {
-      emit('shot', { src: 'hero', x: z.x, y: zy(z), c: T.color, quiet: T.atk.cd < 1 && Math.random() < 0.5 });
+      emit('hshot', { k, x: z.x, y: zy(z) });   // cada herói com o seu ataque (desenho e som próprios)
       hurt(z, heroDmg());
     }
     return true;
@@ -665,6 +665,8 @@ const Champions = (() => {
   // tem BOX_TRIES cliques: cada um sacode a caixa e é uma tentativa de subir uma estrela. Depois ela abre.
   const BOX_TRIES = 2;
   const BOX_COLOR = ['', '#e8e8e8', '#8fc8ff', '#ffd84a'];
+  const BOX_NAME = { chefe: '📦 Caixa de herói', airdrop: '🪂 Caixa do airdrop', presente: '🎁 Caixa misteriosa', diario: '📅 Caixa do Diário', abobora: '🎃 Caixa de Abóbora' };
+  const BOX_INTRO = { chefe: 'O chefe deixou isto para trás...', airdrop: 'A carga rara do airdrop...', presente: 'Alguém deixou isto na porta...', diario: 'O prêmio do 7º dia...', abobora: 'Uma abóbora entalhada, quente por dentro...' };
   // em qual clique cada estrela sobe: ★ nunca sobe, ★★★ sobe nos dois, ★★ sobe no 1º ou no 2º
   function boxPath(stars) {
     if (stars >= 3) return [true, true];
@@ -709,55 +711,62 @@ const Champions = (() => {
     if (r.res.municao) card('res', 'Recurso', '🔫', `+${fmt(r.res.municao)}`, 'munição');
     for (const [s, v] of Object.entries(r.samples)) card('sample', 'Amostra', Endgame.SAMPLES[s].icon, `+${v}`, Endgame.SAMPLES[s].nome);
     const RARE = { hero: 3, new: 2, sample: 1, caps: 1, res: 0 };
+    const kind = BOX_NAME[r.kind] ? r.kind : 'chefe';
 
     const path = boxPath(r.stars);
-    let cur = 1, tries = 0, busy = false, done = false, logged = false;
+    let cur = 1, tries = 0, busy = true, done = false, logged = false, cards = [], art = null;
     const doLog = () => { if (!logged) { logged = true; log(); } };
     const d = openDialog({
-      title: `${r.kind === 'presente' ? '🎁 Caixa misteriosa' : r.kind === 'abobora' ? '🎃 Caixa de Abóbora' : '📦 Caixa de herói'} · Nv. ${r.w}`,
-      plain: true, staticBody: true, cancel: 'Continuar', onClose: doLog,
+      title: `${BOX_NAME[kind]} · Nv. ${r.w}`,
+      plain: true, staticBody: true, cancel: 'Continuar', onClose: () => { if (art) art.stop(); doLog(); },
       // completou os fragmentos de alguém: dá para invocar direto daqui
       buttons: out.ready.map(k => ({ label: `✨ Invocar ${CHAMPS[k].nome}`, cls: 'primary', hidden: () => !done,
         onClick: () => { doLog(); summon(k); } })),
-      body: `<div class="box-anim lv1" id="box-anim">
+      body: `<div class="box-anim lv1 k-${kind}" id="box-anim">
         <div class="box-confetti" id="box-confetti"></div>
-        <div class="box-stage" id="box-stage" title="Clique para sacudir">
-          <div class="box-rays"></div><div class="box-flash" id="box-flash"></div>
-          <div class="box" id="box-icon">${r.kind === 'abobora' ? '🎃' : '📦'}</div><div class="box-fx" id="box-fx"></div>
+        <div class="box-top">
+          <div class="box-stars" id="box-stars"></div>
+          <div class="box-stage" id="box-stage" title="Toque para sacudir">
+            <div class="box-spot"></div><div class="box-rays"></div><div class="box-beam"></div>
+            <div class="box-flash" id="box-flash"></div><div class="box-ring" id="box-ring"></div>
+            <div class="box-art drop" id="box-art"></div><div class="box-fx" id="box-fx"></div>
+          </div>
+          <div class="box-tries" id="box-tries"></div>
+          <div class="box-msg" id="box-msg">${BOX_INTRO[kind]}</div>
         </div>
-        <div class="box-stars" id="box-stars"></div>
-        <div class="box-tries" id="box-tries"></div>
-        <div class="box-msg" id="box-msg">${r.kind === 'presente' ? 'Alguém deixou isto na porta... clique para sacudir!' : r.kind === 'abobora' ? 'Uma abóbora entalhada, quente por dentro... clique para sacudir!' : 'Clique na caixa para sacudir!'}</div>
         <div class="box-items" id="box-items"></div>
-        <p class="hint box-lv">📦 <b>Nv. ${r.w}</b>: a caixa caiu na onda ${r.w}, e a sucata e a munição seguem esse nível${r.w < S.wave ? ' (guardar caixas não aumenta o prêmio)' : ''}.</p>
-        <p class="hint" id="box-skip">Cada clique é uma chance de subir uma estrela · <a href="#" id="box-skip-btn">abrir direto</a></p>
+        <p class="hint box-lv">Nv. ${r.w}: caiu na onda ${r.w}, e a sucata e a munição seguem esse nível${r.w < S.wave ? ' (guardar não aumenta o prêmio)' : ''}<span id="box-skip"> · <a href="#" id="box-skip-btn">abrir direto ⏭</a></span></p>
       </div>`,
     });
     const $b = id => document.getElementById(id);
     const steps = [];
     const later = (ms, f) => steps.push(setTimeout(() => { if (d.open) f(); }, ms));
-    const anim = $b('box-anim'), dbox = $b('dialog-body');
+    const anim = $b('box-anim'), dbox = $b('dialog-body'), artEl = $b('box-art');
+    art = typeof BoxArt !== 'undefined' ? BoxArt.mount(artEl, kind, 1) : null;
     // recomeça uma animação CSS (remove a classe, força o reflow e põe de novo)
-    const replay = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+    const replay = (el, cls) => { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+    // as 3 estrelas sempre à vista: as acesas na cor do nível, as que faltam apagadas
     const star = (n, pop) => {
-      $b('box-stars').innerHTML = Array.from({ length: n }, (_, i) => `<span class="${pop && i === n - 1 ? 'pop' : ''}" style="color:${BOX_COLOR[n]}">★</span>`).join('');
+      $b('box-stars').innerHTML = [1, 2, 3].map(i => i <= n
+        ? `<span class="on${pop && i === n ? ' pop' : ''}" style="color:${BOX_COLOR[n]}">★</span>` : '<span class="off">★</span>').join('');
     };
     const pips = () => {
       $b('box-tries').innerHTML = done ? '' : Array.from({ length: BOX_TRIES }, (_, i) =>
-        `<span class="${i < tries ? (path[i] ? 'up' : 'miss') : ''}">${i < tries ? (path[i] ? '▲' : '✕') : '●'}</span>`).join('');
+        `<span class="${i < tries ? (path[i] ? 'up' : 'miss') : ''}">${i < tries ? (path[i] ? '▲' : '✕') : '◆'}</span>`).join('');
     };
     const level = n => { anim.classList.remove('lv1', 'lv2', 'lv3'); anim.classList.add('lv' + n); };
-    const icon = (cls, txt) => { const e = $b('box-icon'); e.className = 'box ' + cls; if (txt) e.textContent = txt; };
+    const pose = cls => { artEl.className = 'box-art ' + cls; };
     const msg = s => { $b('box-msg').textContent = s; };
-    // partículas saindo do centro da caixa
-    const burst = (n, count) => {
+    // partículas saindo do centro da caixa (dust: poeira baixa, no chão)
+    const burst = (n, count, dust) => {
       const fx = $b('box-fx');
       if (!fx) return;
       for (let i = 0; i < count; i++) {
-        const a = Math.random() * Math.PI * 2, dist = 50 + Math.random() * (40 + n * 30);
+        const a = dust ? (Math.random() < 0.5 ? Math.PI : 0) + (Math.random() - 0.5) * 0.7 : Math.random() * Math.PI * 2;
+        const dist = dust ? 40 + Math.random() * 50 : 50 + Math.random() * (40 + n * 30);
         const p = document.createElement('i');
-        p.className = 'box-p';
-        p.style.cssText = `--dx:${Math.cos(a) * dist}px;--dy:${Math.sin(a) * dist}px;--c:${Math.random() < 0.3 ? '#fff' : BOX_COLOR[n]};animation-delay:${Math.random() * 0.08}s`;
+        p.className = 'box-p' + (dust ? ' dust' : '');
+        p.style.cssText = `--dx:${Math.cos(a) * dist}px;--dy:${dust ? -6 - Math.random() * 14 : Math.sin(a) * dist}px;--c:${dust ? '#8a8172' : Math.random() < 0.3 ? '#fff' : BOX_COLOR[n]};animation-delay:${Math.random() * 0.08}s`;
         fx.appendChild(p);
         setTimeout(() => p.remove(), 1100);
       }
@@ -777,79 +786,124 @@ const Champions = (() => {
     };
     const quake = n => { if (dbox) replay(dbox, 'quake' + n); setTimeout(() => dbox && dbox.classList.remove('quake' + n), 600); };
     const flash = () => replay($b('box-flash'), 'on');
+    const ring = cls => { const e = $b('box-ring'); if (e) { e.className = 'box-ring'; void e.offsetWidth; if (cls) e.classList.add(cls); } };
 
-    star(1); pips(); icon('idle s1');
+    // a caixa cai no palco, quica e levanta poeira; aí dá para sacudir
+    star(1); pips();
+    later(430, () => { burst(1, 10, true); quake(1); emit('boxLand', { kind }); });
+    later(650, () => { pose('idle'); busy = false; msg(`${BOX_INTRO[kind]} toque para sacudir!`); });
     emit('boxStar', { n: 1 });
 
-    // as cartas saem da caixa viradas e depois giram uma a uma (o herói completo vem em destaque, maior)
+    // vira uma carta (a frente aparece no meio do giro); no herói e nos prêmios dourados, um momento só dele
+    const fill = c => c.querySelectorAll('[data-to]').forEach(b => { b.style.width = b.dataset.to; });
+    const convert = (c, wait) => later(wait, () => { c.classList.add('convert'); emit('capsConvert', {}); });
+    const flipCard = i => {
+      const c = cards[i];
+      if (!c || c.classList.contains('up')) return;
+      c.classList.remove('tell');
+      c.classList.add('flip');
+      setTimeout(() => {
+        c.classList.add('up'); c.classList.remove('flip'); emit('boxItem', { rare: RARE[items[i].rar] });
+        if (items[i].cry) setTimeout(() => emit('champCry', { k: items[i].cry }), 250);   // o herói "se apresenta"
+        if (RARE[items[i].rar] >= 3 && !items[i].dup) {
+          anim.classList.add('spot'); c.classList.add('star');
+          setTimeout(() => { anim.classList.remove('spot'); c.classList.remove('star'); }, 1500);
+          if (r.stars < 3) confetti();
+        }
+      }, 180);
+      setTimeout(() => fill(c), 450);
+      if (items[i].dup) convert(c, 1900);
+    };
+    // tocar nas cartas durante a revelação: mostra tudo de uma vez
+    const revealAll = () => {
+      steps.forEach(clearTimeout); steps.length = 0;
+      cards.forEach((c, i) => { if (!c.classList.contains('up')) { c.classList.remove('tell', 'flip'); c.classList.add('up'); fill(c); if (items[i].dup) convert(c, 900); } });
+    };
+
+    // as cartas voam de dentro da caixa para o lugar delas, viradas, e giram em ordem de raridade (a melhor por último).
+    // Antes de uma carta rara, o verso brilha e treme um pouco (mais tempo no herói)
     const deal = instant => {
       const box = $b('box-items');
       anim.classList.add('opened');
       box.innerHTML = items.map((it, i) => `<div class="bx-card r-${it.rar}${it.rar === 'hero' && r.hero && i === 0 ? ' feature' : ''}${instant ? ' up' : ''}" style="--i:${i}">
-        <div class="bx-in"><div class="bx-back">?</div><div class="bx-front">${it.html}</div></div></div>`).join('');
+        <div class="bx-in"><div class="bx-back"><span>?</span></div><div class="bx-front">${it.html}</div></div></div>`).join('');
       paintFaces(box);
-      const cards = [...box.querySelectorAll('.bx-card')];
-      const fill = c => c.querySelectorAll('[data-to]').forEach(b => { b.style.width = b.dataset.to; });
-      // herói repetido: depois de aparecer, ele se converte em Tampinhas
-      const convert = (c, wait) => later(wait, () => { c.classList.add('convert'); emit('capsConvert', {}); });
+      cards = [...box.querySelectorAll('.bx-card')];
       if (instant) {
         cards.forEach(fill);
         if (r.hero) emit('champCry', { k: r.hero });
         cards.forEach((c, i) => { if (items[i].dup) convert(c, 1200); });
         return;
       }
-      cards.forEach((c, i) => later(650 + cards.length * 70 + i * 420, () => {
-        c.classList.add('flip');
-        setTimeout(() => {
-          c.classList.add('up'); c.classList.remove('flip'); emit('boxItem', { rare: RARE[items[i].rar] });
-          if (items[i].cry) setTimeout(() => emit('champCry', { k: items[i].cry }), 250);   // o herói "se apresenta"
-        }, 180);
-        setTimeout(() => fill(c), 450);
-        if (items[i].dup) convert(c, 1900);
-      }));
+      const ar = artEl.getBoundingClientRect();
+      cards.forEach(c => {
+        const cr = c.getBoundingClientRect();
+        c.style.setProperty('--fx', `${Math.round(ar.left + ar.width / 2 - (cr.left + cr.width / 2))}px`);
+        c.style.setProperty('--fy', `${Math.round(ar.top + ar.height / 2 - (cr.top + cr.height / 2))}px`);
+      });
+      box.onclick = revealAll;
+      const order = items.map((_, i) => i).sort((x, y) => RARE[items[x].rar] - RARE[items[y].rar] || x - y);
+      let at = 650 + cards.length * 80;
+      for (const i of order) {
+        const rare = RARE[items[i].rar], tell = rare >= 3 ? 1100 : rare >= 2 ? 520 : 0;
+        if (tell) later(at, () => { cards[i].classList.add('tell'); emit('boxTell', { rare }); });
+        at += tell;
+        later(at, () => flipCard(i));
+        at += rare >= 3 ? 900 : 380;
+      }
     };
 
-    // abre a caixa e solta os prêmios (instant: tudo de uma vez, ao pular)
+    // abre a caixa: encolhe (força), a tampa voa, sobe o facho de luz e as cartas saem (instant: tudo de uma vez, ao pular)
     const openIt = instant => {
       if (done) return;
       done = true; busy = true;
-      steps.forEach(clearTimeout);
+      steps.forEach(clearTimeout); steps.length = 0;
       const n = r.stars;
-      cur = n; star(n, !instant); level(n); pips();
-      icon('open s' + n, n >= 3 ? '🌟' : '✨');
-      flash(); burst(n, 14 + n * 10); quake(n);
-      if (n >= 3 && !out.dupHero) confetti();   // herói repetido: sem a festa toda
-      emit('boxOpen', { n, hero: !!r.hero });
-      msg(r.hero ? (out.dupHero ? 'Um herói saiu da caixa... mas você já tem!' : 'Um herói saiu da caixa!') : n >= 2 ? 'Caixa ★★! Prêmios:' : 'Prêmios:');
+      cur = n; if (art) art.set(n); star(n, !instant); level(n); pips();
       const skip = $b('box-skip'); if (skip) skip.remove();
-      deal(instant);
-      doLog();
-      if (out.ready.length) d.refresh(false);   // mostra o botão de invocar
+      const pop = () => {
+        if (art) { art.open(); art.lid.classList.add('fly'); }
+        pose('open');
+        anim.classList.add('beam');
+        flash(); ring('boom'); burst(n, 16 + n * 12); quake(n);
+        if (n >= 3 && !out.dupHero) confetti();   // herói repetido: sem a festa toda
+        emit('boxOpen', { n, hero: !!r.hero });
+        msg(r.hero ? (out.dupHero ? 'Um herói saiu da caixa... mas você já tem!' : 'Um herói saiu da caixa!') : n >= 2 ? `Caixa ${'★'.repeat(n)}! Prêmios:` : 'Prêmios:');
+        if (instant) deal(true); else later(420, () => deal(false));
+        doLog();
+        if (out.ready.length) d.refresh(false);   // mostra o botão de invocar
+      };
+      if (instant) pop();
+      else { pose('anticip'); later(260, pop); }
     };
 
-    // cada clique: a caixa sacode e, no fim da sacudida, sobe uma estrela ou não
+    // cada toque: a caixa sacode (as frestas acendem) e, no fim, sobe uma estrela ou não
     const attempt = () => {
       if (busy || done || tries >= BOX_TRIES) return;
       busy = true; tries++;
-      icon('shake s' + cur);
-      msg('...');
+      pose('shake s' + cur);
+      if (art) art.heat(1);
+      ring('charge');
+      msg('');   // depois do primeiro toque, a caixa e as estrelas contam a história sozinhas (sem textos de "subiu")
       emit('boxShake', { n: cur, i: tries });
       later(700, () => {
         const up = path[tries - 1];
+        if (art) art.heat(0);
+        ring('');
         if (up) {
           cur++;
-          star(cur, true); level(cur); icon('idle s' + cur);
-          flash(); burst(cur, 10 + cur * 8); quake(cur);
-          msg(cur >= 3 ? 'LENDÁRIA! ★★★' : 'SUBIU! ★★');
+          if (art) art.set(cur);
+          star(cur, true); level(cur); pose('up');
+          flash(); ring('boom'); burst(cur, 10 + cur * 8); quake(cur);
           emit('boxStar', { n: cur });
         } else {
-          icon('fail s' + cur);
-          msg('Não subiu...');
+          pose('fail');
+          burst(cur, 8, true);
           emit('boxFail', { n: cur });
         }
         pips();
         if (tries >= BOX_TRIES) later(up ? 1000 : 750, () => openIt(false));
-        else later(up ? 450 : 350, () => { busy = false; msg(`Clique de novo! (${BOX_TRIES - tries} tentativa${BOX_TRIES - tries > 1 ? 's' : ''})`); icon('idle s' + cur); });
+        else later(up ? 450 : 350, () => { busy = false; pose('idle'); });
       });
     };
     $b('box-stage').onclick = attempt;
@@ -995,7 +1049,7 @@ const Champions = (() => {
           </div>
         </div>
         ${h ? `<div class="tree-foot">
-          <button data-opt="pick" ${on || S.horde.active ? 'disabled' : ''}>${on ? '⭐ No telhado' : 'Levar ao telhado'}</button>
+          <button data-opt="pick" class="deploy${on ? ' on' : ''}" ${on || S.horde.active ? 'disabled' : ''} title="${on ? 'Este herói já está lutando no telhado' : S.horde.active ? 'Só dá para trocar de herói de dia' : 'Coloca este herói no telhado, ao lado do líder'}">${on ? '⭐ No telhado' : '⬆ Levar ao telhado'}</button>
           <button data-opt="reset" ${S.horde.active || !spent(h) ? 'disabled' : ''} title="Devolve todos os pontos (só de dia)">↩️ Redistribuir pontos</button>
           <span class="hint">Cada nível dá 1 ponto. Graus custam 1, 2 e 3 pontos; não dá para completar tudo (${CHAMP_MAX_LVL} pontos para ${SKILL_SLOTS.length * CHAMP_RANK_COST.reduce((a, b) => a + b, 0)}), então escolha.</span>
         </div>` : ''}
@@ -1040,7 +1094,7 @@ const Champions = (() => {
           ${h.lvl < CHAMP_MAX_LVL ? `<div class="bar mini"><div style="width:${h.xp / xpNeed(h.lvl) * 100}%"></div></div>` : ''}
         </div></div>
         <div class="champ-btns">
-          <button data-act="champPick" data-k="${k}" ${on || S.horde.active ? 'disabled' : ''}>${on ? '⭐ No telhado' : 'Levar ao telhado'}</button>
+          <button data-act="champPick" data-k="${k}" class="deploy${on ? ' on' : ''}" ${on || S.horde.active ? 'disabled' : ''} title="${on ? 'Este herói já está lutando no telhado' : S.horde.active ? 'Só dá para trocar de herói de dia' : 'Coloca este herói no telhado, ao lado do líder'}">${on ? '⭐ No telhado' : '⬆ Levar ao telhado'}</button>
           <button class="small" data-act="champReset" data-k="${k}" ${S.horde.active || !spent(h) ? 'disabled' : ''} title="Devolve todos os pontos (só de dia)">↩️ Redistribuir</button>
         </div>
         ${demoChips(k)}
@@ -1137,7 +1191,7 @@ const Champions = (() => {
     el.classList.toggle('hidden', !n && !ready.length);
     const lvTip = `Nível = onda em que a caixa caiu (os prêmios seguem esse nível). ${n > 1 ? `Próximas: Nv. ${lvs.slice(1, 8).join(', ')}${n > 8 ? '...' : ''}` : ''}`;
     el.innerHTML = (n ? `<button class="bf-box${horde ? ' wait' : ''}" data-act="champFloat" title="${horde ? 'A caixa abre no fim da horda' : 'Clique para abrir'} · ${lvTip}">
-        <span class="bf-ico">${bx[0] && bx[0].k === 'abobora' ? '🎃' : '📦'}</span>${n > 1 ? `<span class="bf-n">×${n}</span>` : ''}<span class="bf-lv">Nv. ${lv}</span>
+        <span class="bf-ico">${typeof BoxArt !== 'undefined' ? BoxArt.img(bx[0] ? bx[0].k : 'chefe') : (bx[0] && bx[0].k === 'abobora' ? '🎃' : '📦')}</span>${n > 1 ? `<span class="bf-n">×${n}</span>` : ''}<span class="bf-lv">Nv. ${lv}</span>
         <span class="bf-lbl">${horde ? 'depois da horda' : 'Abrir!'}</span></button>` : '') +
       ready.map(k => `<button class="bf-ready" data-act="champSummonFloat" data-k="${k}" title="Fragmentos completos!">
         <span class="bf-ico">${CHAMPS[k].icon}</span><span class="bf-lbl">${horde ? 'depois da horda' : '✨ Invocar'}</span></button>`).join('');

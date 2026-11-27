@@ -69,6 +69,9 @@ const fastOn = () => Settings.get('speed2x') && typeof S !== 'undefined' && S &&
 
 function applyBodyPrefs() {
   document.body.classList.toggle('cb', !!Settings.get('colorblind'));
+  // calm: animações da interface na hora (pedido pelo sistema ou pela opção "Reduzir efeitos visuais")
+  const sysCalm = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.body.classList.toggle('calm', !!Settings.get('reduceFx') || sysCalm);
 }
 
 // ---------- janela de configurações ----------
@@ -136,7 +139,7 @@ function openSettings() {
 `)}
 
       ${pane('acess', `
-      ${check('reduceFx', 'Reduzir efeitos visuais', 'Menos partículas, fumaça e clarões')}
+      ${check('reduceFx', 'Reduzir efeitos visuais', 'Menos partículas, fumaça e clarões, e as janelas e números da interface sem animação')}
       ${check('noShake', 'Desligar tremor de tela')}
       ${typeof Mobile !== 'undefined' && Mobile.on() ? check('vibrate', 'Vibrar com o muro e os chefes (cada chefe do seu jeito)') + check('vibrateGun', 'Vibrar ao atirar (cada arma do seu jeito)') : ''}
       ${check('colorblind', 'Cores para daltonismo', 'Troca verde e vermelho por azul e laranja nos avisos')}`)}

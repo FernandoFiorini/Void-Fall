@@ -47,7 +47,7 @@ const Daily = (() => {
     const days = [1, 2, 3, 4, 5, 6, 7].map(d => {
       const p = prize(d, k), done = d < cur || (d === cur && !now), here = d === cur && now;
       const extra = p.coin ? `<small>+ ${S_.coin.icon} ${p.coin}</small>` : '';
-      return `<div class="cd${done ? ' done' : ''}${here ? ' now' : ''}${d === 7 ? ' big' : ''}"><span class="cd-n">Dia ${d}</span><span class="cd-i">${done ? '✔' : p.icon}</span><span class="cd-t">${p.txt}</span>${extra}</div>`;
+      return `<div class="cd${done ? ' done' : ''}${here ? ' now' : ''}${d === 7 ? ' big' : ''}"><span class="cd-n">Dia ${d}</span><span class="cd-i">${done ? '✔' : p.box && typeof BoxArt !== 'undefined' ? BoxArt.img(p.box, 2) : p.icon}</span><span class="cd-t">${p.txt}</span>${extra}</div>`;
     }).join('');
     const away = now && m.last ? daysBetween(m.last, today()) : 0;
     const msg = !now ? 'Prêmio pego! Amanhã tem mais.'

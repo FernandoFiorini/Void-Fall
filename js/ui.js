@@ -186,7 +186,7 @@ function buildUI() {
   actions.lwSkin = k => showLocker('armas', k);
   $('btn-speed').onclick = () => { Settings.set('speed2x', !Settings.get('speed2x')); render(); };
   applyBodyPrefs();
-  Settings.on(k => { if (k === 'colorblind') applyBodyPrefs(); });
+  Settings.on(k => { if (k === 'colorblind' || k === 'reduceFx') applyBodyPrefs(); });
   $('btn-merchant').onclick = () => Events.openMerchant();
   $('pause-badge').onclick = () => togglePause(false);
   setupKeys();
@@ -299,14 +299,14 @@ function render() {
   const r = rates();
   const left = timeLeft(r);
   for (const k in RES) {
-    $('r-' + k).textContent = fmt(S.res[k]);
+    showNum(k, $('r-' + k), S.res[k]);
     const el = $('rr-' + k);
     el.textContent = fmtRate(r[k]) + (left[k] != null && left[k] < 300 ? ` · ${fmtClock(left[k])}` : '');
     el.className = 'rate ' + (r[k] > 0.001 ? 'pos' : r[k] < -0.001 ? 'neg' : '');
     el.parentNode.classList.toggle('danger', left[k] != null && left[k] < 60);
     el.parentNode.title = `${RES[k].nome}: ${exact(S.res[k])}` + (left[k] != null ? ` (acaba em ~${fmtTime(left[k])} no ritmo atual)` : '');
   }
-  $('r-hope').textContent = S.meta.hope;
+  showNum('hope', $('r-hope'), S.meta.hope);
   $('diff-chip').textContent = `${D().icon} ${D().nome}` + (S.mods.length ? ' · ' + S.mods.map(k => MODS[k].icon).join('') : '');
   $('diff-chip').title = 'Dificuldade deste save (escolhida ao começar um novo jogo, não muda depois)' + (S.mods.length ? '\nDesafios: ' + S.mods.map(k => MODS[k].nome).join(', ') : '');
   $('pause-badge').classList.toggle('hidden', !paused);
@@ -455,8 +455,8 @@ function render() {
     })() : ''}`;
 
   setHtml($('btn-repair'), Mobile.on() ? `🔨 Muro · ${RES.sucata.icon}${fmt(REPAIR_COST)}` : `🔨 Reparar muro · ${RES.sucata.icon} ${fmt(REPAIR_COST)} ${hk('C')}`);
-  $('btn-repair').disabled = S.res.sucata < REPAIR_COST || S.wallHp >= maxWall();
-  $('btn-repair').title = `Custa ${exact(REPAIR_COST)} de sucata e recupera ${exact(Math.round(REPAIR_AMOUNT * (1 + Endgame.ab('repair'))))} de resistência. Muro: ${exact(Math.ceil(S.wallHp))} / ${exact(maxWall())}`;
+  $('btn-repair').disabled = paused || S.res.sucata < REPAIR_COST || S.wallHp >= maxWall();
+  $('btn-repair').title = (paused ? 'Despause o jogo para reparar o muro. ' : '') + `Custa ${exact(REPAIR_COST)} de sucata e recupera ${exact(Math.round(REPAIR_AMOUNT * (1 + Endgame.ab('repair'))))} de resistência. Muro: ${exact(Math.ceil(S.wallHp))} / ${exact(maxWall())}`;
 
   const scale = expLootScale();
   const sieged = hasMod('semexp');
@@ -528,6 +528,12 @@ function render() {
   if (heliEl && heliEl.dataset.k !== hpl.html) { heliEl.dataset.k = hpl.html; heliEl.innerHTML = hpl.html; heliEl.className = `heli-pill ${hpl.cls}`; heliEl.title = hpl.tip || ''; heliEl.hidden = !hpl.html; }
   const seasonEl = $('season-pill'), seasonHtml = Season.pill();
   if (seasonEl && seasonEl.dataset.k !== seasonHtml) { seasonEl.dataset.k = seasonHtml; seasonEl.innerHTML = seasonHtml; seasonEl.hidden = !seasonHtml; }
+  // pegou Doces (moeda do evento): o selo dá um pulinho
+  if (seasonEl) {
+    const coin = Math.floor((S.meta.season && S.meta.season.coin) || 0);
+    if (seasonEl._c != null && coin > seasonEl._c && !uiCalm()) { seasonEl.classList.remove('gain'); void seasonEl.offsetWidth; seasonEl.classList.add('gain'); }
+    seasonEl._c = coin;
+  }
   // 🎃 Barraca do evento na Loja: a sub-aba só existe durante o evento
   const sk = Season.current(), sTab = $('season-subtab');
   if (sTab) {
@@ -652,6 +658,25 @@ const PERMA_CONFIRM = {
 };
 
 // only: a dificuldade fica travada nessa (evacuar e Novo Mundo mantêm a do save; o cartão só confirma)
+// janelas (#dialog e #modal): abrir anima pelo CSS; fechar põe .closing (a caixa desce e some) e só depois esconde.
+// Abrir de novo no meio do fechamento cancela e reanima a caixa (troca de uma janela por outra)
+const uiCalm = () => document.body.classList.contains('calm');
+const isShown = el => !el.classList.contains('hidden') && !el.classList.contains('closing');
+function showModal(el) {
+  clearTimeout(el._hideT);
+  const was = !el.classList.contains('hidden');
+  el.classList.remove('closing', 'hidden');
+  const box = el.querySelector('.modal-box');
+  if (was && box) { box.style.animation = 'none'; void box.offsetWidth; box.style.animation = ''; }
+}
+function hideModal(el) {
+  if (el.classList.contains('hidden')) return;
+  clearTimeout(el._hideT);
+  if (uiCalm()) { el.classList.remove('closing'); el.classList.add('hidden'); return; }
+  el.classList.add('closing');
+  el._hideT = setTimeout(() => { el.classList.remove('closing'); el.classList.add('hidden'); }, 160);
+}
+
 function chooseDifficulty({ title, sub, cancel, onPick, only = null }) {
   const modal = $('modal');
   const min = S && S.meta ? S.meta.minDiff || 0 : 0;
@@ -662,7 +687,7 @@ function chooseDifficulty({ title, sub, cancel, onPick, only = null }) {
   $('diff-list').innerHTML = diffCardsHtml(S && S.diff, min, only);
   $('modal-cancel').style.display = cancel ? '' : 'none';
   modalOpen = true;
-  const close = () => { modal.classList.add('hidden'); modalOpen = false; };
+  const close = () => { hideModal(modal); modalOpen = isShown($('dialog')); };
   $('modal-cancel').onclick = close;
   $('diff-list').querySelectorAll('.diff-card').forEach(b => {
     b.onclick = () => {
@@ -680,7 +705,31 @@ function chooseDifficulty({ title, sub, cancel, onPick, only = null }) {
       else pickIt();
     };
   });
-  modal.classList.remove('hidden');
+  showModal(modal);
+}
+
+// números do topo: um ganho grande de uma vez (caixa, airdrop, expedição, evacuação) conta até o valor novo em ~0,65 s,
+// o recurso pisca em verde e sobe um "+X". A produção normal (pouco a pouco) só troca o número.
+const numTw = {};
+function showNum(k, el, v) {
+  const tw = numTw[k];
+  if (tw) { tw.to = v; return; }
+  const prev = el._v;
+  el._v = v;
+  if (prev == null || v <= prev || uiCalm() || document.hidden || v - prev < Math.max(20, Math.abs(prev) * 0.04)) { el.textContent = fmt(v); return; }
+  const t = numTw[k] = { from: prev, to: v, t0: performance.now() };
+  const chip = el.parentNode;
+  chip.classList.remove('gain'); void chip.offsetWidth; chip.classList.add('gain');
+  const plus = document.createElement('span');
+  plus.className = 'res-plus'; plus.textContent = '+' + fmt(v - prev);
+  chip.appendChild(plus); setTimeout(() => plus.remove(), 1200);
+  const step = now => {
+    const u = Math.min(1, (now - t.t0) / 650), e = 1 - (1 - u) ** 3;
+    el.textContent = fmt(t.from + (t.to - t.from) * e);
+    if (u < 1) requestAnimationFrame(step);
+    else { delete numTw[k]; el._v = t.to; el.textContent = fmt(t.to); }
+  };
+  requestAnimationFrame(step);
 }
 
 const TOAST_TIME = 7000;
@@ -834,8 +883,8 @@ function openDialog(o) {
     close(silent) {
       if (dlg !== d) return;
       dlg = null;
-      el.classList.add('hidden');
-      modalOpen = !$('modal').classList.contains('hidden');
+      hideModal(el);
+      modalOpen = isShown($('modal'));
       if (!silent && o.onClose) o.onClose();
       if (o.onEnd) o.onEnd();   // sempre que a janela sai (fechada ou trocada por outra)
     },
@@ -863,7 +912,7 @@ function openDialog(o) {
   dlg = d;
   el.querySelector('.dialog-box').classList.toggle('wide', !!o.wide);   // janela mais larga (ex.: árvore de habilidades)
   d.refresh(true);
-  el.classList.remove('hidden');
+  showModal(el);
   modalOpen = true;
   if (o.onMount) o.onMount(d);
   return d;

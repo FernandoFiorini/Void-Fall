@@ -90,10 +90,22 @@ const Mobile = (() => {
     if (topFs) header.appendChild(topFs);   // ordem no topo: pausar, tela cheia, ☰
     header.appendChild(btn);
     document.body.appendChild(panel);
-    btn.onclick = e => { e.stopPropagation(); panel.classList.toggle('open'); };
+    // fechar o ☰ anima (encolhe para o canto); reabrir no meio cancela
+    let mT = 0;
+    const closeMenu = () => {
+      if (!panel.classList.contains('open') || panel.classList.contains('closing')) return;
+      if (document.body.classList.contains('calm')) { panel.classList.remove('open'); return; }
+      panel.classList.add('closing');
+      mT = setTimeout(() => panel.classList.remove('open', 'closing'), 130);
+    };
+    btn.onclick = e => {
+      e.stopPropagation();
+      if (panel.classList.contains('open') && !panel.classList.contains('closing')) closeMenu();
+      else { clearTimeout(mT); panel.classList.remove('closing'); panel.classList.add('open'); }
+    };
     // qualquer toque num botão do menu ou fora dele fecha o painel
-    panel.addEventListener('click', e => { if (e.target.closest('button')) panel.classList.remove('open'); });
-    document.addEventListener('pointerdown', e => { if (panel.classList.contains('open') && !panel.contains(e.target) && e.target !== btn) panel.classList.remove('open'); });
+    panel.addEventListener('click', e => { if (e.target.closest('button')) closeMenu(); });
+    document.addEventListener('pointerdown', e => { if (panel.classList.contains('open') && !panel.contains(e.target) && e.target !== btn) closeMenu(); });
     // ✕ no canto de cima das janelas (só quando dá para fechar): não precisa rolar até o "Fechar" lá embaixo
     const addX = (boxSel, onX) => {
       const box = document.querySelector(boxSel);
@@ -197,6 +209,16 @@ const Mobile = (() => {
       // chefe derrotado: um "tum-tum-tuuum" de vitória
       else if (t === 'zdeath' && d && ZTYPES[d.type] && ZTYPES[d.type].boss) buzz([90, 60, 90, 60, 320], 3);
       else if (t === 'gameOver') buzz([200, 100, 400], 4);
+      // abrir caixa: o baque ao cair, a sacudida, a estrela subindo, a tampa estourando e o suspense das cartas raras
+      else if (t === 'boxLand') buzz(45, 2);
+      // herói chegando ao telhado: um tremor leve enquanto cai e o estrondo quando pousa
+      else if (t === 'champPick') buzz([20, 380, 280, 60, 90], 3);
+      else if (t === 'boxShake') buzz(rep([18, 22], 4 + (d.n || 1) * 2).slice(0, -1), 2);
+      else if (t === 'boxStar' && d && d.n >= 2) buzz(d.n >= 3 ? [60, 40, 60, 40, 220] : [50, 40, 110], 3);
+      else if (t === 'boxFail') buzz([30, 60, 20], 2);
+      else if (t === 'boxOpen' && d) buzz(d.n >= 3 ? [160, 50, 90, 50, 260] : d.n >= 2 ? [120, 40, 140] : 90, 3);
+      else if (t === 'boxTell' && d) buzz(d.rare >= 3 ? rep([12, 30], 12) : rep([10, 40], 5), 2);
+      else if (t === 'boxItem' && d && d.rare >= 3) buzz([70, 40, 200], 3);
     });
     // Conquistas e Loja abrem o painel em tela cheia: o ✕ volta para a aba anterior (o mesmo que tocar no botão de novo)
     const side = document.querySelector('.side');

@@ -30,7 +30,7 @@ const actions = {
     emit('recruit');
   },
   repair() {
-    if (S.res.sucata < REPAIR_COST || S.wallHp >= maxWall()) return;
+    if (paused || S.res.sucata < REPAIR_COST || S.wallHp >= maxWall()) return;   // pausado não dá para reparar
     S.res.sucata -= REPAIR_COST;
     const before = S.wallHp;
     S.wallHp = Math.min(maxWall(), S.wallHp + Math.round(REPAIR_AMOUNT * (1 + Endgame.ab('repair') + Champions.val('repair'))));   // + Mãos calejadas (Sebastião)

@@ -886,6 +886,21 @@ const Sound = (() => {
       notes.forEach((m, i) => tone({ type: 'triangle', f: mtof(m), d: 0.25 + r * 0.15, vol: 0.035 + r * 0.01, t: t + 0.05 + i * 0.05, send: 0.3 + r * 0.15 }));
       if (r >= 3) noise({ type: 'highpass', f: 6000, d: 0.8, vol: 0.04, t: t + 0.1 });
     },
+    // a caixa cai no palco da abertura: baque surdo e um quique (a abóbora soa mais macia)
+    boxLand(d) {
+      const t = ac.currentTime, soft = d.kind === 'abobora';
+      tone({ f: soft ? 90 : 120, f2: 45, d: 0.28, vol: 0.32, t });
+      noise({ type: 'lowpass', f: soft ? 500 : 1100, f2: 150, d: 0.22, vol: 0.18, t });
+      tone({ type: 'triangle', f: soft ? 120 : 180, f2: 90, d: 0.07, vol: 0.1, t: t + 0.16 });
+      if (!soft) noise({ type: 'bandpass', f: 2400, q: 4, d: 0.04, vol: 0.05, t: t + 0.01 });   // estalo da madeira
+    },
+    // suspense antes de virar uma carta rara: um zumbido subindo (mais longo e alto no herói)
+    boxTell(d) {
+      const t = ac.currentTime, r = d.rare || 2, dur = r >= 3 ? 1.05 : 0.5;
+      tone({ type: 'sawtooth', f: r >= 3 ? 180 : 260, f2: r >= 3 ? 720 : 620, a: dur * 0.85, d: 0.15, vol: 0.025 + (r - 2) * 0.015, t, filter: { f: 1800 } });
+      noise({ type: 'bandpass', f: 1200, f2: 5000, q: 2, a: dur * 0.85, d: 0.15, vol: 0.03, t });
+      if (r >= 3) for (let i = 0; i < 6; i++) noise({ type: 'bandpass', f: 220, q: 1, d: 0.05, vol: 0.07 + i * 0.012, t: t + 0.35 + i * 0.11 });   // rufar
+    },
     // caixa de herói caindo: baque de madeira no chão e um "plim" dourado chamando atenção
     box() {
       const t = ac.currentTime;
@@ -1017,9 +1032,73 @@ const Sound = (() => {
       tone({ type: 'sawtooth', f: 110, f2: 440, a: 0.2, d: 0.1, vol: 0.03, t, filter: { f: 1500 } });
       noise({ type: 'highpass', f: 6000, d: 0.8, vol: 0.03, t: t + 0.2 });
     },
-    // jingle curto de cada herói ao assumir o posto no telhado
-    champPick(d) {
+    // ataque básico de cada herói de campo: o disparo e, nos arremessos, o impacto quando chega (fly)
+    hshot(d) {
+      const t = ac.currentTime, pan = panOf(70);
+      switch (d.k) {
+        case 'x9':        // "piu" de laser
+          tone({ type: 'square', f: 1900, f2: 380, d: 0.12, vol: 0.035, t, pan, filter: { f: 3200 } });
+          tone({ type: 'sine', f: 2600, f2: 900, d: 0.1, vol: 0.03, t, pan });
+          noise({ type: 'bandpass', f: 4000, q: 3, d: 0.04, vol: 0.03, t: t + 0.02, pan: pan + 0.3 });
+          break;
+        case 'waldir': {  // teremim curtinho "uí-ô" com vibrato
+          for (let i = 0; i < 4; i++) tone({ type: 'sine', f: 900 + i * 60, f2: i % 2 ? 760 : 1180, d: 0.06, vol: 0.035, t: t + i * 0.05, pan, send: 0.5 });
+          tone({ type: 'sawtooth', f: 70, d: 0.18, vol: 0.03, t, filter: { f: 300 } });
+          break;
+        }
+        case 'bilu':      // assobio da faca girando e o "tim" ao cravar
+          noise({ type: 'bandpass', f: 1800, f2: 4200, q: 4, d: 0.2, vol: 0.04, t, pan });
+          tone({ type: 'triangle', f: 2900, d: 0.12, vol: 0.035, t: t + 0.22, pan: pan + 0.3, send: 0.4 });
+          noise({ type: 'highpass', f: 5000, d: 0.03, vol: 0.04, t: t + 0.22, pan: pan + 0.3 });
+          break;
+        case 'imune':     // pedra zunindo e o baque surdo, com um sussurro
+          noise({ type: 'bandpass', f: 700, f2: 1400, q: 2, d: 0.35, vol: 0.03, t, pan });
+          tone({ f: 120, f2: 60, d: 0.1, vol: 0.12, t: t + 0.4, pan: pan + 0.3 });
+          noise({ type: 'lowpass', f: 900, d: 0.08, vol: 0.06, t: t + 0.4, pan: pan + 0.3 });
+          noise({ type: 'bandpass', f: 2400, f2: 1600, q: 7, a: 0.05, d: 0.25, vol: 0.015, t: t + 0.05, pan: -pan, send: 0.8 });
+          break;
+        case 'ze': {      // uma nota de guitarra distorcida (sempre da escala) e a palheta batendo
+          const m = pick([52, 55, 57, 59, 62, 64]), f = mtof(m);
+          tone({ type: 'sawtooth', f, a: 0.003, d: 0.28, vol: 0.04, t, pan, filter: { f: 1800, q: 2 }, send: 0.3 });
+          tone({ type: 'square', f: f * 2.003, a: 0.003, d: 0.2, vol: 0.015, t, pan, filter: { f: 1400 } });
+          noise({ type: 'highpass', f: 3500, d: 0.03, vol: 0.04, t: t + 0.2, pan: pan + 0.3 });
+          break;
+        }
+        case 'zica':      // folhas farfalhando e um sininho de reza ao acertar
+          noise({ type: 'highpass', f: 3500, d: 0.18, vol: 0.035, t, pan });
+          tone({ type: 'sine', f: mtof(pick([88, 91, 93])), d: 0.45, vol: 0.03, t: t + 0.3, pan: pan + 0.3, send: 0.8 });
+          break;
+        case 'sebastiao': // pá cavando e o torrão de terra se esfarelando
+          noise({ type: 'lowpass', f: 1100, f2: 300, a: 0.01, d: 0.16, vol: 0.1, t, pan });
+          tone({ type: 'triangle', f: 180, f2: 110, d: 0.06, vol: 0.05, t, pan });
+          noise({ type: 'lowpass', f: 700, f2: 150, d: 0.22, vol: 0.12, t: t + 0.34, pan: pan + 0.3 });
+          tone({ f: 90, f2: 50, d: 0.1, vol: 0.1, t: t + 0.34, pan: pan + 0.3 });
+          break;
+      }
+    },
+    // raio do Profeta (ataque básico e habilidades): estalo elétrico e um trovão curtinho
+    hbolt(d) {
+      const t = ac.currentTime, pan = panOf(110), big = d.sky || (d.pts && d.pts.length > 3);
+      for (let i = 0; i < 5; i++) noise({ type: 'highpass', f: rand(3000, 6000), d: 0.025, vol: 0.06, t: t + i * 0.018 + rand(0, 0.01), pan });
+      tone({ type: 'sawtooth', f: 120, f2: 60, d: 0.12, vol: 0.04, t, pan, filter: { f: 900 } });
+      noise({ type: 'lowpass', f: 900, f2: 120, d: big ? 0.9 : 0.35, vol: big ? 0.16 : 0.07, t: t + 0.03, pan, send: 0.6 });
+    },
+    // herói chegando ao telhado: zunido subindo, o estrondo da queda e o eco pelo campo (o tema dele toca logo depois)
+    champDeploy() {
       const t = ac.currentTime;
+      tone({ type: 'sawtooth', f: 80, f2: 900, a: 0.38, d: 0.04, vol: 0.05, t, filter: { f: 2400, q: 3 } });
+      noise({ type: 'bandpass', f: 400, f2: 6000, q: 1.2, a: 0.38, d: 0.05, vol: 0.12, t });
+      const hit = t + 0.42;
+      tone({ f: 70, f2: 28, d: 1.3, vol: 0.18, t: hit });
+      tone({ f: 140, f2: 55, d: 0.4, vol: 0.1, t: hit });
+      noise({ type: 'lowpass', f: 2200, f2: 90, d: 1.6, vol: 0.13, t: hit, send: 0.9 });
+      noise({ type: 'highpass', f: 2500, d: 0.12, vol: 0.06, t: hit });
+      [36, 43, 48].forEach(m => tone({ type: 'sawtooth', f: mtof(m), a: 0.02, hold: 0.25, d: 1.2, vol: 0.035, t: hit, filter: { f: 900 }, send: 0.9 }));
+    },
+    // jingle curto de cada herói ao assumir o posto no telhado (começa depois do estrondo da chegada)
+    champPick(d) {
+      SFX.champDeploy();
+      const t = ac.currentTime + 0.55;
       switch (d.k) {
         case 'profeta': {  // hino de órgão em ré menor fechando num trovão
           const organ = (ms, at, dur) => ms.forEach(m => {
