@@ -128,6 +128,7 @@ function buildUI() {
     document.querySelectorAll('.pane').forEach(p => p.classList.toggle('active', p.dataset.pane === name));
     Unlocks.seenTab(name);
     curTab = name;
+    document.body.classList.toggle('hub-open', name === 'conquistas' || name === 'loja');   // celular: Conquistas e Loja em tela cheia
     try { localStorage.setItem(TAB_KEY, name); } catch (e) { /* sem armazenamento */ }
   };
   document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => showTab(t.dataset.tab)));

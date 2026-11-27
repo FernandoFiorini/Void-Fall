@@ -2126,3 +2126,27 @@ body.m .mfs-btn { display: block; flex: none; min-width: 44px; min-height: 34px;
 /* instalado como app (fase 4) o jogo já abre em tela cheia: os botões de tela cheia somem */
 @media (display-mode: standalone), (display-mode: fullscreen) { body.m .mfs-btn, body.m .m-fs-menu { display: none; } }
 body.m .mfs-btn + .mmenu-btn { margin-left: 0; }
+
+/* ---------- fase 3: janelas em tela cheia no celular ---------- */
+body.m .modal { padding: 0; }
+body.m .modal .modal-box, body.m .modal .dialog-box, body.m .modal .dialog-box.wide { position: relative; width: 100vw; max-width: none; height: 100%; max-height: 100%;
+  border-radius: 0; border: 0; box-shadow: none; display: flex; flex-direction: column; overflow: hidden;
+  padding-block: 10px; padding-left: max(14px, env(safe-area-inset-left, 0px)); padding-right: max(14px, env(safe-area-inset-right, 0px)); }
+body.m .modal .modal-box > h2 { flex: none; margin: 0 0 6px; padding-right: 52px; font-size: 18px; }
+body.m #dialog-body, body.m #diff-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+body.m #modal-sub { flex: none; margin-bottom: 8px; font-size: 12px; }
+/* botão principal sempre à vista, embaixo */
+body.m .modal .modal-actions { flex: none; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+body.m .modal .modal-actions button { min-height: 42px; padding: 0 16px; }
+/* ✕ fixo no canto (a caixa não rola mais: quem rola é o conteúdo) */
+body.m .modal .m-x:not([hidden]) { position: absolute; top: 8px; right: max(10px, env(safe-area-inset-right, 0px)); float: none; margin: 0; }
+/* Conquistas e Loja (incluindo a Barraca do evento): o painel ocupa a tela inteira */
+body.m .side-x { display: none; }
+body.m.hub-open .side { position: fixed; inset: 0; z-index: 70; border: 0; border-radius: 0; background: var(--panel); }
+body.m.hub-open .side > .tabs { display: none; }
+body.m.hub-open .panes { padding: 10px max(14px, env(safe-area-inset-right, 0px)) 14px max(14px, env(safe-area-inset-left, 0px)); }
+body.m.hub-open .side-x { display: grid; position: fixed; z-index: 71; top: 8px; right: max(10px, env(safe-area-inset-right, 0px)); float: none; margin: 0; }
+body.m:not(.hub-open) .side-x { display: none !important; }
+/* telas do menu principal (Novo jogo, Carregar…): voltar e começar sempre à vista, presos embaixo */
+body.m .mm-box:not(.home) .mm-back { position: sticky; bottom: -14px; z-index: 3; margin: 12px -14px -14px; padding: 10px 14px; background: rgba(24, 28, 24, 0.97); border-top: 1px solid var(--border); }
+body.m .mm-box:not(.home) .mm-back button { min-height: 42px; }

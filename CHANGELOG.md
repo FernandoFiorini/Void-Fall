@@ -6,6 +6,23 @@ As versões seguem o formato `MAIOR.MÉDIA.PEQUENA`:
 - **Média** (`1.00.000` → `1.01.000`): novos recursos ou mudanças grandes.
 - **Maior** (`1.00.000` → `2.00.000`): as maiores atualizações, que mudam o jogo como um todo.
 
+## 2.02.000
+
+Voidfall agora dá para jogar no celular, com o aparelho deitado, e pode ser instalado como app.
+
+- **📱 Versão para celular:** abre sozinha em celulares (tela de toque pequena) e foi pensada para o celular deitado. Em pé, aparece o aviso para girar.
+  - **Topo:** os botões do topo (Diário, Bestiário, Visual, Conquistas, Loja, som, configurações, salvar, exportar e voltar ao menu) ficam num menu **☰**. Ao lado dele ficam **⏸ pausar** e **⛶ tela cheia**.
+  - **Painel:** as abas viram um trilho de ícones na lateral. Os textos de introdução ficam em 2 linhas (toque para ler tudo) e as listas são mais compactas, como **"⬆ nv. 3"** na Construção e os botões curtos de Recrutar, Reparar e velocidade.
+  - **Na horda:** o painel recolhe para o cenário ganhar espaço, e as armas e habilidades viram uma coluna de botões à direita.
+  - **Janelas em tela cheia:** com um **✕** no canto e o botão principal sempre visível embaixo. Conquistas e Loja também abrem em tela cheia, e em **Novo jogo** os botões Voltar e Começar ficam sempre à vista.
+  - **Dicas:** segure o dedo num botão para ver a dica. Ela aparece longe do dedo, para dar para ler.
+- **📲 Instalar como app:** pelo **☰ › Instalar o jogo** (no iPhone: Compartilhar › Adicionar à Tela de Início). O jogo abre pelo ícone, em tela cheia, deitado e **funciona sem internet**. As versões novas chegam sozinhas na próxima vez que você abrir com internet. No iPhone, o app não enxerga o save do Safari: exporte antes e importe no app.
+- **📳 Vibração (celular):** o celular vibra nos golpes fortes no muro e quando o abrigo cai.
+  - **Cada arma tem a sua vibração ao atirar:** cresce da pistola, bem leve, passa pela rajada da submetralhadora e pelo coice do rifle e chega à bazuca, que treme forte ao explodir.
+  - **Cada chefe tem a sua assinatura:** o galope da Mula sem Cabeça, os passos pesados do Colosso, a broca do Escavador, o uivo crescente do Rei Uivador, o tambor do Necromante, o tremor longo e fundo do Senhor do Breu e assim por diante. Os golpes também vibram: o aviso é leve, e o salto que cai no muro, a rolagem que bate ou a explosão do Inchado vêm fortes. Derrotar um chefe tem a sua vibração de vitória.
+  - Um tiro não corta a vibração de um golpe de chefe no meio. Dá para desligar nas Configurações (tiros e chefes separados).
+- **Correção:** um erro aparecia no começo de algumas hordas e ao chamar o helicóptero pelo debug.
+
 ## 2.01.000
 
 O resgate de helicóptero vira a meta de cada cidade.

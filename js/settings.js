@@ -12,7 +12,8 @@ const Settings = (() => {
     tips: true,            // dicas do tutorial
     guide: true,           // tutorial guiado das ondas 1 e 2 (só aparece uma vez)
     reduceFx: false, noShake: false, colorblind: false,
-    vibrate: true,         // celular: vibrar em golpes fortes no muro, chefes e queda do abrigo
+    vibrate: true,         // celular: vibrar em golpes fortes no muro, em cada chefe (assinatura própria) e na queda do abrigo
+    vibrateGun: true,      // celular: cada arma do líder com a sua vibração ao atirar
     blood: true,           // sangue e mutilação (corpos se despedaçando)
     vfilter: 'none',       // filtro visual (js/vfilter.js): crt | sepia | noturna | sangue | camera
     // prêmios do evento de Halloween (valem para quem completou as metas do evento; Season.completed)
@@ -137,7 +138,7 @@ function openSettings() {
       ${pane('acess', `
       ${check('reduceFx', 'Reduzir efeitos visuais', 'Menos partículas, fumaça e clarões')}
       ${check('noShake', 'Desligar tremor de tela')}
-      ${typeof Mobile !== 'undefined' && Mobile.on() ? check('vibrate', 'Vibrar ao tomar dano (golpes fortes, chefes)') : ''}
+      ${typeof Mobile !== 'undefined' && Mobile.on() ? check('vibrate', 'Vibrar com o muro e os chefes (cada chefe do seu jeito)') + check('vibrateGun', 'Vibrar ao atirar (cada arma do seu jeito)') : ''}
       ${check('colorblind', 'Cores para daltonismo', 'Troca verde e vermelho por azul e laranja nos avisos')}`)}
 
       ${pane('audio', `

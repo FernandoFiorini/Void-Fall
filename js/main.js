@@ -3,6 +3,7 @@
 // Ao abrir: menu principal (Continuar, Carregar, Novo jogo). Trocar de save recarrega a página direto no espaço escolhido.
 function boot() {
   Mobile.init();   // celular deitado: layout compacto (body.m)
+  offline();
   counter();
   Slots.migrate();
   Podium.sync();   // posição no ranking do Hall da Fama (skins de pódio e título)
@@ -11,6 +12,14 @@ function boot() {
   const auto = Slots.takeAutoload();
   if (auto && Slots.has(auto)) startGame(auto);
   else Menu.show();
+}
+
+// PWA: guarda o jogo no aparelho para instalar e jogar sem internet (sw.js). Só no site publicado (https): rodando
+// localmente fica de fora, para as mudanças nos arquivos aparecerem na hora
+function offline() {
+  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator) || typeof location === 'undefined') return;
+  if (location.protocol !== 'https:' || /^(localhost|127\.|\[::1\])/.test(location.hostname)) return;
+  navigator.serviceWorker.register('sw.js?v=' + VERSION).catch(() => { /* sem modo offline */ });
 }
 
 function startGame(slot) {
