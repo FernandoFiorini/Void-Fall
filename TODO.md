@@ -4,6 +4,7 @@ Ideias aprovadas para versões futuras, ainda não implementadas.
 
 ## Plataforma
 - [ ] **Versão mobile:** layout pensado para celular (abas na parte de baixo, botões maiores, cenário em tela cheia na horizontal), e não só a versão de desktop adaptada.
+- [ ] **Vibrações específicas no celular:** um padrão de vibração próprio para cada arma do líder (pistola, espingarda, fuzil, granada, bazuca, lança-chamas…) e para cada chefe (o salto do Saltador, a rolagem do Rolador, o uivo do Rei Uivador, os chefes de evento…). Hoje a vibração é genérica: golpe forte no muro, chefe surgindo, impacto de chefe e queda do abrigo.
 - [ ] **PWA:** `manifest.json` e service worker para instalar o jogo no celular e jogar sem internet.
 - [ ] **Notificações do navegador:** avisar quando a horda chega com a aba em segundo plano (com permissão do jogador).
 

@@ -79,6 +79,26 @@ const Tooltip = (() => {
     }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['title'] });
     document.addEventListener('pointermove', move, { passive: true });
     document.addEventListener('pointerdown', hide, { passive: true });
+    // celular: segurar o dedo mostra a dica; ao soltar, o toque não vira clique
+    let lpT = 0, lpX = 0, lpY = 0, lpShown = 0;
+    document.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'touch') return;
+      clearTimeout(lpT); lpX = e.clientX; lpY = e.clientY;
+      const t = under(lpX, lpY);
+      if (!t) return;
+      lpT = setTimeout(() => {
+        if (!document.body.contains(t)) return;
+        cur = t; lx = lpX; ly = lpY - 70;   // a dica aparece acima do dedo
+        show(t); lpShown = Date.now();
+        if (navigator.vibrate) try { navigator.vibrate(12); } catch (x) { /* sem vibração */ }
+      }, 450);
+    }, { passive: true });
+    const lpCancel = e => { if (e.pointerType === 'touch') clearTimeout(lpT); };
+    document.addEventListener('pointerup', lpCancel, { passive: true });
+    document.addEventListener('pointercancel', lpCancel, { passive: true });
+    document.addEventListener('pointermove', e => { if (e.pointerType === 'touch' && Math.hypot(e.clientX - lpX, e.clientY - lpY) > 10) clearTimeout(lpT); }, { passive: true });
+    document.addEventListener('click', e => { if (lpShown && Date.now() - lpShown < 1500) { lpShown = 0; e.preventDefault(); e.stopPropagation(); } }, true);
+    document.addEventListener('contextmenu', e => { if (document.body.classList.contains('m') && e.target.closest && e.target.closest('[data-tip], button')) e.preventDefault(); });
     document.addEventListener('wheel', hide, { passive: true });
     document.addEventListener('keydown', hide);
     window.addEventListener('blur', hide);

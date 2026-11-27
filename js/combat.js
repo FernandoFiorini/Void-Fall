@@ -581,7 +581,7 @@ function wallDamage(d, y) {
   const st = S;
   const real = Math.min(d, S.wallHp);
   S.wallHp -= real;
-  emit('wallHit', { y: y ?? 175 });
+  emit('wallHit', { y: y ?? 175, pct: real / maxWall() });   // pct: o tamanho do golpe (vibração no celular)
   const over = d - real;
   if (over > 0) {
     if (!S.wallDown) {
