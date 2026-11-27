@@ -547,6 +547,11 @@ const Debug = (() => {
     ]],
     // filtros visuais (js/vfilter.js): aplicam na hora, mesmo bloqueados
     ['visual', '📺 Filtros', [
+      ['📱 Celular (deitado)', {
+        mobOn: ['📱 Forçar modo celular', () => { Mobile.setForce('1'); note('modo celular ligado: recarregando…'); setTimeout(() => { save(); location.reload(); }, 400); }, 'liga o layout do celular deitado neste navegador (para testar no PC: deixe a janela baixa e larga)'],
+        mobOff: ['🖥️ Forçar modo computador', () => { Mobile.setForce('0'); note('modo computador: recarregando…'); setTimeout(() => { save(); location.reload(); }, 400); }, 'desliga o layout do celular mesmo num celular'],
+        mobAuto: ['↺ Automático', () => { Mobile.setForce(null); note('modo automático (celular só em tela de toque pequena): recarregando…'); setTimeout(() => { save(); location.reload(); }, 400); }, 'volta a detectar sozinho'],
+      }],
       ['Filtro visual (aplica agora)', Object.fromEntries(VFilter.list().map(k => ['vf_' + k, [`${VFILTERS[k].icon} ${VFILTERS[k].nome}`, () => {
         VFilter.debugAll = true; Settings.set('vfilter', k); VFilter.apply();
         note(`filtro ${VFILTERS[k].nome}${k !== 'none' && VFILTERS[k].diff ? ` (no jogo: ${VFilter.how(k).toLowerCase()})` : ''}.`);

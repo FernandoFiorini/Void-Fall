@@ -1944,3 +1944,104 @@ button.danger-solid:hover:not(:disabled) { background: #c23a30; border-color: #f
 @media (max-width: 1480px) { .hub-btn span { display: none; } .hub-btn { padding: 5px 9px; } .heli-pill.here .hp-st { display: none; } }
 .heli-pill .hp-short { display: none; }
 @media (max-width: 1340px) { .heli-pill .hp-st { display: none; } .heli-pill .hp-short { display: inline; } .heli-pill .hp-gl { display: none; } .heli-pill { padding: 3px 8px; } .hub-btns { gap: 4px; } .hub-btn { padding: 5px 7px; } }
+
+/* =====================================================================================
+   MODO CELULAR (celular deitado) · js/mobile.js liga body.m. O computador não muda.
+   ===================================================================================== */
+.mmenu-btn, .mmenu, .rotate { display: none; }
+body.m { font-size: 13px; display: flex; flex-direction: column; overflow: hidden; }
+/* desfaz o empilhamento das telas estreitas (max-width: 900px): no celular deitado é grade, sem rolar a página */
+body.m .layout { display: grid; }
+body.m .left { overflow: hidden; margin: 0; container-type: size; }
+body.m .stage { height: min(100cqw / 2.4, 100cqh - var(--below)); }
+body.m .stage canvas { width: auto; height: 100%; }
+body.m .strip { grid-template-rows: minmax(0, 1fr); }
+body.m .strip .card { overflow-y: auto; }
+/* topo: só recursos, selo do resgate/evento e o ☰ */
+body.m header { padding: 3px 8px; gap: 6px; flex-wrap: nowrap; padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); }
+body.m header h1 { font-size: 0; }
+body.m header h1::first-letter { font-size: 17px; }
+body.m .diff-chip { display: none; }
+body.m .resources { flex-wrap: nowrap; gap: 4px; overflow: hidden; min-width: 0; }
+body.m .res { padding: 2px 6px; }
+body.m .res .val { font-size: 13px; }
+body.m .res .rate { display: none; }
+body.m .heli-pill, body.m .season-pill { font-size: 11px; padding: 2px 8px; flex: none; }
+body.m .heli-pill .hp-name, body.m .heli-pill .hp-st, body.m .heli-pill .hp-gl { display: none; }
+body.m .heli-pill .hp-short { display: inline; }
+body.m .season-pill .sp-name { display: none; }
+body.m .mmenu-btn { display: block; margin-left: auto; flex: none; min-width: 44px; min-height: 34px; padding: 0 12px; font-size: 19px; border-radius: 9px; }
+/* painel do ☰ */
+body.m .mmenu { position: fixed; top: 40px; right: max(8px, env(safe-area-inset-right, 0px)); z-index: 60; display: none; gap: 8px; padding: 10px; width: min(300px, 90vw);
+  max-height: calc(100% - 50px); overflow-y: auto; background: #121512; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6); }
+body.m .mmenu.open { display: grid; }
+body.m .mmenu .hub-btns { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+body.m .mmenu .hub-btn { justify-content: flex-start; min-height: 44px; padding: 8px 10px; }
+body.m .mmenu .hub-btn span { display: inline; }
+body.m .mmenu .audio-ctl { margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+body.m .mmenu .audio-ctl button { min-height: 44px; }
+body.m .mmenu-fs { min-height: 44px; }
+
+/* corpo: cenário e botões à esquerda, painel estreito à direita */
+body.m .layout { grid-template-columns: minmax(0, 1fr) min(36vw, 330px); gap: 6px; padding: 4px 6px 6px; padding-left: max(6px, env(safe-area-inset-left, 0px)); padding-right: max(6px, env(safe-area-inset-right, 0px)); }
+body.m .left { --below: 92px; gap: 5px; }
+body.m .stage canvas { border-radius: 6px; }
+body.m .quick { gap: 5px; flex-wrap: nowrap; }
+body.m .quick button { min-width: 0; padding: 0 8px; min-height: 38px; font-size: 12px; }
+body.m .quick #btn-scavenge { flex: 2; }
+body.m .strip { grid-template-columns: 1fr 1.3fr; gap: 5px; }
+body.m .strip .card:last-child { grid-column: auto; }
+body.m .strip .card:last-child { display: none; }   /* o registro de eventos fica de fora no celular */
+body.m .strip .card { padding: 5px 8px; font-size: 12px; }
+
+/* abas: trilho de ícones na lateral do painel */
+body.m .side { flex-direction: row; border-radius: 8px; }
+body.m .side > .tabs { display: flex; flex-direction: column; gap: 3px; padding: 4px 3px; width: 46px; flex: none; border-bottom: 0; border-right: 1px solid var(--border); overflow-y: auto; }
+body.m .side > .tabs .tab { min-height: 40px; padding: 0; border-radius: 8px; border: 1px solid #2a312a; display: grid; place-items: center; font-size: 19px; }
+body.m .side > .tabs .tab .tab-name, body.m .side > .tabs .tab .hk { display: none; }
+body.m .side > .tabs .tab.active { margin: 0; padding: 0; box-shadow: inset 3px 0 0 var(--accent); }
+body.m .side > .tabs .tab.active::before { display: none; }
+body.m .side > .tabs .tab .badge { position: absolute; top: 1px; right: 1px; font-size: 9px; min-width: 14px; padding: 0 3px; line-height: 14px; }
+body.m .panes { padding: 6px 8px; min-width: 0; }
+
+/* horda: o painel recolhe; armas e habilidades numa coluna à direita, no polegar */
+body.m.in-horde .layout { grid-template-columns: minmax(0, 1fr) 104px; }
+body.m.in-horde .side { visibility: hidden; }
+body.m.in-horde .left { --below: 44px; }
+body.m.in-horde .strip { display: none; }
+body.m.in-horde .weapon-bar { position: fixed; z-index: 30; top: 44px; right: max(6px, env(safe-area-inset-right, 0px)); left: auto; bottom: auto; transform: none;
+  width: 104px; max-width: none; flex-direction: column; align-items: stretch; gap: 5px; }
+body.m.in-horde .wslot { justify-content: center; min-height: 40px; padding: 4px 6px; font-size: 12px; opacity: 0.85; }
+body.m.in-horde .wslot.active { transform: none; opacity: 1; box-shadow: inset 0 0 0 2px #ffd070; }
+body.m.in-horde .wslot .wicon { font-size: 17px; }
+body.m.in-horde .wslot .wname { display: none; }
+body.m.in-horde .wslot.empty { display: none; }
+body.m.in-horde .skill-hud { position: fixed; left: auto !important; top: auto !important; right: max(6px, env(safe-area-inset-right, 0px)); bottom: max(8px, env(safe-area-inset-bottom, 0px));
+  transform: none; width: 104px; flex-direction: row; justify-content: space-around; align-items: center; }
+body.m.in-horde .sh-row { flex-direction: column; align-items: center; gap: 6px; }
+body.m.in-horde .sh-btn { width: 48px; height: 48px; }
+body.m.in-horde .sh-sup { width: 52px; height: 52px; }
+body.m .sh-key, body.m .wslot .wkey { display: none; }
+
+/* janelas: ocupam quase a tela toda */
+body.m .dialog-box, body.m .dialog-box.wide { width: calc(100vw - 16px); max-width: none; max-height: calc(100% - 12px); }
+
+/* celular em pé: aviso para girar (o jogo continua por baixo) */
+@media (orientation: portrait) {
+  body.m .rotate { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; align-content: center; gap: 14px; padding: 32px; text-align: center;
+    background: radial-gradient(circle at 50% 40%, #1c2a16, var(--bg) 70%); }
+  body.m .rotate b { font-size: 24px; color: var(--accent); }
+  body.m .rotate span { color: var(--muted); }
+  body.m .rotate .rot-ic { font-size: 64px; display: inline-block; animation: rotTurn 2.4s ease-in-out infinite; }
+}
+@keyframes rotTurn { 0%, 30% { transform: rotate(0deg); } 55%, 85% { transform: rotate(-90deg); } 100% { transform: rotate(0deg); } }
+@media (prefers-reduced-motion: reduce) { body.m .rotate .rot-ic { animation: none; } }
+body.m .mmenu .mmenu-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px 0 0; margin: 0; border-top: 1px solid var(--border); background: none; }
+body.m .mmenu .mmenu-foot button { min-height: 40px; }
+body.m .mmenu .mmenu-foot #btn-keys { display: none; }
+body.m .mmenu .mmenu-foot #save-status, body.m .mmenu .mmenu-foot .version { grid-column: span 2; font-size: 11px; color: var(--muted); text-align: center; }
+body.m .side > .tabs .tab[hidden] { display: none; }
+body.m .side > .tabs { scrollbar-width: none; }
+body.m .side > .tabs::-webkit-scrollbar { display: none; }
+body.m.in-horde .weapon-bar { top: 50px; }
+body.m .wslot .wtag, body.m .wslot .hk { display: none; }

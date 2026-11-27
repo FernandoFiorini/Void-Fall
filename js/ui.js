@@ -261,6 +261,9 @@ function evacRemind(n, preview) {
     btn: 'Ver evacuação', onBtn: () => openTab('evacuacao'), time: 10000 });
 }
 
+// a onda n passou do teto de zumbis (a horda se concentra)
+const atCap = n => rawWaveSize(n) > WAVE_CAP;
+
 // Uma vez por abrigo: a primeira onda acima do teto avisa que a horda parou de crescer em número e começou a se concentrar
 function capNotice(n, preview) {
   if (!preview && (S.capShown || simulating || (typeof document !== 'undefined' && document.hidden))) return;
@@ -512,6 +515,7 @@ function render() {
   $('tb-loja').textContent = `💵 ${S.meta.cash}`;
   $('tb-caps').textContent = `🏷️ ${(S.meta.champ && S.meta.champ.caps) || 0}`;
   // selo do evento sazonal (season.js): só aparece durante o evento
+  Mobile.sync();   // celular: na horda o painel recolhe e as armas viram coluna
   // resgate (heli.js): a meta da cidade, sempre à vista
   const heliEl = $('heli-pill'), hpl = Heli.pill();
   if (heliEl && heliEl.dataset.k !== hpl.html) { heliEl.dataset.k = hpl.html; heliEl.innerHTML = hpl.html; heliEl.className = `heli-pill ${hpl.cls}`; heliEl.title = hpl.tip || ''; heliEl.hidden = !hpl.html; }

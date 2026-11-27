@@ -2,6 +2,7 @@
 
 // Ao abrir: menu principal (Continuar, Carregar, Novo jogo). Trocar de save recarrega a página direto no espaço escolhido.
 function boot() {
+  Mobile.init();   // celular deitado: layout compacto (body.m)
   counter();
   Slots.migrate();
   Podium.sync();   // posição no ranking do Hall da Fama (skins de pódio e título)

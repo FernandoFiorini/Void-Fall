@@ -2960,7 +2960,7 @@ const Scene = (() => {
 
     ctx.textAlign = 'right'; ctx.font = 'bold 8px sans-serif';
     if (Hd.active) {
-      ctx.fillStyle = '#ffd070'; ctx.fillText('🎯 Mire e clique para atirar · (Q) (W) (E) trocam de arma', W - 6, 14);
+      ctx.fillStyle = '#ffd070'; ctx.fillText(Mobile.on() ? '🎯 Toque nos zumbis para atirar · armas na coluna ao lado' : '🎯 Mire e clique para atirar · (Q) (W) (E) trocam de arma', W - 6, 14);
     }
   }
 
