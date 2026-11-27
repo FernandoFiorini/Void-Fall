@@ -39,7 +39,10 @@ const Mobile = (() => {
     const toggleFs = () => { try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); } catch (e) { /* sem tela cheia */ } };
     const fsBtn = (cls, on, off) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.dataset.on = on; b.dataset.off = off; b.onclick = e => { e.stopPropagation(); toggleFs(); }; fsBtns.push(b); return b; };
     if (canFs) {
-      panel.appendChild(fsBtn('mmenu-fs', '⛶ Tela cheia', '⤡ Sair da tela cheia'));
+      // no jogo: ícone no topo, ao lado do pausar (instalado como app ele some: já abre em tela cheia)
+      const top = fsBtn('mfs-btn', '⛶', '⤡');
+      top.title = 'Tela cheia';
+      header.appendChild(top);
       const mm = document.getElementById('main-menu');
       if (mm) mm.appendChild(fsBtn('m-fs-menu', '⛶ Tela cheia', '⤡ Sair'));
       document.addEventListener('fullscreenchange', fsLabel);
@@ -55,6 +58,8 @@ const Mobile = (() => {
     pz.id = 'btn-mpause'; pz.className = 'mpause-btn'; pz.type = 'button'; pz.textContent = '⏸'; pz.setAttribute('aria-label', 'Pausar');
     pz.onclick = e => { e.stopPropagation(); if (typeof togglePause === 'function') togglePause(); sync(); };
     header.appendChild(pz);
+    const topFs = header.querySelector('.mfs-btn');
+    if (topFs) header.appendChild(topFs);   // ordem no topo: pausar, tela cheia, ☰
     header.appendChild(btn);
     document.body.appendChild(panel);
     btn.onclick = e => { e.stopPropagation(); panel.classList.toggle('open'); };
@@ -102,6 +107,11 @@ const Mobile = (() => {
     const dx = document.querySelector('#dialog .m-x'), mx = document.querySelector('#modal .m-x'), mc = document.getElementById('modal-cancel');
     if (dx) dx.hidden = !(typeof dlg !== 'undefined' && dlg && dlg.canCancel);
     if (mx) mx.hidden = !(mc && mc.style.display !== 'none');
+    // com o ✕ em cima, o "Fechar"/"Cancelar" de baixo sai (botões com outro texto, como "Esperar mais um pouco", ficam)
+    const generic = b => b && /^(fechar|cancelar)$/i.test(b.textContent.trim());
+    const dc = document.querySelector('#dialog-actions [data-btn="-1"]');
+    if (dc) dc.classList.toggle('m-dup', !!(dx && !dx.hidden && generic(dc)));
+    if (mc) mc.classList.toggle('m-dup', !!(mx && !mx.hidden && generic(mc)));
     if (typeof S === 'undefined' || !S || !S.horde) return;
     const pz = document.getElementById('btn-mpause');
     if (pz && typeof paused !== 'undefined') { const t = paused ? '▶' : '⏸'; if (pz.textContent !== t) { pz.textContent = t; pz.setAttribute('aria-label', paused ? 'Continuar' : 'Pausar'); pz.classList.toggle('on', paused); } }

@@ -2116,3 +2116,13 @@ body.m .lw-row > button { flex: 1 1 100%; min-height: 36px; }
 body.m .lw-slots { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; margin-top: 4px; }
 body.m .lw-slots-label { display: none; }
 body.m .lw-slots button { min-height: 34px; min-width: 38px; padding: 0 6px; }
+/* o botão de tela cheia do menu fica só na tela inicial (nas outras telas ele cobria o canto da caixa) */
+body.m .main-menu:not(.at-home) .m-fs-menu { display: none; }
+body.m .m-dup { display: none !important; }
+body.m .modal-actions:not(:has(> :not(.m-dup))) { display: none; }   /* a barra de baixo some se só tinha o "Fechar" */
+/* tela cheia no topo do jogo, entre o pausar e o ☰ */
+.mfs-btn { display: none; }
+body.m .mfs-btn { display: block; flex: none; min-width: 44px; min-height: 34px; padding: 0 10px; font-size: 17px; border-radius: 9px; }
+/* instalado como app (fase 4) o jogo já abre em tela cheia: os botões de tela cheia somem */
+@media (display-mode: standalone), (display-mode: fullscreen) { body.m .mfs-btn, body.m .m-fs-menu { display: none; } }
+body.m .mfs-btn + .mmenu-btn { margin-left: 0; }

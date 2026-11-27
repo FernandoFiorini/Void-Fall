@@ -7,7 +7,7 @@
 const Tooltip = (() => {
   if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return { convert() {}, hide() {} };   // bot e testes no Node
   const DELAY = 280;
-  let el = null, cur = null, timer = 0, lx = 0, ly = 0;
+  let el = null, cur = null, timer = 0, lx = 0, ly = 0, touch = false;   // touch: dica aberta pelo toque longo
 
   // move o title para data-tip (mantém um aria-label para leitores de tela, se o elemento não tiver texto)
   function convert(node) {
@@ -33,6 +33,16 @@ const Tooltip = (() => {
   function place() {
     if (!el || el.hidden) return;
     const pad = 12, w = el.offsetWidth, h = el.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+    if (touch) {   // longe do dedo: acima, senão embaixo, senão ao lado (do lado com mais espaço)
+      const gap = 60, clampX = x => Math.max(8, Math.min(vw - w - 8, x)), clampY = y => Math.max(8, Math.min(vh - h - 8, y));
+      let x = clampX(lx - w / 2), y = ly - gap - h;
+      if (y < 8) {
+        y = ly + gap;
+        if (y + h > vh - 8) { y = clampY(ly - h / 2); x = lx > vw / 2 ? Math.max(8, lx - gap - w) : Math.min(vw - w - 8, lx + gap); }
+      }
+      el.style.left = `${x}px`; el.style.top = `${y}px`;
+      return;
+    }
     let x = lx + 14, y = ly + 18;
     if (x + w + pad > vw) x = Math.max(pad, lx - w - 12);
     if (y + h + pad > vh) y = Math.max(pad, ly - h - 12);
@@ -46,7 +56,7 @@ const Tooltip = (() => {
     b.hidden = false; b.classList.remove('in'); void b.offsetWidth; b.classList.add('in');
     place();
   }
-  function hide() { clearTimeout(timer); cur = null; if (el) el.hidden = true; }
+  function hide() { clearTimeout(timer); cur = null; touch = false; if (el) el.hidden = true; }
 
   // acha o elemento com dica embaixo do ponteiro (funciona também em botões desativados)
   function under(x, y) {
@@ -55,6 +65,7 @@ const Tooltip = (() => {
   }
   function move(e) {
     if (e.pointerType === 'touch') return;
+    touch = false;
     lx = e.clientX; ly = e.clientY;
     const t = under(lx, ly);
     if (t !== cur) {
@@ -88,7 +99,7 @@ const Tooltip = (() => {
       if (!t) return;
       lpT = setTimeout(() => {
         if (!document.body.contains(t)) return;
-        cur = t; lx = lpX; ly = lpY - 70;   // a dica aparece acima do dedo
+        cur = t; lx = lpX; ly = lpY; touch = true;   // place() põe a dica longe do dedo
         show(t); lpShown = Date.now();
         if (navigator.vibrate) try { navigator.vibrate(12); } catch (x) { /* sem vibração */ }
       }, 450);
