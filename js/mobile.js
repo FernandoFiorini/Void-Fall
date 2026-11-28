@@ -148,6 +148,14 @@ const Mobile = (() => {
       chamas: { fire: 22, gap: 110 },                  // chiado contínuo enquanto segura
       granadas: { fire: 20, boom: [70, 30, 40] },
       bazuca: { fire: [50, 20, 30], boom: [180, 40, 120, 40, 90, 30, 50] },
+      revolver: { fire: 28 },
+      pregadeira: { fire: 8, gap: 120 },
+      besta: { fire: [30, 30, 12] },                   // corda soltando
+      arpao: { fire: [40, 40, 60] },                   // disparo e o tranco da corda
+      escopeta: { fire: 50 },
+      fuzil: { fire: [16, 50, 16, 50, 16] },           // rajada de 3
+      metralhadora: { fire: 14, gap: 60 },
+      rifle50: { fire: [90, 30, 40] },
     };
     const gunT = {};
     const gun = (k, which) => {

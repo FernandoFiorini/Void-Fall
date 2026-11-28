@@ -1,6 +1,6 @@
 'use strict';
 
-const VERSION = '2.02.000';
+const VERSION = '2.03.000';
 const SAVE_KEY = 'ultimoAbrigo.v1';   // save único das versões até a 1.06 (migrado para o espaço 1)
 const SLOT_COUNT = 3;                 // espaços de salvamento
 const REPO_URL = 'https://github.com/FernandoFiorini/Void-Fall';
@@ -14,6 +14,9 @@ const BUG_REPORT = { web3formsKey: 'ab5dc17c-c94b-4499-b148-6cc9f63da1e9' };
 // ex.: 'voidfall' para voidfall.goatcounter.com. Vazio: sem contador. Nunca conta rodando localmente.
 const GOATCOUNTER = 'voidzao157';
 const OFFLINE_MAX = 8 * 3600;      // produção offline: no máximo isso (segundos) de produção; o tempo além disso se perde, para o jogador voltar
+// o limite cresce com o progresso (offlineMax, em simulation.js): no começo, ficar horas fora não pode render a cidade inteira.
+// 15 min na onda 1 + 12 min por onda vencida, até OFFLINE_MAX. Numa cidade nova conta pelo menos 10 ondas por cidade concluída
+const OFFLINE_BASE = 15 * 60, OFFLINE_PER_WAVE = 12 * 60;
 const OFFLINE_YIELD = 0.5;          // fração da produção normal que o abrigo rende offline
 const RETURN_NOTICE = 300;          // ausência mínima (segundos) para mostrar o aviso de retorno com o que foi progredido
 // (intervalo entre hordas e consumo de comida dependem da dificuldade: veja DIFFS)
@@ -174,6 +177,20 @@ const ZTYPES = {
     spit: { range: 110, cd: 1.4, dmg: 2, count: 5, proj: 'molotov' }
   },
 
+  // ---------- elite (cada um pede um tipo de arma; combat.js) ----------
+  // zigzag: corre em zigue-zague · hop: pula metade do campo (at: distância do muro onde agacha) · swarm: chega em bando
+  // shield: escudo que bloqueia balas comuns até chegar a essa distância do muro (virote, fogo e explosão passam)
+  // push: empurra os zumbis da frente · onDeath 'gas': nuvem de gás que cansa os guardas, se morrer perto do muro
+  // regen: volta a se curar depois de 'wait' segundos sem dano · armor 'heavy': colete no corpo todo
+  batedor: { nome: 'Batedor', hp: 1.2, speed: 30, scale: 0.9, dmg: 2, hits: 2, loot: 2, zigzag: true },
+  saltinho: { nome: 'Saltador menor', hp: 2.5, speed: 12, scale: 1.1, dmg: 4, hits: 2, loot: 3, hop: { at: 150, crouch: 0.7, air: 0.6, land: 30 } },
+  rastejante: { nome: 'Rastejante', hp: 0.35, speed: 21, scale: 0.6, dmg: 1, hits: 1, loot: 0.4, swarm: true },
+  escudeiro: { nome: 'Escudeiro', hp: 3, speed: 9, scale: 1.1, dmg: 3, hits: 3, loot: 6, shield: 45, off: 1.6 },
+  carniceiro: { nome: 'Carniceiro', hp: 12, speed: 7, scale: 1.75, dmg: 7, hits: 3, loot: 12, push: true },
+  gasoso: { nome: 'Portador de gás', hp: 2.5, speed: 10, scale: 1.15, dmg: 2.5, hits: 2, loot: 4, onDeath: 'gas' },
+  regenerador: { nome: 'Regenerador', hp: 5, speed: 9, scale: 1.15, dmg: 3, hits: 2, loot: 6, regen: { wait: 2.5, rate: 0.15 }, off: 1.4 },
+  colete: { nome: 'Soldado de colete', hp: 5, speed: 9, scale: 1.1, dmg: 3.5, hits: 3, loot: 8, armor: 'heavy' },
+
   // ---------- chefes (lógica em bosses.js) ----------
   // ai: comportamento · wave: onda a partir da qual pode aparecer · hits: ataques no muro até o grupo dar conta dele
   // leak: dano no muro quando a onda é resolvida de uma vez (offline) · off: vida extra no offline (fases, armadura)
@@ -319,6 +336,8 @@ function bossCount(n, diff = S.diff) {
 }
 // Armadura: chance de guardas e torres acertarem a cabeça; no progresso offline o blindado vale por ARMOR_OFFLINE zumbis
 const ARMOR_HEAD = { guard: 0.2, tower: 0.3 }, ARMOR_BLAST = 0.5, ARMOR_OFFLINE = 3;
+// Marcado (variante dourada): a partir da onda GOLD.wave, essa chance de um zumbi comum vir dourado, com GOLD.hp × a vida e GOLD.loot × o saque
+const GOLD = { wave: 15, chance: 0.04, hp: 3, loot: 3 };
 // Efeito de quem morre gritando (haste) ou soltando esporos (harden): alcance, multiplicador e limite de acúmulo
 const ZBUFF = { haste: { r: 60, mult: 1.3, max: 2 }, harden: { r: 45, mult: 1.3, max: 3 } };
 const WARN_TIME = 10;   // segundos de alarme e contagem regressiva antes de uma onda perigosa
@@ -346,6 +365,10 @@ const DIFFS = {
   },
   pesadelo: {
     nome: 'Pesadelo', icon: '☣️', color: '#b04ad0', count: 1.05, grow: 1.23, hp: 1.1, hpGrow: 0.11, dmg: 1.25, speed: 1.2, early: 1, interval: 70, food: 0.17, prod: 0.8, hope: 2.2, bossCash: 10, risk: 1.6, loot: 1.65, dayOnly: true, recruitDay: 2, scav: [4, 4],
+    // pressão que dá para ler e responder (combat.js): elite: inimigos elite +early ondas antes e ×mult · ranged: cuspidores e
+    // arremessadores idem · peak: a cada 'every' ondas uma noite pesada (elite ×elite, +1 Carniceiro) e depois 'relief' ondas de
+    // alívio (horda ×size) · ammoUse: munição gasta pelas armas do líder
+    elite: { early: 2, mult: 1.5 }, ranged: { early: 2, mult: 1.5 }, peak: { every: 5, elite: 2, relief: 1, size: 0.85 }, ammoUse: 1.35,
     desc: 'Só para veteranos. Cada noite pode ser a última.'
   },
   // permadeath: se o abrigo cair, o save é apagado
@@ -358,6 +381,7 @@ const DIFFS = {
     // começo brutal que vai aliviando: as primeiras noites vêm com +surge de zumbis e +surgeHp de vida (somem pela metade a cada
     // ~surgeTau×0,7 ondas), sem o alívio das primeiras ondas (ramp0: vida mínima no começo) e com um primeiro dia mais longo para planejar
     surge: 0.5, surgeHp: 0.3, surgeTau: 5, ramp0: 0.9, firstDay: 120,
+    elite: { early: 3, mult: 1.8 }, ranged: { early: 3, mult: 1.8 }, peak: { every: 5, elite: 2.5, relief: 1, size: 0.85 }, ammoUse: 1.5,
     desc: 'Morte permanente: se o abrigo cair, o save é apagado. Recompensas enormes para quem aguentar.'
   },
 };
@@ -623,39 +647,80 @@ const isFemale = name => { const h = HONORED.find(x => x.nome === name); return 
 // dmg: por projétil · cd: segundos entre tiros · mag: tiros por pente · reload: segundos para recarregar
 // use: 🔫 munição do abrigo gasta por tiro ao recarregar (a pistola não gasta) · range: alcance em pixels além do muro
 // spread: espalhamento em pixels · pierce: zumbis atravessados · radius: área · auto: segurar para atirar · falloff: perde dano com a distância
+// (falloffMin: o mínimo que sobra no fim do alcance) · magnet: o projétil que cai perto de um zumbi (até tantos pixels) acerta ele
 // wave: melhor onda (de todas as cidades) para liberar · cost: preço da compra; cada melhoria custa ×LW_UP_MULT
 const LWEAPONS = {
+  // roles: papéis da arma (selos no cartão da aba Armas, LW_ROLES) · maxLvl: nível máximo (padrão LW_MAX_LVL) · grow: dano por nível (padrão 0.25)
+  // headMult: tiro na cabeça vale isso × o dano (padrão BODY_ZONES) · ammoRes: recurso gasto ao recarregar (padrão munição)
+  // slow: segundos de lentidão no zumbi atingido · pin: segundos preso no lugar · armorPierce: fura armadura e escudo
+  // pierceAll: atravessa a fila inteira · knock: empurra os atingidos para trás · burst: balas por clique (rajada)
+  // heat: sem pente; cada tiro esquenta isso (1 = trava) · cool: quanto esfria por segundo · lock: segundos travada
   pistola: {
-    nome: 'Pistola', icon: '🔫', type: 'bullet', dmg: 0.35, cd: 0.3, mag: 5, reload: 1.5, use: 0, range: 120, spread: 0, wave: 1,
-    cost: { sucata: 60 }, desc: 'Fraca, mas nunca gasta munição do abrigo. 5 tiros por pente.'
+    nome: 'Pistola', icon: '🔫', type: 'bullet', dmg: 0.35, cd: 0.3, mag: 5, reload: 1.5, use: 0, range: 120, spread: 0, wave: 1, maxLvl: 3, grow: 0.12,
+    roles: ['res'], cost: { sucata: 60 }, desc: 'Fraca, mas nunca gasta munição do abrigo: a reserva para quando a munição acaba. Sobe só até o nível 3.'
+  },
+  revolver: {
+    nome: 'Revólver', icon: '🤠', type: 'bullet', dmg: 0.75, cd: 0.5, mag: 6, reload: 2.2, use: 0.17, range: 140, spread: 0, headMult: 2.5, wave: 3,
+    roles: ['one', 'head'], cost: { sucata: 100 }, desc: 'Seis tiros pesados. Tiro na cabeça vale ×2,5 o dano. Gasta só 1 🔫 por tambor.'
   },
   espingarda: {
-    nome: 'Espingarda', icon: '💥', type: 'bullet', dmg: 0.3, cd: 0.75, mag: 2, reload: 2, use: 2, range: 70, pellets: 5, spread: 9, falloff: true, wave: 4,
-    cost: { sucata: 150 }, desc: 'Cinco projéteis em leque, de cano duplo. Devastadora colada no muro, inútil de longe.'
+    nome: 'Espingarda', icon: '💥', type: 'bullet', dmg: 0.3, cd: 0.75, mag: 2, reload: 1.8, use: 2, range: 90, pellets: 7, spread: 16, magnet: 9, falloff: true, falloffMin: 0.4, wave: 4,
+    roles: ['group', 'wall'], cost: { sucata: 150 }, desc: 'Sete chumbos num leque bem aberto, de cano duplo: cada chumbo pega o zumbi mais perto de onde cai. A arma dos grupos colados no muro; de longe, perde força.'
+  },
+  pregadeira: {
+    nome: 'Pregadeira', icon: '📌', type: 'bullet', dmg: 0.28, cd: 0.2, mag: 12, reload: 2, use: 0.5, ammoRes: 'sucata', range: 110, spread: 2.5, magnet: 3, slow: 3, wave: 5,
+    roles: ['ctrl', 'group'], cost: { sucata: 180 }, desc: 'Dispara pregos usando 🔩 sucata, não munição. Cada prego deixa o zumbi 35% mais lento por 3 s.'
   },
   rifle: {
-    nome: 'Rifle de caça', icon: '🎯', type: 'bullet', dmg: 1.35, cd: 1.6, mag: 5, reload: 2.6, use: 3, range: 270, pierce: 2, spread: 0, wave: 6,
-    cost: { sucata: 250, municao: 40 }, desc: 'Tiro pesado e de longo alcance que atravessa os zumbis em fila.'
+    nome: 'Rifle de caça', icon: '🎯', type: 'bullet', dmg: 1.35, cd: 1.95, mag: 5, reload: 2.9, use: 3, range: 196, rangeGrow: 0.03, pierce: 1, spread: 0, wave: 6,
+    roles: ['one'], cost: { sucata: 250, municao: 40 }, desc: 'Tiro pesado de meio-campo que atravessa o zumbi da frente e pega o de trás.'
+  },
+  besta: {
+    nome: 'Besta', icon: '🏹', type: 'bullet', dmg: 1.9, cd: 0.4, mag: 1, reload: 1.5, use: 0, range: 200, spread: 0, armorPierce: true, wave: 8,
+    roles: ['armor', 'one'], cost: { sucata: 300, municao: 20 }, desc: 'Um virote por vez, que fura armadura e escudo: blindados e escudeiros sentem o tiro inteiro. Não gasta munição (os virotes são recolhidos).'
   },
   smg: {
-    nome: 'Submetralhadora', icon: '🔥', type: 'bullet', dmg: 0.18, cd: 0.09, mag: 30, reload: 2.2, use: 0.5, range: 110, spread: 5, auto: true, wave: 9,
-    cost: { sucata: 400, municao: 80 }, desc: 'Segure o clique para despejar balas. Pouco dano por tiro e pente que acaba rápido.'
+    nome: 'Submetralhadora', icon: '🔥', type: 'bullet', dmg: 0.27, cd: 0.09, mag: 30, reload: 2, use: 0.35, range: 120, spread: 3.5, magnet: 4, auto: true, wave: 9,
+    roles: ['group'], cost: { sucata: 400, municao: 80 }, desc: 'Segure para despejar balas: a que mais derruba zumbis por segundo enquanto o pente dura. Pouco dano por bala.'
+  },
+  arpao: {
+    nome: 'Arpão', icon: '🪝', type: 'bullet', dmg: 1.4, cd: 0.5, mag: 1, reload: 2.6, use: 2, range: 180, spread: 0, pin: 2, magnet: 4, wave: 11,
+    roles: ['ctrl', 'boss'], cost: { sucata: 600, municao: 60 }, desc: 'Crava um arpão e prende o zumbi no lugar por 2 s (chefes: 1,2 s). Interrompe o salto e a rolagem dos chefes e o pulo do Saltador menor.'
   },
   granadas: {
     nome: 'Lança-granadas', icon: '💣', type: 'grenade', dmg: 1, cd: 1, mag: 2, reload: 4, use: 0, special: 'grenade', range: 200, radius: 22, wave: 12,
-    cost: { sucata: 700, municao: 120 }, desc: 'Explode onde você mirar e fere todos em volta. Só 2 granadas por carga, recarga lenta e granadas raras.'
+    roles: ['group', 'armor'], cost: { sucata: 700, municao: 120 }, desc: 'Explode onde você mirar e fere todos em volta. Só 2 granadas por carga, recarga lenta e granadas raras.'
+  },
+  escopeta: {
+    nome: 'Escopeta de tambor', icon: '🧨', type: 'bullet', dmg: 0.32, cd: 0.42, mag: 8, reload: 3.2, use: 2, range: 100, pellets: 8, spread: 13, magnet: 9, falloff: true, falloffMin: 0.45, knock: 9, wave: 15,
+    roles: ['group', 'wall'], cost: { sucata: 900, municao: 150 }, desc: 'A espingarda grande: tambor de 8 tiros e leque de 8 chumbos que pegam grupos e empurram os atingidos para trás.'
   },
   chamas: {
     nome: 'Lança-chamas', icon: '🌋', type: 'flame', dmg: 1, cd: 0.12, mag: 40, reload: 3, use: 0, special: 'fuel', range: 50, radius: 16, burn: 3, auto: true, wave: 16,
-    cost: { sucata: 1200, municao: 200 }, desc: 'Segure para incendiar uma área perto do muro. Cada tanque de combustível enche o lança-chamas, e combustível é raro.'
+    roles: ['wall', 'group'], cost: { sucata: 1200, municao: 200 }, desc: 'Segure para incendiar uma área perto do muro. Cada tanque de combustível enche o lança-chamas, e combustível é raro.'
+  },
+  fuzil: {
+    nome: 'Fuzil de assalto', icon: '🎖️', type: 'bullet', dmg: 0.62, cd: 0.5, mag: 30, reload: 2.4, use: 0.4, range: 190, spread: 2, magnet: 3, burst: 3, wave: 18,
+    roles: ['one', 'group'], cost: { sucata: 1500, municao: 250 }, desc: 'Cada clique dispara uma rajada de 3 balas. Bom alcance e bom volume.'
+  },
+  metralhadora: {
+    nome: 'Metralhadora pesada', icon: '💢', type: 'bullet', dmg: 0.5, cd: 0.07, mag: 0, reload: 0, use: 0.3, range: 170, spread: 4, magnet: 4, auto: true, heat: 0.045, cool: 0.24, lock: 5, wave: 20,
+    roles: ['group'], cost: { sucata: 2500, municao: 400 }, desc: 'Não tem pente: esquenta enquanto atira e esfria quando para. Passou do limite (cerca de 22 tiros seguidos), trava por 5 s; esfria em uns 4 s. Gasta 🔫 a cada tiro.'
+  },
+  rifle50: {
+    nome: 'Rifle .50', icon: '🔭', type: 'bullet', dmg: 2.5, cd: 1.2, mag: 3, reload: 4.5, use: 8, range: 300, spread: 0, pierceAll: true, armorPierce: true, wave: 22,
+    roles: ['one', 'armor'], cost: { sucata: 3500, municao: 500 }, desc: 'Um tiro que atravessa a fila (até 5 zumbis, perdendo um pouco de força em cada um), blindados e escudos inclusive, e alcança o campo todo. Recarga lenta e munição cara.'
   },
   // special: não usa a munição do abrigo, e sim munição especial (raríssima: veja SPECIAL_AMMO)
   bazuca: {
     nome: 'Bazuca', icon: '🚀', type: 'rocket', dmg: 0, cd: 1, mag: 1, reload: 8, use: 0, special: 'rocket', range: 230, radius: 36, wave: 25, bosses: 5,
+    roles: ['boss', 'group'],
     cost: { sucata: 5000, municao: 600, remedio: 10 }, desc: 'Um único foguete e recarga muito lenta. Mata qualquer zumbi comum da área e tira 40% da vida de um chefe (até de um blindado). Guarde para os chefes.'
   },
 };
 const LW_MAX_LVL = 5, LW_UP_MULT = 1.7;
+// papéis das armas: selo do cartão na aba Armas
+const LW_ROLES = { res: '🎒 reserva grátis', one: '🎯 alvo único', head: '💀 cabeça', group: '👥 grupo', wall: '🧱 colado no muro', armor: '🛡️ blindados', ctrl: '🪢 controle', boss: '👹 chefes' };
 // Dano por parte do corpo nas armas de bala do líder (pistola, espingarda, rifle, submetralhadora).
 // head: fração do boneco, a partir do topo, que conta como cabeça (40% ampliados em 15%) · legs: fração de baixo que conta como perna
 // Visual do muro conforme o nível (scene.js, drawWall): lvl = nível mínimo do Muro reforçado

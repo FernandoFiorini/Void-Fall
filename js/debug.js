@@ -498,8 +498,8 @@ const Debug = (() => {
         todas: ['⭐ Todas no nível máximo', () => { Weapons.dbgMaxAll(); note('todas as armas no nível máximo, com munição especial cheia.'); }, 'com munição especial cheia'],
       }],
       ['Equipar (nível máximo, no espaço atual)', Object.fromEntries(Object.keys(LWEAPONS).map(k => ['lw_' + k, [`${LWEAPONS[k].icon} ${LWEAPONS[k].nome}`, () => {
-        Weapons.dbgGive(k); note(`${LWEAPONS[k].nome} (nível ${LW_MAX_LVL}) equipada no espaço atual.`);
-      }, `nível ${LW_MAX_LVL}, pente cheio`]]))],
+        Weapons.dbgGive(k); note(`${LWEAPONS[k].nome} (nível ${Weapons.maxLvl(k)}) equipada no espaço atual.`);
+      }, `nível ${Weapons.maxLvl(k)}, pente cheio`]]))],
     ]],
     ['herois', '⭐ Heróis', [
       ['Herói em campo', {

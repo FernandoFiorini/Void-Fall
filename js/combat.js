@@ -1,23 +1,43 @@
 'use strict';
 
-const WAVE_SPECIAL = ['tanque', 'cuspidor', 'explosivo', 'arremessador', 'uivador', 'hospedeiro', 'blindado', 'gosma'];
+const WAVE_SPECIAL = ['tanque', 'cuspidor', 'explosivo', 'arremessador', 'uivador', 'hospedeiro', 'blindado', 'gosma',
+  'batedor', 'saltinho', 'escudeiro', 'carniceiro', 'gasoso', 'regenerador', 'colete'];   // (o enxame de rastejantes entra junto, em bando)
+
+// Pesadelo e Apocalipse (DIFFS.peak): a cada 'every' ondas, uma noite pesada; nas 'relief' ondas seguintes, alívio
+const peakNight = n => { const P = D().peak; return !!P && n >= P.every && n % P.every === 0; };
+const reliefNight = n => { const P = D().peak; return !!P && n > P.every && n % P.every > 0 && n % P.every <= P.relief; };
 
 // Quantos zumbis de cada tipo vêm na onda n (sem montar a fila): { tipo: quantidade }
 function waveCounts(n) {
-  const total = waveSize(n), e = n + D().early;
+  const total = Math.round(waveSize(n) * (reliefNight(n) ? D().peak.size : 1)), e = n + D().early;
+  // elite e atiradores de longe chegam mais cedo e em maior número no Pesadelo e no Apocalipse; na noite pesada, elite em dobro
+  const EL = D().elite || { early: 0, mult: 1 }, RG = D().ranged || { early: 0, mult: 1 };
+  const ee = e + EL.early, er = e + RG.early, em = EL.mult * (peakNight(n) ? D().peak.elite : 1);
+  const el = v => Math.round(v * em), rg = v => Math.round(v * RG.mult);
   const c = {
     chefe: bossCount(n),   // tabela por dificuldade (BOSS_SCALE, em config.js)
     tanque: e >= 4 ? Math.floor((e - 1) / 3) : 0,
-    cuspidor: e >= 6 ? Math.floor((e - 3) / 3) : 0,
+    cuspidor: er >= 6 ? rg(Math.floor((er - 3) / 3)) : 0,
     explosivo: e >= 8 ? Math.floor((e - 5) / 3) : 0,
     corredor: e >= 3 ? Math.floor(total * (0.25 + 0.03 * D().early)) : 0,
-    arremessador: e >= 5 ? Math.floor((e - 1) / 4) : 0,
+    arremessador: er >= 5 ? rg(Math.floor((er - 1) / 4)) : 0,
     uivador: e >= 7 ? Math.floor((e - 3) / 4) : 0,
     hospedeiro: e >= 9 ? Math.floor((e - 5) / 4) : 0,
     blindado: e >= 11 ? Math.floor((e - 8) / 3) : 0,
     gosma: e >= 14 ? Math.floor((e - 10) / 4) : 0,
+    // elite: cada um pede um tipo de arma (o Marcado dourado sai no spawnZombie)
+    batedor: ee >= 7 ? el(Math.floor((ee - 4) / 3)) : 0,
+    saltinho: ee >= 9 ? el(Math.floor((ee - 6) / 4)) : 0,
+    rastejante: ee >= 10 ? el(6 + Math.floor((ee - 10) * 0.8)) : 0,
+    escudeiro: ee >= 12 ? el(Math.floor((ee - 9) / 3)) : 0,
+    carniceiro: (ee >= 12 ? el(Math.floor((ee - 8) / 5)) : 0) + (peakNight(n) && n >= 8 ? 1 : 0),
+    gasoso: ee >= 14 ? el(Math.floor((ee - 11) / 3)) : 0,
+    regenerador: ee >= 16 ? el(Math.floor((ee - 13) / 3)) : 0,
+    colete: ee >= 18 ? el(Math.floor((ee - 15) / 3)) : 0,
   };
-  const specials = c.chefe + WAVE_SPECIAL.reduce((a, t) => a + c[t], 0);
+  const specials = c.chefe + c.rastejante + WAVE_SPECIAL.reduce((a, t) => a + c[t], 0);
+  // com muitos especiais, eles tomam o lugar dos corredores antes de passar do tamanho da horda
+  if (specials + c.corredor > total) c.corredor = Math.max(0, total - specials);
   c.normal = Math.max(0, total - specials - c.corredor);
   return c;
 }
@@ -28,6 +48,8 @@ function waveComposition(n) {
   for (let i = q.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; }
   for (const t of WAVE_SPECIAL)
     for (let i = 0; i < c[t]; i++) q.splice(Math.floor(q.length * (0.3 + Math.random() * 0.7)), 0, t);
+  // o enxame chega todo junto: um bloco seguido na fila (sai de uma vez, em updateHorde)
+  if (c.rastejante) q.splice(Math.floor(q.length * (0.35 + Math.random() * 0.4)), 0, ...Array(c.rastejante).fill('rastejante'));
   for (let i = 0; i < c.chefe; i++) q.push('chefe');
   return q;
 }
@@ -59,6 +81,8 @@ function startWave(quiet) {
   if (!quiet) addLog(`🌙 A noite caiu. Onda ${n}: ${queue.length + (S.horde.rush ? S.horde.rush.length : 0)} ${word} se aproximam!` +
     (queue.some(t => ZTYPES[t].boss) ? ' Algo ENORME vem junto...' : ''), 'warn');
   if (event && !quiet) addLog(`${Endgame.EVENTS[event].icon} NOITE ESPECIAL: ${Endgame.EVENTS[event].nome}! ${Endgame.EVENTS[event].desc}`, 'bad');
+  if (!quiet && peakNight(n)) { addLog(`⚠️ NOITE PESADA (onda ${n}): o dobro de inimigos elite e um Carniceiro na frente. Depois dela vem uma noite de alívio.`, 'bad'); emit('peakNight', { n }); }
+  if (!quiet && reliefNight(n)) addLog(`🌤️ Noite de alívio (onda ${n}): a horda vem menor depois da noite pesada. Hora de reparar e reforçar.`, 'good');
   Weapons.refill();
   Airdrop.plan(S.horde, quiet);
   emit('waveStart', { n, count: queue.length + (S.horde.rush ? S.horde.rush.length : 0), boss: queue.some(t => ZTYPES[t].boss), event, word });
@@ -107,7 +131,10 @@ function spawnZombie(type, H, opts = {}) {
     speed: Z.speed * D().speed * Endgame.speedMultEv() * (0.85 + Math.random() * 0.3),
   };
   z.speed0 = z.speed;
+  z.y0 = z.y;   // faixa de origem (o Batedor faz zigue-zague em volta dela)
   if (type === 'mordido') z.name = (H.turned || []).shift() || null;
+  // Marcado (variante dourada): às vezes um zumbi comum vem dourado, mais resistente e com munição especial
+  if (!Z.boss && !Z.human && !Z.swarm && !opts.noGold && H.n >= GOLD.wave && Math.random() < GOLD.chance) { z.gold = true; z.hp *= GOLD.hp; z.maxHp *= GOLD.hp; }
   H.zs.push(z);
   return z;
 }
@@ -139,6 +166,7 @@ const dmgKind = (src, o) => o.fire ? 'fire' : (o.blast || o.rocket || src === 'e
 
 function damageZombie(z, dmg, src, o = {}) {
   if (z.dead) return;
+  z.calm = 0;   // Regenerador: levou dano, a cura recomeça a contar
   const res = ZTYPES[z.type].res, kind = res && dmgKind(src, o);
   if (kind && res[kind]) {
     dmg *= res[kind];
@@ -161,7 +189,7 @@ function killZombie(z, src) {
   const H = S.horde, Z = ZTYPES[z.type];
   // Cova funda (Sebastião): abates perto do muro rendem mais sucata
   const grave = z.x <= WORLD.WALL_X + CHAMP_NEAR_WALL ? 1 + Champions.val('grave') : 1;
-  const loot = src === 'wall' || z.raised ? 0 : Math.round(Z.loot * Endgame.lootMult() * crowdLoot(z.type, H.n) * grave);
+  const loot = src === 'wall' || z.raised ? 0 : Math.round(Z.loot * Endgame.lootMult() * crowdLoot(z.type, H.n) * grave * (z.gold ? GOLD.loot : 1));
   z.hp = 0; z.dead = true;
   // onde caem os zumbis comuns (o Necromante levanta daqui); quem já foi levantado não volta de novo
   if (!Z.boss && !Z.human && !Z.explode && !z.raised && !z.buried) { (H.fallen || (H.fallen = [])).push({ x: z.x, y: z.y }); if (H.fallen.length > 30) H.fallen.shift(); }
@@ -173,7 +201,9 @@ function killZombie(z, src) {
   emit('zdeath', { id: z.id, x: z.x, y: z.y, type: z.type, loot, src, scale: z.scale, ph: z.ph, buried: !!z.buried });
   // morrendo queimando: o Hospedeiro não solta esporos e o ácido do Cuspidor explode
   const burning = z.burn > 0;
-  if (Z.onDeath && !(burning && Z.onDeath === 'harden')) zombieBuff(z, Z.onDeath);
+  if (z.gold && src !== 'wall') { Weapons.goldLoot(z); Codex.discover('gold_zombie'); }
+  if (Z.onDeath === 'gas') gasCloud(z);
+  else if (Z.onDeath && !(burning && Z.onDeath === 'harden')) zombieBuff(z, Z.onDeath);
   else if (Z.onDeath) { emit('weak', { x: z.x, y: zy(z), text: 'esporos queimados!' }); Codex.discover('burn_spores'); }
   if (Z.acidBurst && burning) acidBurst(z);
   countKill(z.type);
@@ -190,6 +220,13 @@ function killZombie(z, src) {
       for (const o of H.zs)
         if (!o.dead && Math.abs(o.x - z.x) < 26 && Math.abs(o.y - z.y) < 14) damageZombie(o, 2, 'explode');
   }
+}
+
+// Portador de gás: morto perto do muro, a nuvem cansa os guardas (erram mais e atiram mais devagar)
+function gasCloud(z) {
+  const near = z.x <= WORLD.WALL_X + 75;
+  if (near && S.jobs.guarda) { S.fatigue = Math.min(1, (S.fatigue || 0) + 0.12); Codex.discover('gas_near'); }
+  emit('gas', { x: z.x, y: z.y, near });
 }
 
 // ácido do Cuspidor explodindo no fogo: fere quem está em volta
@@ -274,6 +311,12 @@ function updateHorde(dt) {
     const type = H.queue.shift(), z = spawnZombie(type, H);
     H.spawnT = spawnGap(H.n) * (0.6 + Math.random() * 0.8);
     if (ZTYPES[type].boss) Bosses.spawned(z);
+    // enxame: o bando inteiro surge de uma vez, espalhado pela pista
+    if (ZTYPES[type].swarm) {
+      let i = 0;
+      while (H.queue[0] === type) { H.queue.shift(); i++; spawnZombie(type, H, { x: WORLD.SPAWN_X + 4 + (i % 5) * 5 + Math.random() * 6 }); }
+      emit('swarm', { n: i + 1 });
+    }
   }
 
   // Investida: contagem regressiva com alarme e a massa inteira surgindo de uma vez
@@ -311,7 +354,13 @@ function updateHorde(dt) {
     // o boneco do campo de treino fica parado e não ataca
     if (z.dummy) { if (z.stun > 0) z.stun = Math.max(0, z.stun - dt); continue; }
     const Z = ZTYPES[z.type];
-    // atordoado (grito de morte do Rei Uivador, crias e pedaços recém-nascidos)
+    // Regenerador: sem levar dano por alguns segundos, volta a se curar
+    if (Z.regen) {
+      z.calm = (z.calm || 0) + dt;
+      z.healing = z.calm > Z.regen.wait && z.hp < z.maxHp;
+      if (z.healing) z.hp = Math.min(z.maxHp, z.hp + z.maxHp * Z.regen.rate * dt);
+    }
+    // atordoado (grito de morte do Rei Uivador, crias, pedaços recém-nascidos, preso pelo arpão)
     if (z.stun > 0) { z.stun -= dt; continue; }
     // muro caído: quem chega nele (ou estava atacando) entra no abrigo
     if (S.wallDown && z.state !== 'invade' && (z.state === 'attack' || z.x <= WX + (Z.boss ? 8 : 0))) Invasion.enter(z);
@@ -323,10 +372,29 @@ function updateHorde(dt) {
     }
     if (z.state === 'invade') {
       if (!Invasion.zombie(z, dt)) return;
+    } else if (z.state === 'hopc') {
+      // Saltador menor agachado: o arpão interrompe; se não, pula
+      z.t += dt;
+      if (z.t >= Z.hop.crouch) { z.state = 'hopair'; z.t = 0; z.hx0 = z.x; emit('hop', { x: z.x, y: z.y }); }
+    } else if (z.state === 'hopair') {
+      z.t += dt;
+      const f = Math.min(1, z.t / Z.hop.air);
+      z.x = z.hx0 + (WX + Z.hop.land - z.hx0) * f;
+      z.lift = Math.sin(f * Math.PI) * 26;
+      if (f >= 1) { z.lift = 0; z.state = 'walk'; z.hopped = true; emit('hopLand', { x: z.x, y: z.y }); }
     } else if (z.state === 'walk') {
       // indo atrás de quem saiu para buscar o airdrop
       if (z.chase) { if (Airdrop.steer(z, dt)) { if (S !== st) return; continue; } }
-      z.x -= z.speed * dt * Champions.slow(z);
+      // Saltador menor: chegando à distância, agacha para pular metade do campo
+      if (Z.hop && !z.hopped && z.x <= WX + Z.hop.at && z.x > WX + Z.hop.land + 20) { z.state = 'hopc'; z.t = 0; continue; }
+      // Batedor: corre em zigue-zague pela pista
+      if (Z.zigzag) { z.zz = (z.zz || 0) + dt; z.y = Math.max(WORLD.LANE_MIN, Math.min(WORLD.LANE_MAX, (z.y0 ?? z.y) + Math.sin(z.zz * 5 + z.id) * 7)); }
+      z.x -= z.speed * dt * Champions.slow(z) * (z.slowT > 0 ? 0.65 : 1);
+      // Carniceiro: empurra os zumbis da frente, abrindo caminho até o muro
+      if (Z.push) for (const o of H.zs) {
+        if (o === z || o.dead || o.state !== 'walk' || ZTYPES[o.type].boss || o.x >= z.x || z.x - o.x > 12 * zsc(z) || Math.abs(o.y - z.y) > 9) continue;
+        o.x -= z.speed * dt * 0.6;
+      }
       if (Z.spit && !S.wallDown && z.spits < Z.spit.count && z.x <= WX + Z.spit.range) { z.state = 'spit'; z.t = 0; }
       else if (z.x <= WX + (Z.boss ? 8 : 0)) { z.x = WX + (Z.boss ? 8 : 0); z.state = 'attack'; z.t = 0; }
     } else if (z.state === 'spit') {

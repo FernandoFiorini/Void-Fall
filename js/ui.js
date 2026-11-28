@@ -442,7 +442,9 @@ function render() {
     })()
     : `<div class="wave-head${S.waveTimer <= 10 ? ' soon' : ''}"><span class="wh-lbl">☀️ Próxima horda · onda ${S.wave}</span><span class="wh-big">${Math.ceil(S.waveTimer)}<small>s</small></span></div>
        <div class="bar wave big"><div style="width:${(1 - S.waveTimer / waveInterval()) * 100}%"></div></div>
-       <div class="stat"><span>Zumbis esperados</span><span>${num(waveSize(S.wave))}${bossCount(S.wave) ? ` + 👹 ${bossCount(S.wave) > 1 ? `${bossCount(S.wave)} chefes` : 'chefe'}` : ''}</span></div>`;
+       <div class="stat"><span>Zumbis esperados</span><span>${num(waveSize(S.wave))}${bossCount(S.wave) ? ` + 👹 ${bossCount(S.wave) > 1 ? `${bossCount(S.wave)} chefes` : 'chefe'}` : ''}</span></div>
+       ${peakNight(S.wave) ? '<div class="stat warn" title="Pesadelo e Apocalipse: a cada 5 ondas, uma noite com o dobro de inimigos elite e um Carniceiro. Depois vem uma noite de alívio."><span class="warn-text">⚠️ Noite pesada</span><span class="warn-text">elite em dobro</span></div>'
+         : reliefNight(S.wave) ? '<div class="stat"><span class="good-text">🌤️ Noite de alívio</span><span class="good-text">horda menor</span></div>' : ''}`;
   // depois da onda 10, a cidade vai sendo tomada (zumbis mais resistentes a cada onda)
   const siegeN = H.active ? H.n : S.wave;
   const siege = siegeMult(siegeN) > 1 ? `<div class="stat warn" title="Depois da onda ${SIEGE_WAVE}, cada onda nesta cidade deixa os zumbis ${Math.round(SIEGE_HP * 100)}% mais resistentes (somando). Evacuar recomeça numa cidade nova."><span class="warn-text">☣️ Cidade sendo tomada</span><span class="warn-text">zumbis +${Math.round((siegeMult(siegeN) - 1) * 100)}% de vida</span></div>` : '';
@@ -872,7 +874,7 @@ function setHtml(el, html) {
 //      cancel (true ou texto do botão de fechar), onOpt(chave, d) para elementos [data-opt], onClose, onEnd (também quando outra janela
 //      toma o lugar), onMount(d), staticBody }
 let dlg = null;
-// Aviso de retorno: quanto tempo o jogador ficou fora e o que o abrigo produziu (no máximo OFFLINE_MAX)
+// Aviso de retorno: quanto tempo o jogador ficou fora e o que o abrigo produziu (no máximo offlineMax(), que cresce com as ondas)
 function showReturn(r) {
   const row = (k, v) => `<div class="stat"><span>${k}</span><span>${v}</span></div>`;
   const g = r.gain, any = Object.values(g).some(v => v > 0);
@@ -881,7 +883,7 @@ function showReturn(r) {
     ${g.rp > 0 ? row('🔬 Pesquisa', `+${fmt(g.rp)}`) : ''}
     ${any ? '' : '<p class="hint">Ninguém estava produzindo.</p>'}
     <p class="hint">Fora por ${fmtTime(r.away)} · produção registrada: ${fmtTime(r.el)}.` +
-    (r.lost > 60 ? ` <b class="warn-text">${fmtTime(r.lost)} foram perdidas:</b> a produção offline vai só até ${fmtTime(OFFLINE_MAX)}. Volte antes para não perder nada.` : '') +
+    (r.lost > 60 ? ` <b class="warn-text">${fmtTime(r.lost)} foram perdidas:</b> por enquanto, a produção offline vai só até <b>${fmtTime(r.cap || OFFLINE_MAX)}</b>. O limite sobe conforme você vence ondas (até ${fmtTime(OFFLINE_MAX)}).` : '') +
     ` Sem você, as hordas não atacam e ninguém consome nada: o abrigo continua de onde parou.</p>`;
   openDialog({ title: '⏳ Bem-vindo de volta', body, cancel: 'Continuar', onClose: () => Daily.maybe() });   // depois, o Diário do dia
 }

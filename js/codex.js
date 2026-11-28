@@ -45,12 +45,22 @@ const Codex = (() => {
     reiuivador: { desc: 'Coroado de ossos. O grito dele cura e acelera a horda inteira.', fact: 'Ao morrer, o último grito atordoa todos os zumbis da tela.' },
     gigante: { desc: 'Uma colônia de fungos andando. Ao morrer, se divide em Brotos, que se dividem de novo.', fact: 'Queimando na hora da morte, não se divide.' },
     chefao: { desc: 'O líder dos saqueadores: escudo na frente, molotovs e granadas.', fact: 'O escudo para balas no corpo: mire na cabeça ou use explosivos.' },
+    // elite: cada um pede um tipo de arma
+    batedor: { desc: 'Era corredor de rua. Ainda corre, rápido e em zigue-zague, e é difícil de acertar.', fact: 'Tem pouca vida: quem acerta derruba. O Revólver e a rajada da Submetralhadora pegam ele.' },
+    saltinho: { desc: 'Um Saltador pequeno, que vem em grupos. Agacha e pula metade do campo de uma vez.', fact: 'O Arpão no agachamento cancela o pulo. Pregos deixam ele lento antes de chegar perto.' },
+    rastejante: { desc: 'Zumbis pequenos e mirrados que chegam em bando, dezenas de uma vez.', fact: 'Quase sem vida: arma de grupo (Espingarda, Escopeta, granadas, lança-chamas) limpa o bando inteiro.' },
+    escudeiro: { desc: 'Carrega um escudo de choque na frente. As balas comuns batem no escudo e caem.', fact: 'Perto do muro ele baixa o escudo. Virote da Besta, Rifle .50, fogo e explosões passam pelo escudo.' },
+    carniceiro: { desc: 'Um brutamontes de avental, enorme. Empurra os zumbis da frente e abre caminho até o muro.', fact: 'Muita vida (12). O Arpão segura ele no lugar; o Rifle .50 atravessa ele e quem vem atrás.' },
+    gasoso: { desc: 'Usa máscara e carrega cilindros de gás nas costas.', fact: 'Se morrer perto do muro, a nuvem de gás cansa os guardas. Mate longe, com o Rifle de caça ou a Besta.' },
+    regenerador: { desc: 'A carne viva se fecha sozinha. Se ficar alguns segundos sem levar dano, se cura.', fact: 'Dano aos pouquinhos não adianta: concentre o fogo (Fuzil de assalto, Metralhadora pesada).' },
+    colete: { desc: 'Soldado com colete e capacete. Diferente do policial, a armadura cobre o corpo todo.', fact: 'Só a cabeça sente as balas comuns, e os guardas acham a cabeça com metade da chance. A Besta e o Rifle .50 furam o colete.' },
   };
   const BASE_GROUPS = [
     ['Zumbis', ['normal', 'corredor', 'tanque', 'cuspidor', 'explosivo', 'uivador', 'hospedeiro', 'arremessador', 'blindado', 'gosma', 'mordido']],
     ['Humanos', ['saqueador', 'incendiario']],
     ['Chefes', ['chefe', 'saltador', 'rolador', 'matriarca', 'colosso', 'escavador', 'colossal', 'carcaca', 'cuspideira', 'reiuivador', 'gigante', 'chefao']],
     ['Crias e pedaços', ['cria', 'broto']],
+    ['Elite', ['batedor', 'saltinho', 'rastejante', 'escudeiro', 'carniceiro', 'gasoso', 'regenerador', 'colete']],
   ];
   // inimigos de evento: o grupo só aparece durante o evento ou depois de abater um deles
   const EVENT_TYPES = ['fantasiado', 'mula', 'bruxa', 'lobisomem', 'dama', 'saci', 'boitata', 'ilusionista', 'necromante', 'breu'];
@@ -71,6 +81,13 @@ const Codex = (() => {
     fire_gosma: { icon: '🔥', title: 'Fogo × Gosma', text: 'O fogo derrete a Gosma: dano triplo.' },
     body_zones: { icon: '🎯', title: 'Mire na cabeça', text: 'Pistola, espingarda, rifle e submetralhadora: tiro na cabeça dá 150% do dano, no tronco 75% e na perna 30%.' },
     head_blindado: { icon: '🪖', title: 'Na cabeça', text: 'O Policial blindado só leva dano cheio com tiro na cabeça. No corpo, a bala ricocheteia.' },
+    head_colete: { icon: '🦺', title: 'Colete no corpo todo', text: 'O Soldado de colete só sente as balas comuns na cabeça, e explosões o ferem pela metade do normal.' },
+    pierce_armor: { icon: '🏹', title: 'Fura armadura', text: 'O virote da Besta e o tiro do Rifle .50 passam por qualquer armadura e escudo, no corpo todo.' },
+    shield_escudeiro: { icon: '🛡️', title: 'Escudo de choque', text: 'O Escudeiro bloqueia as balas comuns com o escudo até chegar perto do muro. Fogo, explosões, o virote da Besta e o .50 passam.' },
+    gas_near: { icon: '☁️', title: 'Gás no muro', text: 'O Portador de gás morto perto do muro solta uma nuvem que cansa os guardas. Mate longe.' },
+    nail_slow: { icon: '📌', title: 'Pregados', text: 'Cada prego da Pregadeira deixa o zumbi 35% mais lento por 3 segundos.' },
+    harpoon_boss: { icon: '🪝', title: 'Arpão no salto', text: 'O Arpão em quem está se preparando (o chefe agachado ou enrolando, o Saltador menor agachado) cancela o golpe.' },
+    gold_zombie: { icon: '✨', title: 'Zumbi dourado', text: 'A partir da onda 15, às vezes um zumbi vem dourado: 3× a vida, 3× o saque e munição especial das armas que você tem.' },
     weak_carcaca: { icon: '🦴', title: 'Tumor aberto', text: 'A Carcaça só leva dano de verdade com o tumor aberto, e aí leva dano extra.' },
     rocket_rolador: { icon: '🚀', title: 'Foguete × Rolador', text: 'O foguete da bazuca fere o Rolador mesmo rolando, quando as balas ricocheteiam.' },
   };

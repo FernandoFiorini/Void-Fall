@@ -20,6 +20,12 @@ const WSkins = (() => {
     granadas: { ...BASEPAL, body: OLIVE, bodyHi: '#6a7642', bodyLo: OLIVE_D },
     chamas: { ...BASEPAL, body: DARK, bodyHi: '#3d3d44', bodyLo: '#1c1c20', metalLo: DARK },
     bazuca: { ...BASEPAL, body: OLIVE, bodyHi: '#6a7642', bodyLo: OLIVE_D },
+    revolver: BASEPAL, besta: BASEPAL, escopeta: BASEPAL,
+    pregadeira: { ...BASEPAL, body: '#c9a22a', bodyHi: '#e8c24a', bodyLo: '#7a6418' },
+    arpao: { ...BASEPAL, body: DARK, bodyHi: '#3d3d44', bodyLo: '#1c1c20' },
+    fuzil: { ...BASEPAL, body: OLIVE, bodyHi: '#6a7642', bodyLo: OLIVE_D },
+    metralhadora: { ...BASEPAL, body: DARK, bodyHi: '#3d3d44', bodyLo: '#1c1c20', metalLo: DARK },
+    rifle50: { ...BASEPAL, body: DARK, bodyHi: '#3d3d44', bodyLo: '#1c1c20' },
   };
 
   // ======================= as skins =======================

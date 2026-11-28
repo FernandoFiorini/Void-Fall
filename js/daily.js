@@ -30,8 +30,8 @@ const Daily = (() => {
     const m = M(), d = m.day, k = ev(), p = prize(d, k);
     if (p.caps) S.meta.champ.caps = (S.meta.champ.caps || 0) + p.caps;
     if (p.coin) Season.gain(p.coin);
-    if (p.box === 'abobora') Champions.addBox('abobora', 'O Diário do Abrigo deu uma 🎃 Caixa de Abóbora', null, { season: k });
-    else if (p.box) Champions.addBox('diario', 'O Diário do Abrigo deu uma caixa de herói ★★');
+    if (p.box === 'abobora') Champions.addBox('abobora', 'O Diário do Abrigo deu uma 🎃 Caixa de Abóbora', null, { season: k, keep: true });
+    else if (p.box) Champions.addBox('diario', 'O Diário do Abrigo deu uma caixa de herói ★★', null, { keep: true });
     m.last = today(); m.got = d; m.total = (m.total || 0) + 1;
     m.day = d === 7 ? 1 : d + 1;
     const coinTxt = p.coin ? ` + ${SEASONS[k].coin.icon} ${p.coin} ${SEASONS[k].coin.nome}` : '';

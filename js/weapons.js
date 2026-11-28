@@ -22,20 +22,22 @@ const Weapons = (() => {
     m.cur = cur >= 0 && cur < N ? cur : 0;
   }
   const M = () => { const m = S.meta.lw; if (!Array.isArray(m.slots) || m.slots.length !== N) fixSlots(m); return m; };
-  const lvl = k => M().owned[k] || 0;
+  // nível máximo de cada arma (a pistola para no 3) e o nível atual (saves antigos acima do máximo contam como o máximo)
+  const maxLvl = k => (LWEAPONS[k] && LWEAPONS[k].maxLvl) || LW_MAX_LVL;
+  const lvl = k => Math.min(M().owned[k] || 0, maxLvl(k));
   const owned = k => lvl(k) > 0;
   const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
 
   // atributos da arma no nível atual
   function stat(k, l = Math.max(1, lvl(k))) {
-    const w = LWEAPONS[k], up = l - 1;
+    const w = LWEAPONS[k], up = Math.min(l, maxLvl(k)) - 1;
     return {
-      dmg: w.dmg * (1 + 0.25 * up),
+      dmg: w.dmg * (1 + (w.grow ?? 0.25) * up),
       cd: w.cd * (1 - 0.06 * up),
       mag: w.mag === 1 ? 1 : Math.round(w.mag * (1 + 0.2 * up)),   // a bazuca tem sempre 1 tiro
       reload: w.reload * (1 - 0.08 * up),
-      range: w.range * (1 + 0.08 * up),
-      use: w.use || 0,
+      range: w.range * (1 + (w.rangeGrow ?? 0.08) * up),
+      use: (w.use || 0) * (typeof S !== 'undefined' && S && S.diff ? D().ammoUse || 1 : 1),   // Pesadelo e Apocalipse: munição mais cara
       pellets: (w.pellets || 1) + (w.pellets ? Math.floor(up / 2) : 0),
       spread: w.spread ? w.spread * (1 - 0.08 * up) : 0,
       pierce: (w.pierce || 0) + (w.pierce ? Math.floor(up / 2) : 0),
@@ -47,23 +49,30 @@ const Weapons = (() => {
     const s = stat(k), w = LWEAPONS[k], out = [];
     if (w.type === 'rocket') out.push('mata zumbis comuns com 1 tiro');
     else out.push(`dano ${pts(s.dmg)}${s.pellets > 1 ? ` ×${s.pellets} projéteis` : ''}${w.type === 'flame' ? '/s' : ''}`);
-    if (s.mag > 1) out.push(`${fmt(1 / s.cd)} tiros/s`);
-    out.push(`pente ${s.mag} · recarga ${fmt(s.reload)}s`);
+    if (w.burst) out.push(`rajada de ${w.burst}`);
+    if (s.mag > 1 || w.heat) out.push(`${fmt((w.burst || 1) / s.cd)} tiros/s`);
+    out.push(w.heat ? `sem pente: esquenta (trava ${w.lock}s)` : `pente ${s.mag} · recarga ${fmt(s.reload)}s`);
     out.push(`alcance ${Math.round(s.range)}`);
-    if (s.pierce) out.push(`atravessa ${s.pierce}`);
+    if (w.pierceAll) out.push('atravessa até 5');
+    else if (s.pierce) out.push(`atravessa ${s.pierce}`);
+    if (w.armorPierce) out.push('fura armadura e escudo');
+    if (w.headMult) out.push(`cabeça ×${fmt(w.headMult)}`);
+    if (w.slow) out.push(`deixa lento ${w.slow}s`);
+    if (w.pin) out.push(`prende ${w.pin}s`);
+    if (w.knock) out.push('empurra');
     if (s.radius) out.push(`raio ${Math.round(s.radius)}`);
     if (s.burn) out.push(`queima ${fmt(s.burn)}s`);
     if (w.special) {
       const A = SPECIAL_AMMO[w.special];
       out.push(`${A.tank ? `1 ${A.icon} ${A.nome} por carga` : `1 ${A.icon} ${A.nome} por tiro`} (você tem ${spec(w.special)}/${A.max})`);
-    } else out.push(s.use ? `${fmt(s.use)} 🔫 por tiro` : 'não gasta munição');
+    } else out.push(s.use ? `${fmt(s.use)} ${w.ammoRes ? RES[w.ammoRes].icon : '🔫'} por tiro` : 'não gasta munição');
     return keepSegs(out.join(' · '));
   };
   // Quantos tiros (ou disparos) derrubam um zumbi comum na onda atual, com todos os bônus
   function shotsToKill(k) {
     const w = LWEAPONS[k], s = stat(k);
     if (w.type === 'rocket') return 1;
-    const per = baseDmg(k) * (w.type === 'flame' ? s.burn : s.pellets);
+    const per = baseDmg(k) * (w.type === 'flame' ? s.burn : s.pellets) * (w.burst || 1);
     return Math.max(1, Math.ceil(ZTYPES.normal.hp * hpMult(S.wave) / per - 1e-9));
   }
   // x máximo que a arma alcança (zumbis além disso estão fora de alcance)
@@ -87,7 +96,7 @@ const Weapons = (() => {
 
   // ---------- compra, melhoria e espaços ----------
   function buy(k) {
-    if (!unlocked(k) || lvl(k) >= LW_MAX_LVL) return;
+    if (!unlocked(k) || lvl(k) >= maxLvl(k)) return;
     const c = cost(k);
     if (!canAfford(c)) return;
     pay(c);
@@ -117,7 +126,7 @@ const Weapons = (() => {
 
   // Debug: arma no nível máximo, no espaço atual, com pente e munição especial cheios
   function dbgGive(k) {
-    M().owned[k] = LW_MAX_LVL;
+    M().owned[k] = maxLvl(k);
     const sl = M().slots, prev = sl.indexOf(k), i = M().cur;
     if (prev >= 0 && prev !== i) sl[prev] = sl[i];
     sl[i] = k;
@@ -128,7 +137,7 @@ const Weapons = (() => {
     emit('weaponSwap', { k });
   }
   function dbgMaxAll() {
-    for (const k in LWEAPONS) { M().owned[k] = LW_MAX_LVL; mags()[k] = stat(k).mag; const sp = LWEAPONS[k].special; if (sp) setSpec(sp, SPECIAL_AMMO[sp].max); }
+    for (const k in LWEAPONS) { M().owned[k] = maxLvl(k); mags()[k] = stat(k).mag; const sp = LWEAPONS[k].special; if (sp) setSpec(sp, SPECIAL_AMMO[sp].max); }
   }
 
   function select(i) {
@@ -159,8 +168,10 @@ const Weapons = (() => {
       mags()[k] = cur + n;
       return n;
     }
-    const n = st.use ? Math.min(need, Math.floor(S.res.municao / st.use + 1e-9)) : need;
-    S.res.municao -= n * st.use;
+    if (LWEAPONS[k].heat) return 0;   // metralhadora pesada: sem pente (gasta a cada tiro)
+    const rk = LWEAPONS[k].ammoRes || 'municao';
+    const n = st.use ? Math.min(need, Math.floor(S.res[rk] / st.use + 1e-9)) : need;
+    S.res[rk] -= n * st.use;
     mags()[k] = cur + n;
     return n;
   }
@@ -203,15 +214,15 @@ const Weapons = (() => {
   // Início da noite: as armas levadas chegam com o pente cheio (se houver munição no abrigo)
   function refill() {
     for (const k of M().slots) if (k && owned(k)) topUp(k);
-    S.reload = null;
+    S.reload = null; S.heat = 0; S.heatLock = 0;
     projectiles.length = 0;
   }
   // Recarga (automática com o pente vazio, ou manual com R). Leva stat.reload segundos.
   function startReload() {
     const k = current(), st = stat(k);
-    if (!S.horde.active || S.reload || ammoOf(k) >= st.mag) return false;
-    const sp = LWEAPONS[k].special;
-    if (sp ? spec(sp) < 1 : st.use && S.res.municao < st.use) { emit('noAmmo', { k, special: sp }); return false; }
+    if (!S.horde.active || S.reload || LWEAPONS[k].heat || ammoOf(k) >= st.mag) return false;
+    const sp = LWEAPONS[k].special, rk = LWEAPONS[k].ammoRes || 'municao';
+    if (sp ? spec(sp) < 1 : st.use && S.res[rk] < st.use) { emit('noAmmo', { k, special: sp, res: rk }); return false; }
     S.reload = { k, t: st.reload, dur: st.reload };
     emit('reload', { k, phase: 'start' });
     return true;
@@ -232,6 +243,17 @@ const Weapons = (() => {
     return best;
   }
 
+  // o zumbi mais perto de um ponto (centro do corpo), até r pixels: o chumbo da espingarda e a rajada "puxam" para ele
+  function nearZombie(px, py, r) {
+    let best = null, bd = r;
+    for (const z of S.horde.zs) {
+      if (z.dead || z.under) continue;
+      const s = zsc(z), d = Math.hypot(px - z.x, (py - (z.y - (z.lift || 0) - 10 * s)) * 0.7);
+      if (d < bd) { bd = d; best = z; }
+    }
+    return best;
+  }
+
   // parte do corpo na altura do tiro: o boneco tem ~21 px (×escala) dos pés para cima
   function bodyZone(z, py) {
     const s = zsc(z), feet = z.y - (z.lift || 0), h = 21 * s;
@@ -247,35 +269,54 @@ const Weapons = (() => {
     if (!S.horde.active || paused || S.clickCd > 0) return false;
     const k = current(), w = LWEAPONS[k], st = stat(k), far = reach(k);
     if (S.reload) return false;
-    if (ammoOf(k) < 1) { S.clickCd = 0.2; startReload(); return false; }
+    if (w.heat) {
+      // metralhadora pesada: sem pente, gasta munição a cada tiro e esquenta; no limite, trava
+      if (S.heatLock > 0) return false;
+      if (!dbg('infAmmo') && S.res.municao < st.use) { S.clickCd = 0.3; emit('noAmmo', { k }); return false; }
+    } else if (ammoOf(k) < 1) { S.clickCd = 0.2; startReload(); return false; }
     if (x > far + 4) { S.clickCd = 0.15; emit('outOfRange', { x, y }); return false; }
-    if (!dbg('infAmmo')) mags()[k] = ammoOf(k) - 1;
+    if (w.heat) {
+      if (!dbg('infAmmo')) S.res.municao -= st.use;
+      S.heat = Math.min(1, (S.heat || 0) + w.heat);
+      if (S.heat >= 1) { S.heatLock = w.lock; emit('overheat', { k }); }
+    } else if (!dbg('infAmmo')) mags()[k] = ammoOf(k) - 1;
     S.clickCd = st.cd;
     const dmg = baseDmg(k);
     let hits = 0;
 
     if (w.type === 'bullet') {
-      for (let i = 0; i < st.pellets; i++) {
-        const px = x + gauss() * st.spread, py = y + gauss() * st.spread * 0.6;
+      // rajada (fuzil): mais balas no mesmo clique, cada uma do pente
+      let shots = st.pellets;
+      if (w.burst) { const extra = dbg('infAmmo') ? w.burst - 1 : Math.min(w.burst - 1, ammoOf(k)); if (!dbg('infAmmo')) mags()[k] = ammoOf(k) - extra; shots = 1 + extra; }
+      for (let i = 0; i < shots; i++) {
+        const sp = st.spread + (w.burst ? i * 1.5 : 0);
+        const px = x + gauss() * sp, py = y + gauss() * sp * 0.6;
         let z = zombieAt(px, py);
+        let pulled = false;   // leque/rajada: o projétil que cai perto de um zumbi pega nele (no tronco, sem tiro na cabeça)
+        if (!z && w.magnet) { z = nearZombie(px, py, w.magnet); pulled = !!z; }
         if (z && z.x > far + 4) z = null;   // o projétil não chega até lá
         emit('shot', { src: 'player', w: k, x: px, y: py, exact: true, miss: !z, quiet: i > 0 });
         if (!z) continue;
         hits++;
         // espingarda: perde força com a distância do muro
-        const far0 = w.falloff ? Math.max(0.25, 1 - 0.75 * Math.max(0, z.x - WORLD.WALL_X) / st.range) : 1;
+        const fm = w.falloffMin ?? 0.25, far0 = w.falloff ? Math.max(fm, 1 - (1 - fm) * Math.max(0, z.x - WORLD.WALL_X) / st.range) : 1;
         // onde pegou: cabeça (dano cheio + 50%), tronco ou perna. O blindado só sente na cabeça (Endgame.hit)
-        const part = bodyZone(z, py);
+        const part = pulled ? 'torso' : bodyZone(z, py);
         if (part === 'head' && !ZTYPES[z.type].armor) {
           emit('headshot', { x: z.x, y: zy(z) - 7 * zsc(z), src: 'player' });
           Codex.discover('body_zones');
         }
-        Endgame.hit(z, dmg * far0 * BODY_ZONES.mult[part], 'player', { head: part === 'head' });
-        if (st.pierce) {
-          // atravessa os zumbis atrás, na mesma faixa, até o limite do alcance
-          const behind = S.horde.zs.filter(o => !o.dead && o !== z && o.x > z.x && o.x <= far && o.x - z.x < 90 && Math.abs(o.y - z.y) < 10)
-            .sort((a, b) => a.x - b.x).slice(0, st.pierce);
-          for (const o of behind) { Endgame.hit(o, dmg * 0.8, 'player'); hits++; }
+        // revólver: a cabeça vale mais que o normal
+        const zm = part === 'head' && w.headMult ? w.headMult : BODY_ZONES.mult[part];
+        const ap = !!w.armorPierce;
+        Endgame.hit(z, dmg * far0 * zm, 'player', { head: part === 'head', pierceArmor: ap });
+        onHitFx(z, w, x, y);
+        if (st.pierce || w.pierceAll) {
+          // atravessa os zumbis atrás, na mesma faixa (o .50 pega a fila inteira até o fim do alcance)
+          const behind = S.horde.zs.filter(o => !o.dead && o !== z && o.x > z.x && o.x <= far && (w.pierceAll || o.x - z.x < 90) && Math.abs(o.y - z.y) < 10)
+            .sort((a, b) => a.x - b.x).slice(0, w.pierceAll ? 5 : st.pierce);
+          // o .50 perde 15% de força a cada zumbi atravessado
+          behind.forEach((o, j) => { Endgame.hit(o, dmg * (w.pierceAll ? 0.85 ** (j + 1) : 0.8), 'player', { pierceArmor: ap }); onHitFx(o, w, x, y); hits++; });
           if (behind.length) emit('pierce', { x1: z.x, y1: zy(z), x2: behind[behind.length - 1].x, y2: zy(behind[behind.length - 1]) });
         }
       }
@@ -299,6 +340,31 @@ const Weapons = (() => {
     return true;
   }
 
+  // efeitos da arma em quem foi atingido: lentidão (pregadeira), preso (arpão) e empurrão (escopeta)
+  function onHitFx(z, w, x, y) {
+    if (z.dead) return;
+    const Z = ZTYPES[z.type];
+    if (w.slow) { z.slowT = Math.max(z.slowT || 0, w.slow); Codex.discover('nail_slow'); }
+    if (w.knock && !Z.boss && z.state !== 'invade') { z.x = Math.min(WORLD.SPAWN_X, z.x + w.knock); if (z.state === 'attack') { z.state = 'walk'; z.t = 0; } }
+    if (w.pin) {
+      z.stun = Math.max(z.stun || 0, Z.boss ? 1.2 : w.pin); z.pinned = z.stun;
+      // chefe se preparando (agachado para o salto, enrolando para rolar) ou o Saltador menor agachado: perde o golpe
+      if (Z.boss && (z.state === 'crouch' || z.state === 'curl')) { z.state = 'walk'; z.tt = 0; emit('boss', { k: 'interrupt', x: z.x, y: zy(z), id: z.id }); Codex.discover('harpoon_boss'); }
+      if (z.state === 'hopc') { z.state = 'walk'; z.hopped = true; Codex.discover('harpoon_boss'); }
+      const tip = typeof Scene !== 'undefined' ? Scene.gunTip() : MUZZLE;
+      emit('harpoon', { x1: tip.x, y1: tip.y, id: z.id, dur: z.stun });
+    }
+  }
+
+  // Marcado (variante dourada) abatido pelo líder ou pela defesa: munição especial das armas que você tem, ou munição comum
+  function goldLoot(z) {
+    const kinds = Object.keys(SPECIAL_AMMO).filter(kd => owned(specWeapon(kd)) && room(kd) > 0);
+    if (kinds.length) { gainSpecial(kinds[Math.floor(Math.random() * kinds.length)], 1, 'do zumbi dourado', z.x, z.y - 30); return; }
+    const n = 8 + Math.floor(Math.random() * 8);
+    S.res.municao += n;
+    emit('lwAmmo', { x: z.x, y: z.y - 26, text: `+${n} 🔫` });
+  }
+
   function explode(p) {
     emit('explode', { x: p.x, y: p.y, big: p.rocket, w: p.k });
     for (const z of S.horde.zs) {
@@ -317,6 +383,9 @@ const Weapons = (() => {
 
   // projéteis em voo e zumbis queimando (só no combate ao vivo)
   function hordeTick(dt) {
+    // metralhadora: esfria sempre; travada, conta o tempo até destravar
+    if (S.heatLock > 0) { S.heatLock = Math.max(0, S.heatLock - dt); if (!S.heatLock) S.heat = 0.5; }
+    else if (S.heat > 0) { const w = LWEAPONS.metralhadora; S.heat = Math.max(0, S.heat - (w ? w.cool : 0.3) * dt); }
     const R = S.reload;
     if (R) {
       if (R.k !== current()) S.reload = null;
@@ -328,6 +397,8 @@ const Weapons = (() => {
     }
     for (let i = projectiles.length - 1; i >= 0; i--) if (projectiles[i].done) projectiles.splice(i, 1);
     for (const z of S.horde.zs) {
+      if (z.slowT > 0) z.slowT = Math.max(0, z.slowT - dt);
+      if (z.pinned > 0) z.pinned = Math.max(0, z.pinned - dt);
       if (!z.burn || z.dead) continue;
       z.burn = Math.max(0, z.burn - dt);
       z.burnT = (z.burnT || 0) + dt;
@@ -354,7 +425,9 @@ const Weapons = (() => {
         <div class="ach-icon">${w.icon}</div>
         <div class="main">
           <div class="title">${w.nome}<span class="lvl" id="lwl-${k}"></span></div>
+          <div class="lw-roles">${(w.roles || []).map(r => `<span class="lw-role">${LW_ROLES[r]}</span>`).join('')}</div>
           <div class="desc">${w.desc}</div>
+          <div class="lw-cmp" id="lwcmp-${k}"></div>
           <div class="desc now" id="lwn-${k}"></div>
           <div class="cost" id="lwc-${k}"></div>
           <div class="lw-slots" id="lws-${k}"><span class="lw-slots-label">Levar à noite:</span>${LW_KEYS.map((key, i) => `<button class="small" data-act="lwEquip" data-k="${k}|${i}" id="lwe-${k}-${i}" title="Equipar no espaço ${key}">(${key})</button>`).join('')}
@@ -371,7 +444,7 @@ const Weapons = (() => {
   let flashT = 0;
   function flash() {
     const el = $('weapon-flash'), k = current(), st = stat(k);
-    el.innerHTML = `<span class="hk">(${LW_KEYS[M().cur]})</span> ${LWEAPONS[k].icon} <b>${LWEAPONS[k].nome}</b> <small>equipada · ${ammoOf(k)}/${st.mag} no pente · alcance ${Math.round(st.range)}</small>`;
+    el.innerHTML = `<span class="hk">(${LW_KEYS[M().cur]})</span> ${LWEAPONS[k].icon} <b>${LWEAPONS[k].nome}</b> <small>equipada · ${LWEAPONS[k].heat ? 'sem pente' : `${ammoOf(k)}/${st.mag} no pente`} · alcance ${Math.round(st.range)}</small>`;
     el.classList.remove('hidden', 'out');
     void el.offsetWidth;   // reinicia a animação
     el.classList.add('show');
@@ -379,15 +452,47 @@ const Weapons = (() => {
     flashT = setTimeout(() => el.classList.add('out'), 1100);
   }
 
+  // ---------- comparação no cartão da arma (aba Armas): dano por segundo, alcance e gasto ----------
+  // estimativas para comparar armas entre si (um alvo, mirando bem); não são o dano exato de cada tiro
+  const FIELD = WORLD.SPAWN_X - WORLD.WALL_X;
+  function dpsOf(k) {
+    const w = LWEAPONS[k], st = stat(k);
+    if (w.type === 'rocket') return null;
+    if (w.type === 'grenade') return st.dmg * 3 * st.mag / (st.mag * st.cd + st.reload);
+    if (w.type === 'flame') return st.dmg * 3 / 0.6;
+    const per = st.dmg * (w.pellets ? st.pellets * 0.55 : 1) * (w.pierceAll ? 1.8 : st.pierce ? 1 + 0.4 * st.pierce : 1) * (w.headMult ? 1.25 : 1);
+    if (w.heat) return per / st.cd * 0.6;
+    return per * st.mag / (st.mag * st.cd + st.reload);
+  }
+  const usePerMin = k => { const w = LWEAPONS[k], st = stat(k); if (w.special || !st.use) return 0; return st.use * (w.heat ? 60 / st.cd * 0.6 : 60 * st.mag / (st.mag * st.cd + st.reload)); };
+  function cmpHtml(k) {
+    const w = LWEAPONS[k], cur = current(), all = Object.keys(LWEAPONS).filter(o => LWEAPONS[o].type !== 'rocket');
+    const maxD = Math.max(...all.map(dpsOf)), maxU = Math.max(...all.map(usePerMin)), d = dpsOf(k), u = usePerMin(k), rg = Math.min(1, stat(k).range / FIELD);
+    const bar = (lbl, v, txt, cls = '') => `<div class="lc-row"><span>${lbl}</span><i class="${cls}"><b style="width:${Math.round(Math.max(0.03, Math.min(1, v)) * 100)}%"></b></i><small>${txt}</small></div>`;
+    let vs = '';
+    if (k !== cur && d != null && dpsOf(cur) != null) {
+      const r = d / Math.max(0.001, dpsOf(cur)) - 1, pct = Math.round(r * 100);
+      vs = `<div class="lc-vs ${pct >= 0 ? 'up' : 'down'}">${pct >= 0 ? '▲' : '▼'} ${Math.abs(pct)}% de dano/s que ${LWEAPONS[cur].icon} ${LWEAPONS[cur].nome} (em mãos)</div>`;
+    } else if (k === cur) vs = '<div class="lc-vs">✋ em mãos agora</div>';
+    const rk = w.ammoRes ? RES[w.ammoRes].icon : w.special ? SPECIAL_AMMO[w.special].icon : '🔫';
+    return (d == null ? bar('Dano/s', 1, 'mata comuns na hora', 'big') : bar('Dano/s', d / maxD, pts(d)))
+      + bar('Alcance', rg, `${Math.round(rg * 100)}% do campo`)
+      + (w.special ? bar('Gasto', 0.5, `${rk} munição rara`, 'rare') : bar('Gasto', maxU ? u / maxU : 0, u ? `${fmt(u)} ${rk}/min atirando` : 'nada', u ? '' : 'free'))
+      + vs;
+  }
+
   let barSig = '';
   function render() {
     const sl = M().slots;
     for (const k in LWEAPONS) {
-      const w = LWEAPONS[k], l = lvl(k), open = unlocked(k), max = l >= LW_MAX_LVL, c = cost(k);
+      const w = LWEAPONS[k], l = lvl(k), open = unlocked(k), max = l >= maxLvl(k), c = cost(k);
       const si = sl.indexOf(k);
       $('lwr-' + k).classList.toggle('locked', !open && !l);
       $('lwr-' + k).classList.toggle('equipped', si >= 0);
-      $('lwl-' + k).innerHTML = (l ? ` nv. ${l}/${LW_MAX_LVL}` : '') + (si >= 0 ? ` <span class="lw-tag">✔ Equipada (${LW_KEYS[si]})</span>` : '');
+      $('lwl-' + k).innerHTML = (l ? ` nv. ${l}/${maxLvl(k)}` : '') + (si >= 0 ? ` <span class="lw-tag">✔ Equipada (${LW_KEYS[si]})</span>` : '');
+      // comparação: só redesenha quando muda o nível desta arma ou a arma em mãos
+      const ck = l + '|' + current() + '|' + lvl(current()) + '|' + (open ? 1 : 0), cm = $('lwcmp-' + k);
+      if (cm && cm.dataset.k !== ck) { cm.dataset.k = ck; cm.innerHTML = open || l ? cmpHtml(k) : ''; }
       $('lwn-' + k).textContent = (l ? `${fx(k)} · ~${shotsToKill(k)} tiro(s) por zumbi comum na onda ${S.wave}` : open ? 'No nível 1: ' + fx(k) : lockText(k))
         + (w.special && (l || open) ? `. ${SPECIAL_AMMO[w.special].icon} Onde conseguir: ${howToGet(w.special)}.` : '');
       $('lwc-' + k).innerHTML = max || (!open && !l) ? '' : costHtml(c);
@@ -401,23 +506,24 @@ const Weapons = (() => {
     const bar = $('weapon-bar');
     bar.classList.toggle('hidden', !S.horde.active);
     if (!S.horde.active) { $('weapon-flash').classList.add('hidden'); return; }
-    const sig = sl.join() + M().cur + sl.map(k => k ? ammoOf(k) : '').join() + (S.clickCd > 0) + (S.reload ? S.reload.k : '') + JSON.stringify(store());
+    const sig = sl.join() + M().cur + sl.map(k => k ? ammoOf(k) : '').join() + (S.clickCd > 0) + (S.reload ? S.reload.k : '') + JSON.stringify(store()) + Math.round((S.heat || 0) * 20) + (S.heatLock > 0);
     if (sig === barSig) return;
     barSig = sig;
     for (let i = 0; i < N; i++) {
       const k = sl[i], el = $('wsl-' + i), key = `<span class="hk">(${LW_KEYS[i]})</span>`;
       el.removeAttribute('aria-pressed');
       if (!k || !owned(k)) { el.innerHTML = `${key}<span class="wname">vazio</span>`; el.className = 'wslot empty'; el.title = 'Espaço vazio: equipe uma arma na aba Armas'; continue; }
-      const a = ammoOf(k), on = M().cur === i, rl = S.reload && S.reload.k === k;
-      el.className = 'wslot' + (on ? ' active' : '') + (a < 1 && !rl ? ' dry' : '');
+      const a = ammoOf(k), on = M().cur === i, rl = S.reload && S.reload.k === k, W = LWEAPONS[k];
+      const dry = W.heat ? S.heatLock > 0 || S.res.municao < stat(k).use : a < 1 && !rl;
+      el.className = 'wslot' + (on ? ' active' : '') + (dry ? ' dry' : '');
       el.setAttribute('aria-pressed', on);
       el.title = on ? `${LWEAPONS[k].nome}: equipada agora` : `Trocar para ${LWEAPONS[k].nome} (${LW_KEYS[i]})`;
-      el.innerHTML = `${on ? '<span class="wtag">EM MÃOS</span>' : ''}${key}<span class="wicon">${LWEAPONS[k].icon}</span><span class="wname">${LWEAPONS[k].nome}</span><span class="wammo">${rl ? '⟳' : `${a}/${stat(k).mag}`}${LWEAPONS[k].special ? ` +${spec(LWEAPONS[k].special)}${SPECIAL_AMMO[LWEAPONS[k].special].icon}` : ''}</span>`;
+      el.innerHTML = `${on ? '<span class="wtag">EM MÃOS</span>' : ''}${key}<span class="wicon">${LWEAPONS[k].icon}</span><span class="wname">${LWEAPONS[k].nome}</span><span class="wammo">${W.heat ? (S.heatLock > 0 ? '🔥 travada' : `🌡️${Math.round((S.heat || 0) * 100)}%`) : rl ? '⟳' : `${a}/${stat(k).mag}`}${W.special ? ` +${spec(W.special)}${SPECIAL_AMMO[W.special].icon}` : ''}${W.ammoRes ? ` ${RES[W.ammoRes].icon}` : ''}</span>`;
     }
   }
 
   const isAuto = () => !!LWEAPONS[current()].auto;
-  const tabBadge = () => Object.keys(LWEAPONS).filter(k => unlocked(k) && lvl(k) < LW_MAX_LVL && canAfford(cost(k))).length;
+  const tabBadge = () => Object.keys(LWEAPONS).filter(k => unlocked(k) && lvl(k) < maxLvl(k) && canAfford(cost(k))).length;
 
-  return { buy, equip, cost, unlocked, lvl, owned, dbgGive, dbgMaxAll, fire, hordeTick, refill, onKill, select, cycle, current, isAuto, ammoOf, stat, reach, startReload, shotsToKill, gainSpecial, bossLoot, expLoot, spec, howToGet, buildUI, render, tabBadge, projectiles, MUZZLE };
+  return { maxLvl, goldLoot, dpsOf, buy, equip, cost, unlocked, lvl, owned, dbgGive, dbgMaxAll, fire, hordeTick, refill, onKill, select, cycle, current, isAuto, ammoOf, stat, reach, startReload, shotsToKill, gainSpecial, bossLoot, expLoot, spec, howToGet, buildUI, render, tabBadge, projectiles, MUZZLE };
 })();

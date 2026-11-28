@@ -19,6 +19,11 @@ const Endgame = (() => {
     cuspidor:  { acido: 0.6 },
     explosivo: { gas: 0.6 },
     tanque:    { tecido: 0.4 },
+    escudeiro: { tecido: 0.3, acido: 0.2 },
+    carniceiro: { tecido: 1 },
+    gasoso:    { gas: 0.7 },
+    regenerador: { tecido: 0.6 },
+    colete:    { tecido: 0.4, acido: 0.3 },
     chefe:     { raro: 1, tecido: 3 },
     saltador:  { raro: 1, tecido: 2, gas: 1 },
     rolador:   { raro: 1, tecido: 3 },
@@ -579,17 +584,26 @@ const Endgame = (() => {
   }
 
   // opts.head: o tiro pegou na cabeça · opts.blast: explosão (o blindado sofre só uma parte)
+  // opts.pierceArmor: virote da besta e o .50 furam armadura e escudo
   function hit(z, base, src, opts = {}) {
-    if (ZTYPES[z.type].armor) {
+    const Z = ZTYPES[z.type];
+    // Escudeiro: o escudo de choque bloqueia balas comuns até ele chegar perto do muro (explosão, fogo e virote passam)
+    if (Z.shield && !opts.blast && !opts.fire && !opts.pierceArmor && z.x > WORLD.WALL_X + Z.shield) {
+      emit('armor', { x: z.x, y: zy(z), src, shield: true });
+      Codex.discover('shield_escudeiro');
+      return;
+    }
+    if (Z.armor && !opts.pierceArmor) {
+      const heavy = Z.armor === 'heavy';   // Soldado de colete: armadura no corpo todo, os guardas acham a cabeça com metade da chance
       let head = !!opts.head;
-      if (!head && (src === 'guard' || src === 'tower')) head = Math.random() < ARMOR_HEAD[src] + Champions.val('head');
+      if (!head && (src === 'guard' || src === 'tower')) head = Math.random() < (ARMOR_HEAD[src] + Champions.val('head')) * (heavy ? 0.5 : 1);
       if (head) {
         M().stats.headshots = (M().stats.headshots || 0) + 1;
-        Codex.discover('head_blindado');
+        Codex.discover(heavy ? 'head_colete' : 'head_blindado');
         emit('headshot', { x: z.x, y: zy(z) - 7 * zsc(z), src });
-      } else if (opts.blast) base *= ARMOR_BLAST;
+      } else if (opts.blast) base *= heavy ? ARMOR_BLAST / 2 : ARMOR_BLAST;
       else { emit('armor', { x: z.x, y: zy(z), src }); return; }
-    }
+    } else if (Z.armor && opts.pierceArmor) Codex.discover('pierce_armor');
     const crit = Math.random() < critChance();
     const dmg = base * (crit ? 2 : 1) * (ZTYPES[z.type] && ZTYPES[z.type].boss ? 1 + ab('boss') : 1);
     if (crit) emit('crit', { x: z.x, y: zy(z) });
@@ -870,7 +884,7 @@ const Endgame = (() => {
           <div class="desc">${RARITY[w.rar].nome} · multiplica o bônus do herói por ×${RARITY[w.rar].mult}</div></div>
           <button data-act="scrapWeapon" data-k="${w.id}">Desmontar (+${10 * (w.rar + 1) ** 2} 🔬)</button>
         </div>`).join('')
-      : '<p class="hint">Nenhuma arma guardada. Armas aparecem ao libertar distritos e em expedições à Base militar.</p>');
+      : '<p class="hint">Nenhum equipamento guardado. Ele aparece ao libertar distritos e em expedições à Base militar.</p>');
 
     const tasks = weekTasks(), wk = m.weekly;
     setIfChanged('weekly', JSON.stringify([wk.id, wk.claimed, tasks.map(t => Math.min(t.goal, wk.counts[t.key] || 0))]), () =>

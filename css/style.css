@@ -2294,3 +2294,22 @@ body.calm .res-plus { display: none; }
 /* dia parado: o botão 2x pisca e vira "Acelere o dia" (até a pessoa usar o 2x uma vez) */
 #btn-speed.nudge2x { border-color: var(--accent); color: #d8f5c8; font-weight: 700; animation: nudge2x 1.3s ease-in-out infinite; }
 @keyframes nudge2x { 50% { box-shadow: 0 0 0 3px #8fd14f55, 0 0 14px #8fd14f88; background-color: #2a3d1f; } }
+
+/* limite de caixas guardadas: o contador fica laranja e mostra n/20 */
+.box-float .bf-n.full { background: #e0a940; color: #1a1200; }
+
+/* aba Armas: papel da arma (selos) e comparação com a arma em mãos (dano/s, alcance e gasto) */
+.lw-roles { display: flex; flex-wrap: wrap; gap: 4px; margin: 3px 0 2px; }
+.lw-role { font-size: 10.5px; padding: 1px 7px; border-radius: 999px; background: #1f2a1a; border: 1px solid #3c5a2c; color: #cfe8bf; white-space: nowrap; }
+.lw-cmp { display: grid; gap: 3px; margin: 6px 0 4px; max-width: 420px; }
+.lw-cmp .lc-row { display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); }
+.lw-cmp .lc-row i { height: 6px; border-radius: 4px; background: #262c26; overflow: hidden; }
+.lw-cmp .lc-row i b { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+.lw-cmp .lc-row i.big b { background: #ffd84a; }
+.lw-cmp .lc-row i.rare b { background: #e0a940; }
+.lw-cmp .lc-row i.free b { background: #6fe39a; }
+.lw-cmp .lc-row small { font-size: 10.5px; white-space: nowrap; }
+.lw-cmp .lc-vs { font-size: 11px; font-weight: 700; color: var(--muted); }
+.lw-cmp .lc-vs.up { color: var(--good); }
+.lw-cmp .lc-vs.down { color: #e0a090; }
+.lw-row.locked .lw-cmp { opacity: 0.6; }

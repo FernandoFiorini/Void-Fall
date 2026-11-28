@@ -22,6 +22,9 @@ const CHAMP_NEAR_WALL = 70;              // "perto do muro": até essa distânci
 // caps: Tampinhas por fragmento repetido · capsBy: Tampinhas fixas de cada caixa, por estrela (★ pouco, ★★ e ★★★ médio)
 // Herói repetido na ★★★ (todos já liberados) vira frags × caps Tampinhas.
 const BOX = { up2: 0.20, up3: 0.10, frags: 6, pity: 10, caps: 5, capsBy: [0, 3, 10, 10] };
+// Limite de caixas guardadas: com BOX_MAX na fila, as caixas comuns que chegarem viram 🏷️ Tampinhas na hora
+// (BOX_OVER, por tipo). As caixas garantidas (Aurora, evacuação) e as resgatadas no Diário (extra.keep) sempre entram.
+const BOX_MAX = 20, BOX_OVER = { chefe: 5, airdrop: 10, diario: 10, abobora: 10 };
 // Loja: fragmento escolhido (conteúdo garantido, sem sorte) e pacote de Tampinhas
 // (os preços em cash ficam no SHOP, em config.js)
 const FRAG_COST = SHOP.fragmento.cost, FRAG_DAY = 1, CAPS_PACK = 15;
@@ -450,9 +453,18 @@ const Champions = (() => {
   };
   function addBox(kind, why, at, extra) {
     const w = dropWave();
+    // fila cheia: a caixa comum vira Tampinhas (as garantidas entram mesmo assim)
+    if (BOX_OVER[kind] && boxes().length >= BOX_MAX && !(extra && extra.keep)) {
+      const v = BOX_OVER[kind], c = C();
+      c.caps += v;
+      addLog(`📦 ${why}, mas você já tem ${BOX_MAX} caixas guardadas: ela virou +${v} 🏷️ Tampinhas. Abra as caixas para não perder mais!`, 'warn');
+      emit('capsConvert', {});
+      return false;
+    }
     boxes().push({ k: kind, w, s: newSeed(), ...(extra || {}) });
     addLog(`${kind === 'abobora' ? '🎃' : '📦'} ${why} (Nv. ${w})! Clique na caixa em cima do abrigo para abrir.`, 'good');
     emit('box', { kind, ...(at || {}) });
+    return true;
   }
   // heróis comuns (caixas dos chefes, presente, fragmento da Loja) e heróis de evento (só na caixa do evento)
   const regular = () => Object.keys(CHAMPS).filter(k => !CHAMPS[k].season);
@@ -1215,9 +1227,10 @@ const Champions = (() => {
     const grew = n > (+el.dataset.n || 0);
     fsig = key; el.dataset.n = n;
     el.classList.toggle('hidden', !n && !ready.length);
-    const lvTip = `Nível = onda em que a caixa caiu (os prêmios seguem esse nível). ${n > 1 ? `Próximas: Nv. ${lvs.slice(1, 8).join(', ')}${n > 8 ? '...' : ''}` : ''}`;
+    const lvTip = `Nível = onda em que a caixa caiu (os prêmios seguem esse nível). ${n > 1 ? `Próximas: Nv. ${lvs.slice(1, 8).join(', ')}${n > 8 ? '...' : ''}` : ''}` +
+      (n >= BOX_MAX ? ` · Limite de ${BOX_MAX} caixas guardadas: as próximas viram Tampinhas.` : n >= BOX_MAX - 5 ? ` · ${n}/${BOX_MAX} caixas guardadas (acima disso, viram Tampinhas).` : '');
     el.innerHTML = (n ? `<button class="bf-box${horde ? ' wait' : ''}" data-act="champFloat" title="${horde ? 'A caixa abre no fim da horda' : 'Clique para abrir'} · ${lvTip}">
-        <span class="bf-ico">${typeof BoxArt !== 'undefined' ? BoxArt.img(bx[0] ? bx[0].k : 'chefe') : (bx[0] && bx[0].k === 'abobora' ? '🎃' : '📦')}</span>${n > 1 ? `<span class="bf-n">×${n}</span>` : ''}<span class="bf-lv">Nv. ${lv}</span>
+        <span class="bf-ico">${typeof BoxArt !== 'undefined' ? BoxArt.img(bx[0] ? bx[0].k : 'chefe') : (bx[0] && bx[0].k === 'abobora' ? '🎃' : '📦')}</span>${n > 1 ? `<span class="bf-n${n >= BOX_MAX ? ' full' : ''}">${n >= BOX_MAX ? `${n}/${BOX_MAX}` : `×${n}`}</span>` : ''}<span class="bf-lv">Nv. ${lv}</span>
         <span class="bf-lbl">${horde ? 'depois da horda' : 'Abrir!'}</span></button>` : '') +
       ready.map(k => `<button class="bf-ready" data-act="champSummonFloat" data-k="${k}" title="Fragmentos completos!">
         <span class="bf-ico">${CHAMPS[k].icon}</span><span class="bf-lbl">${horde ? 'depois da horda' : '✨ Invocar'}</span></button>`).join('');

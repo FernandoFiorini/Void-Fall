@@ -115,6 +115,8 @@ const Scene = (() => {
   // cores de cada arma vêm da skin equipada (WSkins.pal: o padrão reproduz as cores originais); skin: detalhes por cima
   const gp = w => (typeof WSkins !== 'undefined' ? WSkins.pal(w) : { body: G_WOOD, bodyHi: G_WOOD, bodyLo: G_DARK, metal: G_DARK, metalHi: G_STEEL, metalLo: G_DARK, accent: [170, 40, 30], glow: [150, 200, 230] });
   const skinDeco = (w, R, dy) => { if (typeof WSkins !== 'undefined') WSkins.mini(w, (c, x, y, ww, hh) => R(c, x, y + dy, ww, hh), time); };
+  // cor do traçante das armas novas (as outras usam o padrão)
+  const LW_TRACE = { pregadeira: '190,190,200', besta: '200,160,90', arpao: '170,150,110', rifle50: '255,255,255', metralhadora: '255,200,120', fuzil: '255,235,170' };
   const GUNS = {
     pistola: { tip: [8, -11], draw(R, o, dy) {
       const k = gp('pistola');
@@ -176,6 +178,75 @@ const Scene = (() => {
       R(k.metal, 3, -11 + dy, 1, 2); R(k.metal, 6, -11 + dy, 1, 2);   // empunhaduras
       R(o.shirt, 0, -10 + dy, 3, 2); R(o.skin, 3, -10 + dy, 1, 1); R(o.skin, 6, -10 + dy, 1, 1);
       skinDeco('bazuca', R, dy);
+    } },
+    revolver: { tip: [9, -11], draw(R, o, dy) {
+      const k = gp('revolver');
+      R(o.shirt, 0, -10 + dy, 5, 2);                                  // braço esticado
+      R(k.metal, 5, -11 + dy, 4, 1); R(k.metalHi, 6, -12 + dy, 2, 1); // cano e tambor
+      R(k.body, 5, -10 + dy, 1, 2); R(o.skin, 5, -10 + dy, 1, 1);     // cabo de madeira e mão
+      skinDeco('revolver', R, dy);
+    } },
+    pregadeira: { tip: [10, -11], draw(R, o, dy) {
+      const k = gp('pregadeira');
+      R(k.body, 2, -12 + dy, 6, 3); R(k.bodyHi, 2, -12 + dy, 6, 1);   // corpo da ferramenta
+      R(k.metal, 8, -11 + dy, 2, 1);                                  // bico
+      R(k.metalHi, 1, -13 + dy, 5, 1);                                // pente de pregos
+      R(k.bodyLo, 3, -9 + dy, 2, 2);                                  // cabo
+      R(o.shirt, 0, -10 + dy, 3, 2); R(o.skin, 3, -9 + dy, 1, 1);
+      skinDeco('pregadeira', R, dy);
+    } },
+    besta: { tip: [12, -11], draw(R, o, dy) {
+      const k = gp('besta');
+      R(k.body, -1, -10 + dy, 9, 1);                                  // coronha e trilho
+      R(k.metal, 9, -14 + dy, 1, 7);                                  // arco
+      R([226, 222, 206], 8, -13 + dy, 1, 5);                          // corda
+      R(k.metalHi, 6, -11 + dy, 6, 1);                                // virote
+      R(o.shirt, 0, -10 + dy, 3, 2); R(o.skin, 3, -9 + dy, 1, 1);
+      skinDeco('besta', R, dy);
+    } },
+    arpao: { tip: [13, -11], draw(R, o, dy) {
+      const k = gp('arpao');
+      R(k.metal, 0, -11 + dy, 10, 2);                                 // tubo
+      R(k.metalHi, 10, -11 + dy, 3, 1); R(k.metalHi, 12, -12 + dy, 1, 3);   // ponta farpada
+      R([180, 160, 120], 2, -9 + dy, 2, 2);                           // rolo de corda
+      R(o.shirt, 0, -10 + dy, 3, 2); R(o.skin, 5, -9 + dy, 1, 1);
+      skinDeco('arpao', R, dy);
+    } },
+    escopeta: { tip: [12, -11], draw(R, o, dy) {
+      const k = gp('escopeta');
+      R(k.body, -1, -10 + dy, 3, 2);                                  // coronha
+      R(k.metal, 2, -11 + dy, 9, 2); R(k.metalHi, 5, -12 + dy, 6, 1); // caixa e cano
+      R(k.bodyLo, 4, -9 + dy, 3, 3);                                  // tambor
+      R(o.shirt, 0, -10 + dy, 3, 2); R(o.skin, 8, -9 + dy, 1, 1);
+      skinDeco('escopeta', R, dy);
+    } },
+    fuzil: { tip: [13, -11], draw(R, o, dy) {
+      const k = gp('fuzil');
+      R(k.body, -1, -10 + dy, 3, 2);                                  // coronha
+      R(k.metal, 2, -11 + dy, 8, 2); R(k.metalHi, 10, -11 + dy, 3, 1);   // corpo e cano
+      R(k.bodyLo, 5, -9 + dy, 2, 3);                                  // pente curvo
+      R(k.metal, 4, -12 + dy, 2, 1);                                  // mira
+      R(o.shirt, 0, -10 + dy, 3, 2); R(o.skin, 3, -9 + dy, 1, 1); R(o.skin, 8, -10 + dy, 1, 1);
+      skinDeco('fuzil', R, dy);
+    } },
+    metralhadora: { tip: [14, -11], draw(R, o, dy) {
+      const k = gp('metralhadora'), hot = (S.heat || 0) > 0.6 || S.heatLock > 0;
+      R(k.metal, 0, -12 + dy, 10, 3);                                 // corpo pesado
+      R(hot ? [255, 110, 50] : k.metalHi, 10, -11 + dy, 4, 1);        // cano (fica em brasa quando esquenta)
+      R(k.metalLo, 11, -12 + dy, 1, 1); R(k.metalLo, 13, -12 + dy, 1, 1);   // furos do protetor
+      R([200, 170, 60], 2, -9 + dy, 3, 2); R([150, 120, 40], 3, -8 + dy, 1, 2);   // fita de balas
+      R(o.shirt, 0, -10 + dy, 3, 2); R(o.skin, 4, -9 + dy, 1, 1);
+      skinDeco('metralhadora', R, dy);
+    } },
+    rifle50: { tip: [16, -11], draw(R, o, dy) {
+      const k = gp('rifle50');
+      R(k.body, -2, -10 + dy, 4, 2);                                  // coronha
+      R(k.metal, 2, -11 + dy, 10, 2); R(k.metalHi, 12, -11 + dy, 4, 1);   // corpo e cano longo
+      R(k.metal, 15, -12 + dy, 1, 3);                                 // freio de boca
+      R(k.metal, 4, -14 + dy, 5, 2); R(k.glow, 9, -14 + dy, 1, 1);    // luneta grande
+      R(k.metal, 11, -9 + dy, 1, 2);                                  // bipé
+      R(o.shirt, 0, -10 + dy, 3, 2); R(o.skin, 6, -10 + dy, 1, 1);
+      skinDeco('rifle50', R, dy);
     } },
   };
   // ---------- mira: braço e arma do líder acompanham o ponteiro ----------
@@ -596,6 +667,16 @@ const Scene = (() => {
         head: (R, dy, o, hx) => { R([224, 120, 32], hx - 1, -17 + dy, 7, 6); R([180, 80, 20], hx + 1, -17 + dy, 1, 6); R([255, 220, 90], hx + 2, -15 + dy, 1, 1); R([255, 220, 90], hx + 4, -15 + dy, 1, 1); R([255, 220, 90], hx + 1, -13 + dy, 5, 1); R([60, 110, 50], hx + 2, -19 + dy, 2, 2); } });
     }
     if (t === 'blindado') Object.assign(L, { shirt: [34, 44, 74], pants: [28, 32, 52], vest: [26, 30, 40], riot: true, cap: null, longHair: false, oneArm: false });
+    // elite
+    if (t === 'batedor') Object.assign(L, { shirt: [200, 84, 60], pants: [40, 40, 60], lean: 3, cap: [200, 40, 40], longHair: false });
+    if (t === 'saltinho') Object.assign(L, { skin: [120, 152, 172], shirt: [56, 66, 88], pants: [40, 46, 64], eye: [120, 255, 240], lean: 2, cap: null, oneArm: false });
+    if (t === 'rastejante') Object.assign(L, { skin: [150, 140, 118], shirt: [80, 70, 60], pants: [60, 54, 46], lean: 3, cap: null, longHair: false });
+    if (t === 'escudeiro') Object.assign(L, { shirt: [34, 44, 74], pants: [28, 32, 52], vest: [26, 30, 40], riot: true, cap: null, longHair: false, oneArm: false });
+    if (t === 'carniceiro') Object.assign(L, { skin: [172, 122, 112], shirt: [214, 204, 194], pants: [70, 60, 50], fat: true, bald: true, cap: null, longHair: false, oneArm: false });
+    if (t === 'gasoso') Object.assign(L, { shirt: [90, 100, 60], pants: [50, 56, 40], mask: [60, 70, 60], pack: [90, 130, 70], cap: null, longHair: false, oneArm: false });
+    if (t === 'regenerador') Object.assign(L, { skin: [190, 92, 92], shirt: [120, 40, 40], pants: [80, 30, 30], eye: [120, 255, 140], cap: null, oneArm: false });
+    if (t === 'colete') Object.assign(L, { shirt: [86, 96, 62], pants: [70, 74, 52], vest: [60, 66, 44], helmet: true, cap: null, longHair: false, oneArm: false });
+    if (z.gold) Object.assign(L, { shirt: [214, 170, 50], pants: [160, 120, 30] });
     if (ZTYPES[t].human) {
       // gente viva: pele e olhos normais, de pé, rosto coberto por um pano
       Object.assign(L, { skin: SKINS[i % 5], hair: HAIRS[i % 6], eye: [20, 20, 20], mouth: false, torn: false, lean: 0, oneArm: false,
@@ -1115,7 +1196,15 @@ const Scene = (() => {
             tx = d.x + rand(8, 22); ty = Math.min(H - 6, d.y + rand(12, 24));
             for (let i = 0; i < 4; i++) parts.push({ x: tx, y: ty, vx: rand(-14, 14), vy: rand(-26, -8), g: 80, life: 0.45, max: 0.45, c: [150, 135, 110], s: 1 });
           }
-          tracers.push({ x1: ox, y1: oy, x2: tx, y2: ty, life: 0.07, c: hot ? '255,110,50' : skinTr || d.c || (d.src === 'player' ? '255,250,200' : '255,220,120') });
+          const big = d.w === 'rifle50' && !d.quiet;
+          tracers.push({ x1: ox, y1: oy, x2: big ? Math.min(W, tx + 60) : tx, y2: ty, life: big ? 0.28 : 0.07, max: big ? 0.28 : 0.07, w: big ? 2.2 : 0, glow: big ? '255,220,150' : null,
+            c: hot ? '255,110,50' : skinTr || d.c || (d.src === 'player' ? (LW_TRACE[d.w] || '255,250,200') : '255,220,120') });
+          // .50: clarão grande na boca do cano, um tranco na tela e faíscas no fim do traço
+          if (big) {
+            flashes.push({ x: ox, y: oy, r: 30, c: '255,220,150', a: 0.8, life: 0.18, max: 0.18 });
+            shake = Math.max(shake, 2.5);
+            for (let i = 0; i < 8; i++) parts.push({ x: ox + 2, y: oy, vx: rand(10, 60), vy: rand(-25, 10), life: 0.5, max: 0.5, c: [180, 180, 180], s: 2, a: 0.5 });
+          }
         }
         break;
       }
@@ -1221,6 +1310,29 @@ const Scene = (() => {
         break;
       case 'shock':
         for (let i = 0; i < 4; i++) parts.push({ x: d.x - 4, y: d.y + rand(-6, 6), vx: rand(-20, 20), vy: rand(-20, 20), life: 0.2, max: 0.2, c: '#a0e0ff', s: 1, glow: '120,200,255' });
+        break;
+      // ---- armas e inimigos elite
+      case 'gas':
+        for (let i = 0; i < 16; i++) parts.push({ x: d.x + rand(-8, 8), y: d.y - rand(2, 16), vx: rand(-10, 10), vy: rand(-10, -2), life: 1.4, max: 1.4, c: [130, 200, 80], s: 3, a: 0.4 });
+        if (d.near) texts.push({ x: WALL_X + 10, y: 120, t: '☁️ gás no muro: guardas cansados', c: '#b8e08a', life: 2 });
+        break;
+      case 'overheat': {
+        const g = gunTip();
+        texts.push({ x: g.x + 10, y: g.y - 10, t: 'SUPERAQUECEU!', c: '#ff8040', life: 1.4 });
+        for (let i = 0; i < 8; i++) parts.push({ x: g.x, y: g.y, vx: rand(-6, 10), vy: rand(-20, -8), life: 1.2, max: 1.2, c: [150, 150, 150], s: 2, a: 0.5 });
+        break;
+      }
+      case 'peakNight':
+        banner = { t: '⚠️ NOITE PESADA', sub: `Onda ${d.n}: o dobro de inimigos elite`, c: '#ff8a50', life: 3.2, max: 3.2 };
+        break;
+      case 'swarm':
+        texts.push({ x: W - 70, y: 130, t: `🐀 ENXAME! (${d.n})`, c: '#ffb070', life: 2, big: true });
+        break;
+      case 'hop':
+        dust(d.x, d.y, 4, 3);
+        break;
+      case 'hopLand':
+        dust(d.x, d.y, 6, 5); shake = Math.max(shake, 1.5);
         break;
       // ---- heróis de campo
       case 'hshot':   // ataque básico próprio de cada herói (o Profeta usa o hbolt)
@@ -2336,8 +2448,14 @@ const Scene = (() => {
       ctx.restore();
       return;
     }
+    if (z.state === 'hopc') { L.sy = 0.72 + Math.sin(time * 40) * 0.03; L.pose = 'zattack'; }   // Saltador menor agachado
+    if (z.gold) {   // Marcado: brilho dourado em volta
+      ctx.fillStyle = `rgba(255,214,80,${0.18 + 0.08 * Math.sin(time * 5 + z.id)})`;
+      ctx.beginPath(); ctx.ellipse(z.x, z.y - lift - 9 * s, 8 * s, 12 * s, 0, 0, Math.PI * 2); ctx.fill();
+    }
     drawHuman(z.x, z.y - lift, L);
     if (L.goo) gooOverlay(z.x, z.y - lift, s, z.id);
+    eliteOverlay(z, t, s, top, lift);
     if (z.conf > 0) confusedFx(z, top);   // confuso pela Imune
     if (t.boss) bossMarks(z, t, s, top);
     else if (z.stun > 0) stars(z.x, top - 1, 3);
@@ -2356,6 +2474,32 @@ const Scene = (() => {
       ctx.fillStyle = '#000'; ctx.fillText(z.name, z.x + 0.5, top - 6.5);
       ctx.fillStyle = '#c9d6a0'; ctx.fillText(z.name, z.x, top - 7);
     }
+  }
+
+  // detalhes dos inimigos elite e dos efeitos de arma: escudo, gás, cura, pregos, arpão e o brilho do dourado
+  function eliteOverlay(z, t, s, top, lift) {
+    const y = z.y - lift;
+    if (t.shield) {
+      // escudo de choque na frente (os zumbis andam para a esquerda); perto do muro ele baixa
+      const up = z.x > WORLD.WALL_X + t.shield, x = Math.round(z.x - 7 * s);
+      const h = Math.round((up ? 15 : 8) * s), yy = Math.round(y - (up ? 18 : 9) * s);
+      rect([96, 104, 122], x - 1, yy, Math.max(2, Math.round(2.5 * s)), h);
+      rect([150, 180, 205], x - 1, yy + Math.round(2 * s), 1, Math.max(1, Math.round(3 * s)));
+      rect([60, 66, 80], x - 1, yy + h - 1, Math.max(2, Math.round(2.5 * s)), 1);
+    }
+    if (t.onDeath === 'gas' && !z.portrait && Math.random() < 0.06)
+      parts.push({ x: z.x + 5 * s, y: y - 14 * s, vx: rand(4, 10), vy: rand(-8, -3), life: 0.9, max: 0.9, c: [140, 200, 90], s: 2, a: 0.35 });
+    if (z.healing && !z.portrait && Math.random() < 0.3)
+      parts.push({ x: z.x + rand(-4, 4) * s, y: y - rand(4, 16) * s, vx: 0, vy: -14, life: 0.5, max: 0.5, c: [120, 255, 140], s: 1, glow: '120,255,140' });
+    if (z.slowT > 0) { rect([200, 200, 210], z.x - 2 * s, y - 12 * s, 1, 1); rect([200, 200, 210], z.x + 1 * s, y - 6 * s, 1, 1); }
+    if (z.pinned > 0 && !z.portrait) {
+      const g = gunTip();
+      ctx.strokeStyle = 'rgba(190,170,120,0.9)'; ctx.lineWidth = 0.7;
+      ctx.beginPath(); ctx.moveTo(g.x, g.y); ctx.quadraticCurveTo((g.x + z.x) / 2, Math.max(g.y, y - 10 * s) + 8, z.x, y - 10 * s); ctx.stroke();
+      rect([210, 210, 220], z.x - 1, y - 11 * s, 2, 2);
+    }
+    if (z.gold && !z.portrait && Math.random() < 0.12)
+      parts.push({ x: z.x + rand(-5, 5) * s, y: y - rand(2, 20) * s, vx: 0, vy: -10, life: 0.6, max: 0.6, c: [255, 230, 120], s: 1, glow: '255,214,80' });
   }
 
   // Gosma: uma camada de gelatina translúcida por cima do corpo, com bolhas e pingos
@@ -2791,8 +2935,11 @@ const Scene = (() => {
 
   function drawEffects() {
     for (const t of tracers) {
-      ctx.strokeStyle = `rgba(${t.c},${Math.min(1, t.life / 0.07)})`;
-      ctx.lineWidth = 0.7;
+      const a = Math.min(1, t.life / (t.max || 0.07));
+      // traçante grosso (Rifle .50): um halo largo por baixo e o miolo branco
+      if (t.w) { ctx.strokeStyle = `rgba(${t.glow || t.c},${0.35 * a})`; ctx.lineWidth = t.w * 2.6; ctx.beginPath(); ctx.moveTo(t.x1, t.y1); ctx.lineTo(t.x2, t.y2); ctx.stroke(); }
+      ctx.strokeStyle = `rgba(${t.c},${a})`;
+      ctx.lineWidth = t.w || 0.7;
       ctx.beginPath(); ctx.moveTo(t.x1, t.y1); ctx.lineTo(t.x2, t.y2); ctx.stroke();
     }
     for (const p of parts) {
@@ -2826,11 +2973,50 @@ const Scene = (() => {
   }
 
   // mira do jogador durante a horda
+  // Celular (sem mouse, a mira só aparece depois do toque): na horda, a linha do alcance e a munição do pente ficam
+  // sempre à vista. A área fora do alcance escurece um pouco, e em cima do líder aparecem as balas do pente
+  // (ou a barra, em pentes grandes) e o arco azul da recarga.
+  function drawMobileAim() {
+    if (!S.horde.active || paused || typeof Mobile === 'undefined' || !Mobile.on()) return;
+    const k = Weapons.current(), st = Weapons.stat(k), w = LWEAPONS[k], far = Weapons.reach(k), R_ = S.reload, a = Weapons.ammoOf(k);
+    ctx.save();
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.fillStyle = 'rgba(0,0,0,0.13)'; ctx.fillRect(far, 138, W - far, 60);
+    ctx.strokeStyle = 'rgba(255,255,255,0.38)'; ctx.lineWidth = 0.8; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(far, 136); ctx.lineTo(far, 198); ctx.stroke(); ctx.setLineDash([]);
+    ctx.font = 'bold 6px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillText('alcance', far + 0.5, 133.5);
+    ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fillText('alcance', far, 133);
+    // munição do pente em cima do líder
+    const t = gunTip(), cx = t.x - 4, cy = t.y - 15;
+    if (w.heat) {
+      // metralhadora: barra de calor no lugar das balas
+      const hv = S.heatLock > 0 ? 1 : S.heat || 0;
+      rect('#000', cx - 12.5, cy - 2, 25, 4); rect('#3a2a22', cx - 12, cy - 1.5, 24, 3); rect(S.heatLock > 0 ? '#ff4030' : hv > 0.7 ? '#ff8040' : '#ffd060', cx - 12, cy - 1.5, Math.round(24 * hv), 3);
+      if (S.heatLock > 0) { ctx.fillStyle = 'rgba(255,120,80,1)'; ctx.fillText('superaquecida', cx, cy - 6); }
+    } else if (R_) {
+      const f = 1 - R_.t / R_.dur;
+      ctx.strokeStyle = 'rgba(40,60,90,0.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, 7); ctx.stroke();
+      ctx.strokeStyle = 'rgba(150,190,255,1)'; ctx.beginPath(); ctx.arc(cx, cy, 4.5, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = 'rgba(170,205,255,1)'; ctx.fillText('recarregando', cx, cy - 7);
+    } else {
+      const mag = st.mag, dry = a < 1;
+      if (mag <= 10) {
+        const gap = 3, x0 = cx - (mag * gap) / 2;
+        for (let i = 0; i < mag; i++) { rect('#000', x0 + i * gap - 0.5, cy - 2.5, 3, 5); rect(i < a ? '#ffd870' : '#4a4436', x0 + i * gap, cy - 2, 2, 4); }
+      } else {
+        rect('#000', cx - 12.5, cy - 2, 25, 4); rect('#4a4436', cx - 12, cy - 1.5, 24, 3); rect('#ffd870', cx - 12, cy - 1.5, Math.round(24 * a / mag), 3);
+      }
+      if (dry) { ctx.fillStyle = 'rgba(255,120,100,1)'; ctx.fillText(w.special ? `sem ${SPECIAL_AMMO[w.special].plural}` : 'sem munição', cx, cy - 6); }
+    }
+    ctx.restore();
+  }
+
   function drawReticle() {
     if (!S.horde.active || !ptr.in || paused) return;
     const k = Weapons.current(), w = LWEAPONS[k], st = Weapons.stat(k);
     const far = Weapons.reach(k), out = ptr.x > far + 4, R_ = S.reload;
-    const dry = Weapons.ammoOf(k) < 1 && !R_;
+    const dry = w.heat ? S.heatLock > 0 || S.res.municao < st.use : Weapons.ammoOf(k) < 1 && !R_;
     const r = Math.max(4, st.spread * 1.2, w.radius ? st.radius * 0.6 : 0);
     const col = dry || out ? '255,90,80' : R_ ? '150,190,255' : S.clickCd > 0 ? '255,220,120' : '255,255,255';
     ctx.save();
@@ -2843,7 +3029,8 @@ const Scene = (() => {
     ctx.font = 'bold 6px sans-serif'; ctx.textAlign = 'center';
     if (out) { ctx.fillStyle = 'rgba(255,120,100,0.95)'; ctx.fillText('fora de alcance', ptr.x, ptr.y - r - 5); }
     else if (R_) { ctx.fillStyle = 'rgba(170,205,255,0.95)'; ctx.fillText('recarregando...', ptr.x, ptr.y - r - 9); }
-    else if (dry) { ctx.fillStyle = 'rgba(255,120,100,0.95)'; ctx.fillText(w.special ? `sem ${SPECIAL_AMMO[w.special].plural}` : 'sem munição no abrigo', ptr.x, ptr.y - r - 5); }
+    else if (dry) { ctx.fillStyle = 'rgba(255,120,100,0.95)'; ctx.fillText(w.heat && S.heatLock > 0 ? 'superaquecida' : w.special ? `sem ${SPECIAL_AMMO[w.special].plural}` : w.ammoRes ? `sem ${RES[w.ammoRes].nome.toLowerCase()}` : 'sem munição no abrigo', ptr.x, ptr.y - r - 5); }
+    else if (w.heat && S.heat > 0.05) { ctx.fillStyle = `rgba(255,${Math.round(220 - 140 * S.heat)},80,0.95)`; ctx.fillText(`🌡️ ${Math.round(S.heat * 100)}%`, ptr.x, ptr.y - r - 5); }
     ctx.strokeStyle = `rgba(${col},0.9)`; ctx.lineWidth = 0.8;
     ctx.beginPath(); ctx.arc(ptr.x, ptr.y, r, 0, 7); ctx.stroke();
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
@@ -3679,6 +3866,7 @@ const Scene = (() => {
     ctx.restore();
 
     drawHUD();
+    drawMobileAim();   // celular: alcance e munição sempre à vista na horda
     drawReticle();
     drawBossBar();
     drawToasts();
@@ -3718,6 +3906,22 @@ const Scene = (() => {
       ev: [{ t: 1.2, k: 'flame', dur: 0.9, x: 72, z: [0, 1, 2], d: 2 }, ...every(1.4, 2.9, 0.25, t => ({ t, k: 'burn', z: [0, 1, 2], d: 2.4 }))], note: 'combustível raro' },
     'lw:bazuca': { gun: 'bazuca', zs: [0, 1, 2, 3, 4].map(i => ({ x0: 150 + i * 9, v: 55, y: 76 + (i * 3) % 9, hp: 20, type: i === 2 ? 'tanque' : 'normal' })),
       ev: [{ t: 1.4, k: 'rocket', fly: 0.3, z: [0, 1, 2, 3, 4], d: 999, big: true }], reload: [1.5, 3.4], note: '1 foguete, recarga lenta' },
+    'lw:revolver': { gun: 'revolver', zs: [{ x0: 200, v: 50, y: 80, hp: 16 }, { x0: 230, v: 50, y: 78, hp: 16 }],
+      ev: [{ t: 0.9, k: 'bullet', z: [0], d: 16 }, { t: 1.5, k: 'bullet', z: [1], d: 8 }, { t: 2, k: 'bullet', z: [1], d: 8 }], note: 'tiro na cabeça ×2,5' },
+    'lw:pregadeira': { gun: 'pregadeira', zs: [{ x0: 150, v: 30, y: 78, hp: 16 }, { x0: 170, v: 30, y: 83, hp: 16 }],
+      ev: every(0.9, 2.5, 0.2, (t, i) => ({ t, k: 'bullet', z: [i % 2], d: 2.5, quiet: i % 2 === 1 })), note: 'gasta sucata, deixa lento' },
+    'lw:besta': { gun: 'besta', zs: [{ x0: 170, v: 25, y: 80, hp: 24, type: 'blindado' }],
+      ev: [{ t: 1, k: 'bullet', z: [0], d: 12 }, { t: 2.6, k: 'bullet', z: [0], d: 12 }], note: 'fura armadura e escudo' },
+    'lw:arpao': { gun: 'arpao', zs: [{ x0: 170, v: 30, y: 80, hp: 40, type: 'tanque' }],
+      ev: [{ t: 1, k: 'bullet', z: [0], d: 6 }], note: 'prende no lugar' },
+    'lw:escopeta': { gun: 'escopeta', zs: [{ x0: 150, v: 70, y: 77, hp: 14 }, { x0: 160, v: 70, y: 83, hp: 14 }, { x0: 175, v: 70, y: 79, hp: 14 }],
+      ev: [{ t: 1.5, k: 'pellets', z: [0, 1, 2], d: [10, 10, 10] }, { t: 1.95, k: 'pellets', z: [0, 1, 2], d: [8, 8, 8] }], note: '8 tiros por tambor' },
+    'lw:fuzil': { gun: 'fuzil', zs: [{ x0: 170, v: 35, y: 80, hp: 20 }, { x0: 195, v: 35, y: 78, hp: 20 }],
+      ev: [0.9, 0.97, 1.04, 1.6, 1.67, 1.74].map((t, i) => ({ t, k: 'bullet', z: [i < 3 ? 0 : 1], d: 7, quiet: i % 3 > 0 })), note: 'rajadas de 3' },
+    'lw:metralhadora': { gun: 'metralhadora', zs: [{ x0: 150, v: 35, y: 78, hp: 16 }, { x0: 170, v: 35, y: 83, hp: 16 }, { x0: 190, v: 35, y: 80, hp: 16 }],
+      ev: every(0.9, 2.6, 0.08, (t, i) => ({ t, k: 'bullet', z: [i % 3], d: 1.2, quiet: i % 2 === 1 })), note: 'esquenta e trava' },
+    'lw:rifle50': { gun: 'rifle50', zs: [0, 1, 2, 3].map(i => ({ x0: 130 + i * 22, v: 20, y: 80, hp: 24, type: i === 2 ? 'blindado' : 'normal' })),
+      ev: [{ t: 1.2, k: 'pierce', z: [0, 1, 2, 3], d: [30, 30, 30, 30] }], note: 'atravessa a fila inteira' },
     'shop:aereo': { shooter: 'guard', zs: [0, 1, 2, 3, 4, 5].map(i => ({ x0: 120 + i * 16, v: 25, y: 76 + (i * 5) % 9, hp: 20, type: i === 3 ? 'tanque' : 'normal' })),
       planes: [0.6, 1.7], ev: [0, 1, 2, 3, 4, 5].map(i => ({ t: 1.25 + i * 0.07, k: 'bomb', z: [i], d: 999 })), note: 'todos os zumbis na tela' },
     'shop:furia': { shooter: 'guard', fury: true, zs: [{ x0: 170, v: 45, y: 78, hp: 20 }, { x0: 195, v: 45, y: 83, hp: 20 }],

@@ -23,9 +23,6 @@ Sem servidor, a data vem do relógio do aparelho (dá para adiantar): as recompe
 ## Hall da Fama
 - [ ] **Ranking automático (depois):** Firebase para o vencedor entrar no ranking sem aprovação manual, com alguma verificação contra certificado forjado.
 
-## Heróis de campo
-- [ ] **Limite de caixas guardadas:** (o nível e o sorteio fixo já foram feitos na 1.07.000) se um dia as caixas forem vendidas, limitar o acúmulo (ex.: 20) e converter o excesso em 🏷️ Tampinhas.
-
 ## Desenvolvimento
 - [ ] **Testes automáticos antes de cada commit:** juntar o bot e os scripts de teste (chefes, helicóptero, Diário, eventos) num comando só e rodar antes de cada commit. Teria pego o erro da `atCap` que foi junto na 2.01.000.
 - [ ] **Organizar os arquivos grandes:** o `scene.js` tem ~3.700 linhas; separar chefes, efeitos, cenário e heróis em arquivos próprios para as próximas mudanças ficarem mais seguras (e o mesmo para os outros arquivos muito grandes).

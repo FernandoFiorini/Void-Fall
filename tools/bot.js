@@ -82,7 +82,7 @@ vm.runInContext(String.raw`
     if (S.horde.active || S.wallHp < maxWall() * 0.6) return {};
     if (!S.build.lab && !buildLocked('lab') && !buildBlocked('lab')) return buildCost('lab');
     if (labUp()) return buildCost('lab');
-    const ks = Object.keys(LWEAPONS).filter(k => Weapons.unlocked(k) && Weapons.lvl(k) < LW_MAX_LVL);
+    const ks = Object.keys(LWEAPONS).filter(k => Weapons.unlocked(k) && Weapons.lvl(k) < Weapons.maxLvl(k));
     if (!ks.length) return {};
     return ks.map(Weapons.cost).sort((a, b) => (a.sucata || 0) - (b.sucata || 0))[0];
   }
@@ -123,7 +123,7 @@ vm.runInContext(String.raw`
     // armas do líder: compra/melhora com folga de sucata e a defesa em dia; a mais forte fica na mão
     for (const k of Object.keys(LWEAPONS)) {
       const c = Weapons.cost(k);
-      if (Weapons.unlocked(k) && Weapons.lvl(k) < LW_MAX_LVL && canAfford(c) && (S.build.lab || buildLocked('lab'))) { Weapons.buy(k); FS.weapons++; break; }
+      if (Weapons.unlocked(k) && Weapons.lvl(k) < Weapons.maxLvl(k) && canAfford(c) && (S.build.lab || buildLocked('lab'))) { Weapons.buy(k); FS.weapons++; break; }
     }
     const own = Object.keys(LWEAPONS).filter(Weapons.owned), best = own[own.length - 1];
     if (best && Weapons.current() !== best) Weapons.equip(best + '|' + m.lw.cur);

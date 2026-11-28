@@ -120,18 +120,24 @@ function offlineRates() {
   };
 }
 
+// quanto tempo de produção offline o abrigo guarda agora (cresce com as ondas vencidas; ver OFFLINE_BASE em config.js)
+function offlineMax() {
+  const prog = Math.max(S.best || 0, ((S.meta.city || 1) - 1) * 10);
+  return Math.min(OFFLINE_MAX, OFFLINE_BASE + OFFLINE_PER_WAVE * prog);
+}
+
 // Ausência: o abrigo fica parado (sem hordas, consumo, expedições ou feridos piorando) e só produz,
-// por no máximo OFFLINE_MAX; o resto do tempo se perde. Registra no log e devolve o resumo para o aviso de retorno.
+// por no máximo offlineMax(); o resto do tempo se perde. Registra no log e devolve o resumo para o aviso de retorno.
 function catchUp(away) {
-  const el = Math.min(away, OFFLINE_MAX), r = offlineRates(), gain = {};
+  const cap = offlineMax(), el = Math.min(away, cap), r = offlineRates(), gain = {};
   for (const k of Object.keys(RES)) { gain[k] = r[k] * el * OFFLINE_YIELD; S.res[k] += gain[k]; }
   gain.rp = r.rp * el * OFFLINE_YIELD;
   S.meta.rp += gain.rp;
-  const rep = { away, el, lost: Math.max(0, away - el), gain };
+  const rep = { away, el, cap, lost: Math.max(0, away - el), gain };
   const parts = Object.keys(RES).filter(k => gain[k] > 0).map(k => `+${fmt(gain[k])} ${RES[k].nome.toLowerCase()}`);
   if (gain.rp > 0) parts.push(`+${fmt(gain.rp)} de pesquisa`);
   addLog(`⏳ Você ficou fora por ${fmtTime(away)}. O abrigo produziu ${fmtTime(el)}: ${parts.join(', ') || 'nada (ninguém produzindo)'}.` +
-    (rep.lost > 60 ? ` ${fmtTime(rep.lost)} não contaram: a produção offline vai só até ${fmtTime(OFFLINE_MAX)}.` : ''), 'warn');
+    (rep.lost > 60 ? ` ${fmtTime(rep.lost)} não contaram: por enquanto, a produção offline vai só até ${fmtTime(cap)} (o limite sobe conforme você vence ondas).` : ''), 'warn');
   S.last = Date.now();
   return rep;
 }

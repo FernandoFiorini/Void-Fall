@@ -6,6 +6,45 @@ As versões seguem o formato `MAIOR.MÉDIA.PEQUENA`:
 - **Média** (`1.00.000` → `1.01.000`): novos recursos ou mudanças grandes.
 - **Maior** (`1.00.000` → `2.00.000`): as maiores atualizações, que mudam o jogo como um todo.
 
+## 2.03.000
+
+O arsenal do líder ficou bem maior: 8 armas novas, inimigos elite que pedem cada uma, sons novos para todas e um Pesadelo mais desafiador.
+
+- **🔫 8 armas novas para o líder,** cada uma com um papel, desenho, som, vibração e prévia próprios:
+  - **🤠 Revólver** (onda 3): seis tiros pesados; tiro na cabeça vale ×2,5.
+  - **📌 Pregadeira** (onda 5): gasta 🔩 sucata em vez de munição, e cada prego deixa o zumbi mais lento.
+  - **🏹 Besta** (onda 8): fura armadura e escudo, e não gasta munição.
+  - **🪝 Arpão** (onda 11): prende o zumbi no lugar e cancela o salto e a rolagem dos chefes.
+  - **🧨 Escopeta de tambor** (onda 15): 8 tiros por tambor, leque que pega grupos e empurra os atingidos.
+  - **🎖️ Fuzil de assalto** (onda 18): rajadas de 3 balas.
+  - **💢 Metralhadora pesada** (onda 20): não tem pente; esquenta enquanto atira e trava se passar do limite.
+  - **🔭 Rifle .50** (onda 22): atravessa até 5 zumbis, fura qualquer armadura e alcança o campo todo, com um traço grosso e um tranco na tela.
+- **Uma progressão mais clara:**
+  - **Pistola:** vira a reserva grátis e sobe só até o nível 3.
+  - **Rifle de caça:** alcança 65% do campo, atravessa 1 zumbi e atira um pouco mais devagar.
+  - **Espingarda:** abriu o leque, com 7 chumbos, e cada chumbo pega o zumbi mais perto de onde cai: virou a arma dos grupos no muro.
+  - **Submetralhadora:** ficou mais forte e gasta menos munição.
+- **Aba Armas:** cada arma mostra o seu papel (🎯 alvo único, 👥 grupo, 🛡️ blindados, 🪢 controle…) e três barras (dano por segundo, alcance e gasto), comparando com a arma que está em mãos.
+- **🧟 8 inimigos elite,** cada um pedindo uma resposta diferente (todos no Bestiário, no grupo novo "Elite", e no Glossário):
+  - **Batedor** (onda 7): rápido, em zigue-zague.
+  - **Saltador menor** (onda 9): pula metade do campo.
+  - **Enxame de rastejantes** (onda 10): dezenas chegando de uma vez.
+  - **Escudeiro** (onda 12): o escudo bloqueia balas até chegar perto do muro.
+  - **Carniceiro** (onda 12): enorme, empurra os da frente.
+  - **Portador de gás** (onda 14): se morrer perto do muro, cansa os guardas.
+  - **Regenerador** (onda 16): se cura se ficar sem levar dano.
+  - **Soldado de colete** (onda 18): armadura no corpo todo.
+  - **Zumbi dourado** (a partir da onda 15): às vezes um zumbi vem dourado, com 3× a vida e o saque, e deixa munição especial.
+- **☣️ Pesadelo mais desafiador** (e o Apocalipse, ainda mais):
+  - Os elite chegam mais cedo e em maior número, e há mais cuspidores e arremessadores atacando de longe.
+  - A cada 5 ondas vem uma **noite pesada**, com o dobro de elite e um Carniceiro na frente; depois dela, uma **noite de alívio**, com a horda menor. As duas aparecem no painel antes de começar.
+  - As armas do líder gastam mais munição.
+- **🔊 Sons novos para as 15 armas:** cada uma com estalo, corpo, eco e um detalhe próprio, como o pump da espingarda, a manivela da besta, a corda do arpão, o ferrolho do rifle, o tambor do revólver e o fogo do lança-chamas. A granada e o foguete da bazuca ganharam explosões novas e diferentes entre si. As skins continuam com os sons delas por cima.
+- **⏳ Ganho offline que cresce com o jogo:** a produção guardada enquanto você está fora começa em 15 minutos e sobe com cada onda vencida, até as 8 horas de antes. Assim, ficar horas fora no começo não resolve a cidade inteira.
+- **📦 Limite de 20 caixas guardadas:** acima disso, as caixas de chefe, airdrop e abóbora viram 🏷️ Tampinhas na hora. As da Aurora, da evacuação e do Diário sempre entram.
+- **📱 Celular:** durante a horda, a linha do alcance da arma e a munição do pente (ou o calor da metralhadora) ficam sempre à vista, sem precisar tocar na tela.
+- **🎒 Equipamento:** a sub-aba Exército › Arsenal mudou de nome, para não confundir com as armas do líder. É o equipamento da equipe de apoio.
+
 ## 2.02.000
 
 Voidfall agora dá para jogar no celular, com o aparelho deitado, e pode ser instalado como app.

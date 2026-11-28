@@ -116,42 +116,192 @@ const Sound = (() => {
     if (!music) { voices++; src.onended = () => voices--; }
   }
 
+  // ---------- ferramentas dos sons das armas ----------
+  const curves = {};
+  function curve(k) {   // distorção suave: quanto maior k, mais rasgado
+    if (curves[k]) return curves[k];
+    const n = 1024, c = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; c[i] = (1 + k) * x / (1 + k * Math.abs(x)); }
+    return (curves[k] = c);
+  }
+  // ruído com distorção (drive): o estalo rasgado de um tiro de verdade
+  function dnoise(o) {
+    const t = o.t ?? ac.currentTime, a = o.a ?? 0.002, d = o.d ?? 0.1, vol = o.vol ?? 0.2;
+    const src = ac.createBufferSource(); src.buffer = noiseBuf;
+    const f = ac.createBiquadFilter(); f.type = o.type || 'bandpass'; f.frequency.setValueAtTime(o.f || 1000, t); f.Q.value = o.q || 0.8;
+    if (o.f2) f.frequency.exponentialRampToValueAtTime(o.f2, t + a + d);
+    const sh = ac.createWaveShaper(); sh.curve = curve(o.drive || 8);
+    const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+    src.connect(f); f.connect(sh); sh.connect(g); out(g, sfxBus, o.pan, o.send, sfxVerb);
+    src.start(t, Math.random() * 1.5); src.stop(t + a + d + 0.05);
+    voices++; src.onended = () => voices--;
+  }
+  // golpe de bumbo: o tom cai rápido (drop) e o grave fica soando (o soco do tiro)
+  function thump(o) {
+    const t = o.t ?? ac.currentTime, d = o.d ?? 0.2, vol = o.vol ?? 0.3;
+    const osc = ac.createOscillator(); osc.type = o.type || 'sine';
+    osc.frequency.setValueAtTime(o.f, t); osc.frequency.exponentialRampToValueAtTime(o.f2, t + (o.drop || 0.03));
+    const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    osc.connect(g); out(g, sfxBus, o.pan, o.send, sfxVerb); osc.start(t); osc.stop(t + d + 0.05);
+    voices++; osc.onended = () => voices--;
+  }
+  // ressonância metálica: parciais fora da escala, como metal batendo (ferrolho, cápsula, ricochete)
+  function ring(o) {
+    const t = o.t ?? ac.currentTime, d = o.d ?? 0.1, vol = o.vol ?? 0.05;
+    [1, 1.47, 2.09, 2.56, 3.3].forEach((r, i) => tone({ type: 'sine', f: o.f * r, d: d / (1 + i * 0.6), vol: vol / (1 + i * 0.8), t, pan: o.pan, send: o.send }));
+  }
+  // estalos aleatórios dentro de d segundos (fogo, corrente, destroços)
+  function crackle(o) {
+    const t = o.t ?? ac.currentTime;
+    for (let i = 0; i < o.n; i++) noise({ type: 'highpass', f: o.f || 3500, d: rand(0.004, 0.014), vol: (o.vol || 0.05) * rand(0.4, 1), t: t + rand(0, o.d || 0.2), pan: (o.pan || 0) + rand(-0.2, 0.2) });
+  }
+  // a maior explosão do jogo (foguete da bazuca): trovão longo, onda de pressão e vidros quebrando em volta
+  function boomRocket(P) {
+    const b = ac.currentTime;
+    dnoise({ type: 'lowpass', f: 3000, drive: 25, d: 0.15, vol: 0.55, pan: P, t: b });
+    thump({ f: 90, f2: 18, drop: 0.1, d: 2, vol: 0.85, pan: P, t: b });
+    let tt = b + 0.1;
+    for (let i = 0; i < 10; i++) { thump({ f: rand(40, 65), f2: 22, drop: 0.06, d: 0.5, vol: 0.28 * (1 - i / 11), pan: P + rand(-0.4, 0.4), t: tt }); tt += rand(0.08, 0.18); }
+    noise({ type: 'lowpass', f: 200, a: 0.05, d: 1, vol: 0.4, pan: P, t: b });
+    for (let i = 0; i < 12; i++) ring({ f: rand(3000, 6000), d: 0.15, vol: 0.015, pan: P + rand(-0.6, 0.6), t: b + 0.15 + rand(0, 0.6) });
+    crackle({ n: 30, d: 1.6, f: 3000, vol: 0.05, pan: P, t: b + 0.2 });
+    noise({ type: 'lowpass', f: 900, f2: 60, d: 3, vol: 0.3, pan: P, send: 0.9, t: b });
+  }
+  // explosão: estalo rasgado, soco grave, o trovão rolando em vários golpes, onda de pressão e destroços caindo
+  function boomNew(pan, big) {
+    const t = ac.currentTime, k = big ? 1.4 : 1;
+    dnoise({ type: 'bandpass', f: 1500, q: 0.4, drive: 15, d: 0.08 * k, vol: 0.45, pan, t });
+    thump({ f: 140, f2: 30, drop: 0.06, d: 0.9 * k, vol: big ? 0.75 : 0.6, pan, t });
+    let tt = t + 0.08;
+    for (let i = 0; i < (big ? 8 : 5); i++) { thump({ f: rand(45, 70), f2: 25, drop: 0.05, d: 0.4, vol: 0.25 * (1 - i / (big ? 9 : 6)), pan: pan + rand(-0.3, 0.3), t: tt }); tt += rand(0.07, 0.16); }
+    noise({ type: 'lowpass', f: 300, a: 0.03, d: 0.7 * k, vol: 0.3, pan, t });
+    crackle({ n: big ? 25 : 12, d: big ? 1.4 : 0.9, f: 3500, vol: 0.05, pan, t: t + 0.2 });
+    for (let i = 0; i < (big ? 4 : 2); i++) ring({ f: rand(2000, 4000), d: 0.08, vol: 0.02, pan: pan + rand(-0.4, 0.4), t: t + rand(0.3, 1.1) });
+    noise({ type: 'lowpass', f: 1200, f2: 80, d: big ? 2.2 : 1.5, vol: 0.25, pan, send: 0.7, t });
+  }
+
   // Som de cada arma do líder
   function weaponSound(w, pan) {
     const t = ac.currentTime;
     switch (w) {
+      case 'pistola':
+        // estalo seco com soco, o slide voltando (clac-clac) e a cápsula quicando no telhado
+        thump({ f: 900, f2: 120, drop: 0.015, d: 0.12, vol: 0.45, pan, t });
+        dnoise({ type: 'highpass', f: 1500, drive: 6, d: 0.06, vol: 0.25, pan, t });
+        noise({ type: 'lowpass', f: 3000, f2: 400, d: 0.2, vol: 0.12, pan, send: 0.5, t });
+        ring({ f: 2400, d: 0.05, vol: 0.05, pan, t: t + 0.08 }); ring({ f: 1900, d: 0.06, vol: 0.05, pan, t: t + 0.13 });
+        ring({ f: 5200, d: 0.12, vol: 0.02, pan: pan + 0.2, t: t + 0.35 }); ring({ f: 5600, d: 0.1, vol: 0.015, pan: pan + 0.25, t: t + 0.45 });
+        break;
       case 'espingarda':
-        noise({ type: 'lowpass', f: 1400, f2: 300, d: 0.3, vol: 0.4, pan, send: 0.3 });
-        tone({ f: 95, f2: 38, d: 0.22, vol: 0.4, pan });
-        noise({ type: 'bandpass', f: 1800, q: 2, d: 0.05, vol: 0.1, t: t + 0.35, pan });   // engatilhar
+        // estrondo grave e o pump completo: vai, volta e o cartucho caindo
+        noise({ type: 'highpass', f: 2500, d: 0.05, vol: 0.4, pan });
+        noise({ type: 'lowpass', f: 1600, f2: 120, d: 0.5, vol: 0.55, pan, send: 0.4 });
+        tone({ type: 'sine', f: 70, f2: 30, d: 0.45, vol: 0.6, pan });
+        tone({ type: 'triangle', f: 130, f2: 50, d: 0.2, vol: 0.3, pan });
+        noise({ type: 'bandpass', f: 1100, q: 3, d: 0.07, vol: 0.18, t: t + 0.42, pan });
+        noise({ type: 'bandpass', f: 1700, q: 3, d: 0.06, vol: 0.2, t: t + 0.55, pan });
+        tone({ type: 'triangle', f: 600, d: 0.04, vol: 0.03, t: t + 0.72, pan: pan + 0.2 });
         break;
       case 'rifle':
-        // estampido pesado: estalo supersônico, soco grave, corpo largo e o eco rolando pela cidade
-        noise({ type: 'highpass', f: 3500, d: 0.035, vol: 0.45, pan });
-        tone({ type: 'sine', f: 70, f2: 28, d: 0.55, vol: 0.6, pan });
-        tone({ type: 'triangle', f: 160, f2: 45, d: 0.25, vol: 0.35, pan });
-        noise({ type: 'lowpass', f: 2200, f2: 180, d: 0.7, vol: 0.5, pan, send: 0.7 });
-        noise({ type: 'lowpass', f: 900, f2: 150, a: 0.02, d: 0.9, vol: 0.16, t: t + 0.28, pan: -pan * 0.5, send: 0.9 });
-        noise({ type: 'lowpass', f: 600, f2: 120, a: 0.03, d: 1.1, vol: 0.08, t: t + 0.65, pan: pan * 0.3, send: 1 });
-        // ferrolho: abre e fecha
-        noise({ type: 'bandpass', f: 2200, q: 3, d: 0.05, vol: 0.12, t: t + 0.55, pan });
-        tone({ type: 'square', f: 900, f2: 600, d: 0.03, vol: 0.04, t: t + 0.56, pan, filter: { f: 2500 } });
-        noise({ type: 'bandpass', f: 1600, q: 3, d: 0.06, vol: 0.14, t: t + 0.78, pan });
+        // o estalo supersônico chega antes, o estrondo vem atrás (distância), o ferrolho de metal e a cápsula
+        dnoise({ type: 'highpass', f: 4000, drive: 20, d: 0.012, vol: 0.5, pan, t });
+        thump({ f: 160, f2: 40, drop: 0.03, d: 0.4, vol: 0.45, pan, t: t + 0.02 });
+        noise({ type: 'lowpass', f: 700, f2: 90, a: 0.05, d: 1.2, vol: 0.3, pan: 0.3, send: 1, t: t + 0.18 });
+        ring({ f: 1500, d: 0.04, vol: 0.07, pan, t: t + 0.6 }); ring({ f: 1150, d: 0.05, vol: 0.07, pan, t: t + 0.78 });
+        ring({ f: 4800, d: 0.1, vol: 0.02, pan: pan + 0.2, t: t + 0.9 });
         break;
       case 'smg':
-        noise({ type: 'bandpass', f: 3000, f2: 900, q: 0.8, d: 0.04, vol: 0.14, pan });
-        tone({ f: 150, f2: 70, d: 0.04, vol: 0.1, pan });
+        // cada bala com estalo e corpo: a rajada vira um "trrrr" cheio
+        noise({ type: 'bandpass', f: 3200, f2: 1000, q: 0.9, d: 0.05, vol: 0.2, pan });
+        tone({ type: 'triangle', f: 220, f2: 80, d: 0.05, vol: 0.16, pan });
+        noise({ type: 'highpass', f: 6000, d: 0.015, vol: 0.08, pan });
         break;
       case 'granadas':
-        tone({ type: 'triangle', f: 140, f2: 70, d: 0.12, vol: 0.25, pan });
-        noise({ type: 'lowpass', f: 600, d: 0.1, vol: 0.12, pan });
+        // "plop" oco do tubo (a explosão vem no explode)
+        tone({ type: 'sine', f: 240, f2: 110, d: 0.12, vol: 0.35, pan, t });
+        noise({ type: 'bandpass', f: 400, q: 4, d: 0.1, vol: 0.15, pan, t });
+        ring({ f: 700, d: 0.06, vol: 0.03, pan, t });
         break;
       case 'chamas':
-        noise({ type: 'bandpass', f: 700, f2: 1200, q: 0.5, d: 0.2, vol: 0.09, pan });
+        // fogo de verdade: o "fuuum" grave e cheio, o rugido tremulando, brasas estalando e o chiado do gás
+        noise({ type: 'lowpass', f: 900, q: 0.3, a: 0.05, d: 0.3, vol: 0.22, pan, t });
+        dnoise({ type: 'bandpass', f: 250, q: 0.6, drive: 3, a: 0.04, d: 0.28, vol: 0.16, pan, t });
+        for (let i = 0; i < 3; i++) noise({ type: 'lowpass', f: 1500, d: rand(0.04, 0.08), vol: rand(0.04, 0.09), t: t + rand(0, 0.2), pan: pan + rand(-0.1, 0.3) });
+        for (let i = 0; i < 2; i++) noise({ type: 'bandpass', f: rand(800, 1600), q: 2, d: 0.02, vol: 0.06, t: t + rand(0.02, 0.22), pan: pan + 0.3 });
+        noise({ type: 'highpass', f: 4000, d: 0.2, vol: 0.015, pan, t });
         break;
       case 'bazuca':
-        noise({ type: 'bandpass', f: 300, f2: 2500, q: 0.7, d: 0.4, vol: 0.3, pan, send: 0.4 });
-        tone({ f: 80, f2: 40, d: 0.3, vol: 0.35, pan });
+        // o tranco de saída e o motor do foguete crepitando e assobiando (a explosão vem no explode)
+        dnoise({ type: 'lowpass', f: 1800, drive: 10, d: 0.2, vol: 0.45, pan, t });
+        thump({ f: 110, f2: 35, drop: 0.05, d: 0.5, vol: 0.6, pan, t });
+        dnoise({ type: 'bandpass', f: 500, f2: 300, q: 0.8, drive: 6, a: 0.03, d: 0.9, vol: 0.18, pan: 0, t });
+        crackle({ n: 14, d: 0.8, f: 2000, vol: 0.05, pan: 0, t });
+        tone({ type: 'sine', f: 1800, f2: 900, d: 0.6, vol: 0.02, pan: 0, t: t + 0.2 });
+        break;
+      case 'revolver':
+        // Magnum: estouro grosso e rasgado, soco que treme, eco de sala grande, o tambor tinindo e o cão engatilhando
+        dnoise({ type: 'lowpass', f: 3000, drive: 20, d: 0.12, vol: 0.45, pan, t });
+        thump({ f: 220, f2: 40, drop: 0.05, d: 0.5, vol: 0.7, pan, t });
+        noise({ type: 'lowpass', f: 900, f2: 100, d: 1.2, vol: 0.2, pan, send: 1, t });
+        ring({ f: 3100, d: 0.2, vol: 0.03, pan, t: t + 0.15 });
+        ring({ f: 1800, d: 0.03, vol: 0.06, pan, t: t + 0.55 }); ring({ f: 2300, d: 0.03, vol: 0.06, pan, t: t + 0.62 });
+        break;
+      case 'pregadeira':
+        // estalo pneumático, sopro de ar e o prego cravando
+        noise({ type: 'highpass', f: 4000, d: 0.03, vol: 0.18, pan });
+        tone({ type: 'square', f: 520, f2: 240, d: 0.05, vol: 0.07, pan, filter: { f: 2000 } });
+        noise({ type: 'bandpass', f: 2500, f2: 6000, q: 2, d: 0.09, vol: 0.05, pan });
+        tone({ type: 'sine', f: 2800, d: 0.03, vol: 0.025, t: t + 0.04, pan: 0.3 });
+        break;
+      case 'besta':
+        // corda soltando com zumbido, o virote assobiando, o "tchoc" cravando e a manivela armando
+        tone({ type: 'triangle', f: 180, f2: 90, d: 0.25, vol: 0.2, pan });
+        tone({ type: 'sawtooth', f: 360, f2: 180, d: 0.12, vol: 0.04, pan, filter: { f: 1500 } });
+        noise({ type: 'bandpass', f: 3000, f2: 1500, q: 3, d: 0.25, vol: 0.08, pan });
+        tone({ f: 140, f2: 70, d: 0.08, vol: 0.15, t: t + 0.3, pan: 0.3 }); noise({ type: 'lowpass', f: 800, d: 0.06, vol: 0.08, t: t + 0.3, pan: 0.3 });
+        for (let i = 0; i < 3; i++) tone({ type: 'square', f: 700, d: 0.02, vol: 0.03, t: t + 0.6 + i * 0.08, pan, filter: { f: 2200 } });
+        break;
+      case 'arpao':
+        // ar comprimido, a corda correndo e a farpa cravando com estalo metálico
+        noise({ type: 'lowpass', f: 1500, f2: 300, d: 0.18, vol: 0.3, pan });
+        tone({ type: 'sine', f: 120, f2: 50, d: 0.2, vol: 0.3, pan });
+        tone({ type: 'sawtooth', f: 1200, f2: 300, d: 0.4, vol: 0.03, pan, filter: { type: 'bandpass', f: 1500, q: 3 } });
+        tone({ type: 'triangle', f: 900, f2: 600, d: 0.08, vol: 0.06, t: t + 0.35, pan: 0.3 }); noise({ type: 'bandpass', f: 2000, q: 4, d: 0.05, vol: 0.1, t: t + 0.35, pan: 0.3 });
+        break;
+      case 'escopeta':
+        // BUUM rasgado e o tambor girando ("rrrrt") com a trava
+        dnoise({ type: 'lowpass', f: 2500, f2: 200, drive: 8, d: 0.45, vol: 0.45, pan, send: 0.4, t });
+        thump({ f: 200, f2: 35, drop: 0.05, d: 0.5, vol: 0.65, pan, t });
+        crackle({ n: 6, d: 0.12, f: 3000, vol: 0.06, pan, t: t + 0.25 });
+        ring({ f: 900, d: 0.05, vol: 0.04, pan, t: t + 0.4 });
+        break;
+      case 'fuzil':
+        // rajada de 3 com o eco batendo de volta do outro lado e o metal do mecanismo
+        for (let i = 0; i < 3; i++) {
+          const tt = t + i * 0.075;
+          thump({ f: 600, f2: 90, drop: 0.012, d: 0.07, vol: 0.3, pan, t: tt });
+          dnoise({ type: 'bandpass', f: 2200, q: 0.7, drive: 10, d: 0.05, vol: 0.2, pan, t: tt });
+          ring({ f: 6000, d: 0.02, vol: 0.015, pan, t: tt + 0.02 });
+          noise({ type: 'lowpass', f: 1500, d: 0.06, vol: 0.08, pan: -pan, t: tt + 0.11 });
+        }
+        noise({ type: 'lowpass', f: 900, f2: 150, d: 0.7, vol: 0.08, pan, send: 0.8, t: t + 0.2 });
+        break;
+      case 'metralhadora':
+        // "dud" grave e pesado com a corrente de elos chacoalhando
+        thump({ f: 180, f2: 45, drop: 0.025, d: 0.12, vol: 0.42, pan, t });
+        dnoise({ type: 'bandpass', f: 900, q: 0.8, drive: 5, d: 0.06, vol: 0.2, pan, t });
+        crackle({ n: 2, d: 0.04, f: 5000, vol: 0.02, pan: pan + 0.2, t: t + 0.02 });
+        if (Math.random() < 0.3) ring({ f: 2600, d: 0.03, vol: 0.015, pan: pan + 0.2, t: t + 0.04 });
+        break;
+      case 'rifle50':
+        // canhão: estalo que estilhaça, grave que treme, onda de pressão, ecos nos prédios, cápsula grande e ferrolho pesado
+        dnoise({ type: 'highpass', f: 2000, drive: 25, d: 0.03, vol: 0.55, pan, t });
+        thump({ f: 120, f2: 22, drop: 0.08, d: 1.4, vol: 0.8, pan, t });
+        noise({ type: 'lowpass', f: 400, a: 0.04, d: 0.6, vol: 0.35, pan, t });
+        noise({ type: 'lowpass', f: 1500, f2: 60, d: 2, vol: 0.4, pan, send: 1, t });
+        noise({ type: 'lowpass', f: 800, a: 0.02, d: 0.5, vol: 0.14, pan: 0.7, t: t + 0.45 }); noise({ type: 'lowpass', f: 600, d: 0.6, vol: 0.09, pan: -0.3, t: t + 0.95 });
+        ring({ f: 1400, d: 0.3, vol: 0.035, pan: pan + 0.2, t: t + 1 }); ring({ f: 1550, d: 0.25, vol: 0.025, pan: pan + 0.25, t: t + 1.15 });
+        ring({ f: 900, d: 0.06, vol: 0.08, pan, t: t + 1.3 }); ring({ f: 700, d: 0.07, vol: 0.08, pan, t: t + 1.5 });
         break;
     }
   }
@@ -251,7 +401,7 @@ const Sound = (() => {
         if (L && L.length) layers(L, pan);
         if (WSkins.skipBase(d.w)) return;
       }
-      if (d.src === 'player' && d.w && d.w !== 'pistola') { weaponSound(d.w, pan); return; }
+      if (d.src === 'player' && d.w) { weaponSound(d.w, pan); return; }
       if (d.src === 'rock') {
         noise({ type: 'highpass', f: 2500, d: 0.08, vol: 0.05, pan });
         return;
@@ -413,6 +563,8 @@ const Sound = (() => {
       const pan = panOf(d.x);
       const sk = typeof WSkins !== 'undefined' ? WSkins.boomSnd(d.w) : null;
       if (sk) layers(sk, pan);
+      if (d.w === 'granadas') { boomNew(pan, false); return; }   // granada: o trovão que rola, com destroços
+      if (d.w === 'bazuca') { boomRocket(pan); return; }          // foguete: a maior explosão, com vidros quebrando
       noise({ type: 'lowpass', f: 2200, f2: 90, d: 1.2, vol: 0.55, pan, send: 0.4 });
       tone({ f: 85, f2: 28, d: 0.9, vol: 0.5, pan });
     },
@@ -1031,6 +1183,29 @@ const Sound = (() => {
       [72, 79, 84, 88].forEach(m => tone({ type: 'triangle', f: mtof(m), a: 0.04, d: 1.0, vol: 0.035, t: t + 0.2, send: 0.7 }));
       tone({ type: 'sawtooth', f: 110, f2: 440, a: 0.2, d: 0.1, vol: 0.03, t, filter: { f: 1500 } });
       noise({ type: 'highpass', f: 6000, d: 0.8, vol: 0.03, t: t + 0.2 });
+    },
+    // metralhadora superaquecida: chiado de vapor e um "tlec" de trava
+    overheat() {
+      const t = ac.currentTime;
+      noise({ type: 'highpass', f: 2500, f2: 6000, a: 0.02, d: 0.8, vol: 0.08, t });
+      tone({ type: 'square', f: 600, f2: 300, d: 0.06, vol: 0.05, t, filter: { f: 1500 } });
+    },
+    // nuvem de gás do Portador: um sopro grave e chiado
+    gas(d) {
+      const t = ac.currentTime, pan = panOf(d.x);
+      noise({ type: 'lowpass', f: 900, f2: 300, a: 0.05, d: 0.9, vol: d.near ? 0.16 : 0.07, t, pan, send: 0.5 });
+      noise({ type: 'highpass', f: 4000, d: 0.5, vol: 0.03, t: t + 0.05, pan });
+    },
+    // enxame chegando: muitos passinhos e chiados
+    swarm() {
+      const t = ac.currentTime;
+      for (let i = 0; i < 14; i++) noise({ type: 'bandpass', f: rand(2500, 4500), q: 5, d: 0.03, vol: 0.03, t: t + i * 0.05 + rand(0, 0.02), pan: rand(0.2, 0.9) });
+    },
+    // arpão cravado: um "tchac" metálico
+    harpoon() {
+      const t = ac.currentTime + 0.12;
+      noise({ type: 'bandpass', f: 1800, q: 3, d: 0.06, vol: 0.1, t });
+      tone({ type: 'triangle', f: 500, f2: 300, d: 0.1, vol: 0.06, t });
     },
     // ataque básico de cada herói de campo: o disparo e, nos arremessos, o impacto quando chega (fly)
     hshot(d) {
