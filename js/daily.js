@@ -19,7 +19,7 @@ const Daily = (() => {
 
   // prêmio do dia d (1–7), com o evento k (ou nenhum)
   function prize(d, k = ev()) {
-    if (d === 7) return evBox(k) ? { box: 'abobora', icon: '🎃', txt: 'Caixa de Abóbora' } : { box: 'diario', icon: '📦', txt: 'Caixa de herói ★★' };
+    if (d === 7) { const B = evBox(k) && SEASONS[k].box; return B ? { box: B.kind, icon: B.icon, txt: B.nome.replace(/^\S+ /, '') } : { box: 'diario', icon: '📦', txt: 'Caixa de herói ★★' }; }
     const p = { caps: DAILY.caps[d - 1], icon: '🏷️', txt: `${DAILY.caps[d - 1]} Tampinhas` };
     if (k && DAILY.evCoin[d]) p.coin = DAILY.evCoin[d];
     return p;
@@ -30,7 +30,7 @@ const Daily = (() => {
     const m = M(), d = m.day, k = ev(), p = prize(d, k);
     if (p.caps) S.meta.champ.caps = (S.meta.champ.caps || 0) + p.caps;
     if (p.coin) Season.gain(p.coin);
-    if (p.box === 'abobora') Champions.addBox('abobora', 'O Diário do Abrigo deu uma 🎃 Caixa de Abóbora', null, { season: k, keep: true });
+    if (p.box && EVENT_BOX[p.box]) Champions.addBox(p.box, `O Diário do Abrigo deu ${p.box === 'natal' ? 'um' : 'uma'} ${SEASONS[k].box.nome}`, null, { season: k, keep: true });
     else if (p.box) Champions.addBox('diario', 'O Diário do Abrigo deu uma caixa de herói ★★', null, { keep: true });
     m.last = today(); m.got = d; m.total = (m.total || 0) + 1;
     m.day = d === 7 ? 1 : d + 1;
@@ -54,7 +54,7 @@ const Daily = (() => {
       : away > 1 ? `Você ficou ${away - 1} dia(s) fora: a sequência esperou você no mesmo dia.`
       : 'O prêmio de hoje está esperando.';
     const sub = S_ ? `${S_.icon} ${S_.nome} · até ${Season.until(k)}` : 'sequência de 7 dias';
-    return `<div class="cal${S_ ? ' ev' : ''}">
+    return `<div class="cal${S_ ? ' ev' : ''}${k === 'natal' ? ' ev-natal' : ''}">${k === 'natal' ? '<div class="cal-lights" aria-hidden="true"></div>' : ''}
       <div class="cal-head"><span>${sub}</span><span>${m.total || 0} dia(s) no total</span></div>
       <div class="cal-days">${days}</div>
       <p class="hint cal-msg">${msg} Depois do 7º, recomeça no dia 1. Faltar um dia só pausa a sequência, nunca zera.</p>

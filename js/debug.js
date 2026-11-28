@@ -642,7 +642,7 @@ const Debug = (() => {
           const k = Season.current(); for (const g of SEASONS[k].goals) Season.count(g.k, g.n);
           note('metas cumpridas (com os Doces de cada uma). Escolha o prêmio final na Loja › 🎃 Barraca.');
         }, 'completa as 5 metas na hora, para testar o prêmio final'],
-        evBox: ['🎃 +1 Caixa de Abóbora', () => { Champions.addBox('abobora', 'Debug', null, { season: 'halloween' }); note('clique na caixa em cima do abrigo (fora da horda).'); }, 'a caixa do evento: fragmentos da Dona Zica e do Sebastião, Doces e às vezes uma skin'],
+        evBox: ['🎁 +1 caixa do evento', () => { const k = Season.current() || 'halloween', B = SEASONS[k].box; Champions.addBox(B.kind, 'Debug', null, { season: k }); note(`${B.nome}: clique na caixa em cima do abrigo (fora da horda).`); }, 'Caixa de Abóbora no Halloween, Presente de Natal no Natal: fragmentos dos heróis do evento, moeda e às vezes uma skin'],
         evCoin: ['🪙 +50 da moeda do evento', () => { const k = Season.current(); if (!k) { note('ligue o evento primeiro.'); return; } Season.gain(50, 200, 120); note(`agora: ${Season.coin()} ${SEASONS[k].coin.nome}.`); }, 'Doces no Halloween, Biscoitos no Natal'],
         evNight: ['🌙 Próxima noite especial', () => { const k = Season.current(); if (!k) { note('ligue o evento primeiro.'); return; } S.pending = SEASONS[k].night; S.waveTimer = Math.min(S.waveTimer, 5); note(`a próxima horda é a ${Endgame.EVENTS[SEASONS[k].night].nome} (em 5s).`); }, 'Noite das Bruxas no Halloween, Noite Feliz no Natal: muitos zumbis do evento e moeda em dobro'],
         dailyOpen: ['📅 Abrir o Diário', () => Daily.open(), 'a janela do login diário'],

@@ -26,6 +26,11 @@ const VFILTERS = {
     css: 'grayscale(1) contrast(1.35) brightness(0.95)', vig: 0.75, grain: 0.12, flicker: true, scratch: true },
   hw_sangue: { icon: '🌑', nome: 'Lua de Sangue', season: 'halloween', desc: 'A noite inteira tingida de vermelho, como sob um eclipse',
     css: 'sepia(0.6) saturate(2.2) hue-rotate(-40deg) brightness(0.9) contrast(1.1)', vig: 0.6, vigC: '60,0,0' },
+  // prêmios do evento de Natal · card: borda de papel de cartão · snow: flocos caindo por cima da cena
+  xm_cartao: { icon: '💌', nome: 'Cartão de Natal', season: 'natal', desc: 'Cores quentes e um leve granulado de cartão antigo, com a cena emoldurada por bordas de papel e um filete vermelho e verde',
+    css: 'sepia(0.25) saturate(1.25) contrast(1.05) brightness(1.04)', vig: 0.3, vigC: '90,20,10', grain: 0.04, card: true },
+  xm_neve: { icon: '❄️', nome: 'Noite de Neve', season: 'natal', desc: 'Tudo azulado e frio, com flocos de neve caindo por cima da cena',
+    svg: 'neve', css: 'brightness(1.05) contrast(1.04)', vig: 0.45, vigC: '10,20,50', snow: true },
 };
 
 const VFilter = (() => {
@@ -57,6 +62,9 @@ const VFilter = (() => {
       <feColorMatrix in="SourceGraphic" type="matrix" values="1.2 0 0 0 0  0 0.6 0 0 0  0 0 0.6 0 0  2.2 -2 -1.2 0 -0.2" result="mask"/>
       <feComposite in="mask" in2="SourceGraphic" operator="in" result="red"/>
       <feMerge><feMergeNode in="gray"/><feMergeNode in="red"/></feMerge>
+    </filter>
+    <filter id="vf-neve" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="0.55 0.25 0.05 0 0  0.12 0.68 0.1 0 0.02  0.12 0.25 0.78 0 0.08  0 0 0 1 0"/>
     </filter>
     <filter id="vf-camera" color-interpolation-filters="sRGB">
       <feColorMatrix type="matrix" values="0.27 0.53 0.1 0 0  0.29 0.57 0.11 0 0.01  0.31 0.6 0.12 0 0.04  0 0 0 1 0"/>
@@ -94,6 +102,15 @@ const VFilter = (() => {
       gr.addColorStop(1, `rgba(${F.vigC || '0,0,0'},${F.vig})`);
       g.fillStyle = gr; g.fillRect(0, 0, w, h);
     }
+    if (F.card) {   // borda de papel de cartão, com a beira serrilhada por dentro e um filete vermelho e verde
+      const b = Math.max(4, Math.round(px * 3)), s = Math.max(1, Math.round(px));
+      g.fillStyle = '#f2e8d4';
+      g.fillRect(0, 0, w, b); g.fillRect(0, h - b, w, b); g.fillRect(0, 0, b, h); g.fillRect(w - b, 0, b, h);
+      for (let x = 0; x < w; x += s * 2) { g.fillRect(x, b, s, s); g.fillRect(x + s, h - b - s, s, s); }
+      for (let y = 0; y < h; y += s * 2) { g.fillRect(b, y, s, s); g.fillRect(w - b - s, y + s, s, s); }
+      g.fillStyle = '#b8202a'; g.fillRect(s, s, w - s * 2, Math.max(1, s / 2)); g.fillRect(s, h - s * 1.5, w - s * 2, Math.max(1, s / 2));
+      g.fillStyle = '#2a7a3a'; g.fillRect(s, s, Math.max(1, s / 2), h - s * 2); g.fillRect(w - s * 1.5, s, Math.max(1, s / 2), h - s * 2);
+    }
     cache = c; cacheKey = key;
     return c;
   }
@@ -114,6 +131,13 @@ const VFilter = (() => {
     }
     ctx.drawImage(layer(k, w, h, px), 0, 0);
     // filme antigo: a imagem tremula de vez em quando e passam riscos verticais de película
+    if (F.snow) {   // flocos caindo devagar e balançando, do tamanho de um pixel do jogo
+      const t = performance.now() / 1000, s = Math.max(1, Math.round(px)), n = Settings.get('reduceFx') ? 30 : 70;
+      for (let i = 0; i < n; i++) {
+        const x = ((i * 97.3 + t * (8 + (i % 5) * 3) * px * 0.4 + Math.sin(t * 0.8 + i) * px * 3) % w + w) % w, y = (i * 61.7 + t * (16 + (i % 4) * 5) * px) % h;
+        ctx.fillStyle = `rgba(255,255,255,${0.5 + (i % 3) * 0.15})`; ctx.fillRect(Math.round(x), Math.round(y), i % 4 ? s : s * 2, i % 4 ? s : s * 2);
+      }
+    }
     if (F.flicker && !Settings.get('reduceFx') && Math.random() < 0.06) { ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.fillRect(0, 0, w, h); }
     if (F.scratch && !Settings.get('reduceFx') && Math.random() < 0.3) { ctx.fillStyle = 'rgba(230,230,230,0.22)'; ctx.fillRect(Math.floor(Math.random() * w), 0, Math.max(1, Math.round(px * 0.5)), h); }
     if (F.rec) {   // câmera de segurança: ● REC piscando e a data/hora da gravação

@@ -21,6 +21,10 @@ const Settings = (() => {
     hwBat: true, hwCrow: true, hwPetCostume: true,    // pets enfeite e fantasias dos pets
     killFx: 'none',                                   // efeito de abate: none | morcegos | fantasma
     hwTitle: true, hwFrame: true,                     // título e moldura no menu e no Hall da Fama
+    // prêmios do evento de Natal (Season.completed('natal'))
+    xmGarland: true,                                  // guirlanda na porta e pisca-pisca do telhado ao muro
+    xmReindeer: true, xmPenguin: true,                // pets enfeite: renazinha no telhado e pinguim no pátio
+    xmTitle: true, xmFrame: true,                     // título e moldura de azevinho
   };
   const v = { ...DEF };
   // preferências de áudio da 1.01 e anteriores
@@ -46,12 +50,15 @@ const MUSIC_STYLES = {
   terror:  { nome: 'Terror', desc: 'Caixinha de música e drones de dia, batidas industriais e coração acelerado à noite' },
   // prêmio do evento de Halloween: só aparece para quem completou as metas do evento (Season.completed)
   bruxas:  { nome: '🎃 Noite das Bruxas', desc: 'Caixinha Assombrada de dia e Órgão do Conde à noite (prêmio do evento de Halloween)', season: 'halloween' },
+  // prêmio do evento de Natal
+  natal:   { nome: '🎄 Natal no Abrigo', desc: 'Caixinha de Natal de dia e Sinos do Abrigo à noite (prêmio do evento de Natal)', season: 'natal' },
 };
 // efeito de abate (prêmio do evento de Halloween): o que sai do zumbi comum quando ele morre
 const KILL_FX = {
   none:     { nome: 'Nenhum', desc: 'O abate de sempre' },
-  morcegos: { nome: '🦇 Revoada de morcegos', desc: 'O zumbi se desfaz numa revoada de morcegos que sobe e some' },
-  fantasma: { nome: '👻 Fantasminha', desc: 'Um fantasminha de lençol sai do zumbi e sobe flutuando' },
+  morcegos: { nome: '🦇 Revoada de morcegos', desc: 'O zumbi se desfaz numa revoada de morcegos que sobe e some', season: 'halloween' },
+  fantasma: { nome: '👻 Fantasminha', desc: 'Um fantasminha de lençol sai do zumbi e sobe flutuando', season: 'halloween' },
+  neve:     { nome: '❄️ Explosão de neve', desc: 'O zumbi se desfaz num punhado de flocos de neve que caem devagar', season: 'natal' },
 };
 const SCENE_STYLES = {
   auto:    { nome: 'Automático', desc: 'Combina com o estilo da música' },
@@ -134,6 +141,16 @@ function openSettings() {
       ${check('hwPetCostume', 'Fantasias dos pets', 'Chapéu de bruxa no gato e capa de vampiro no pastor alemão, se você tiver')}
       ${check('hwTitle', 'Título do evento', 'Mostra "Sobrevivente da Noite das Bruxas" com o ano no menu e no Hall da Fama')}
       ${check('hwFrame', 'Moldura de abóboras', 'Moldura laranja com abóboras e morcegos em volta do seu nome no menu')}
+` : ''}
+      ${typeof Season !== 'undefined' && Season.completed('natal') ? `
+      <div class="opt-label">🎄 Prêmios do Natal</div>
+      <p class="hint">Você completou o evento de Natal: estes enfeites são seus para sempre. Ligue e desligue cada um.</p>
+      ${check('xmGarland', 'Guirlanda e pisca-pisca', 'Guirlanda na porta do abrigo e um varal de luzes coloridas do telhado até o muro')}
+      ${check('xmReindeer', 'Renazinha', 'Uma rena pequena no telhado, com o nariz piscando (só enfeite)')}
+      ${check('xmPenguin', 'Pinguim', 'Um pinguim de gorrinho andando pelo pátio (só enfeite)')}
+      ${check('xmTitle', 'Título do evento', 'Mostra "Sobrevivente do Natal" com o ano no menu e no Hall da Fama')}
+      ${check('xmFrame', 'Moldura de azevinho', 'Moldura verde e vermelha em volta do seu nome no menu (no lugar da de abóboras)')}` : ''}
+      ${typeof Season !== 'undefined' && (Season.completed('halloween') || Season.completed('natal')) ? `
       <div class="opt-label">Efeito de abate</div>
       ${seg('killFx', KILL_FX)}` : ''}
 `)}

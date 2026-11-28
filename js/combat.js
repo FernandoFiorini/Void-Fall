@@ -188,7 +188,7 @@ function killZombie(z, src) {
   if (z.dummy) { Debug.dummyHit(z, z.maxHp, src, { kill: true }); return; }   // abate direto no boneco
   const H = S.horde, Z = ZTYPES[z.type];
   // Cova funda (Sebastião): abates perto do muro rendem mais sucata
-  const grave = z.x <= WORLD.WALL_X + CHAMP_NEAR_WALL ? 1 + Champions.val('grave') : 1;
+  const grave = (z.x <= WORLD.WALL_X + CHAMP_NEAR_WALL ? 1 + Champions.val('grave') : 1) * (1 + Champions.val('noelLoot'));   // + Lista dos bons meninos (Seu Noel)
   const loot = src === 'wall' || z.raised ? 0 : Math.round(Z.loot * Endgame.lootMult() * crowdLoot(z.type, H.n) * grave * (z.gold ? GOLD.loot : 1));
   z.hp = 0; z.dead = true;
   // onde caem os zumbis comuns (o Necromante levanta daqui); quem já foi levantado não volta de novo
@@ -403,7 +403,7 @@ function updateHorde(dt) {
         z.t = 0; z.spits++;
         // o Chefe Saqueador alterna molotov e granada (mais forte)
         const gren = Z.ai === 'warlord' && z.spits % 2 === 0;
-        emit('spit', { x: z.x - 4, y: zy(z) - 4, ty: z.y, proj: gren ? 'grenade' : Z.spit.proj });
+        emit('spit', { x: z.x - 4, y: zy(z) - 4, ty: z.y, proj: gren ? (Z.spit.gren || 'grenade') : Z.spit.proj });
         H.dmg += wallDamage(Z.spit.dmg * (gren ? 1.6 : 1) * dmgMult(H.n), z.y);
         if (S === st && !S.wallDown) hurtGuard('spit');
         if (S !== st) return;

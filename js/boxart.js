@@ -3,6 +3,7 @@
 // Caixas desenhadas em pixel art (no lugar do emoji 📦): uma cara para cada tipo e um material para cada estrela.
 //   chefe: caixote de madeira com caveira estampada · airdrop: caixote militar com faixa de perigo e as alças do paraquedas
 //   presente: caixote com fita e laço · diario: caixote com a folhinha do calendário · abobora: abóbora entalhada
+//   natal: presente embrulhado em papel vermelho com bolinhas, fita e laço dourados
 //   ★ cantoneiras de ferro e uma luz fraca nas frestas · ★★ aço azul e luz azul · ★★★ ouro, luz dourada e brilhos em volta
 // A tela tem 48×40 pixels e é ampliada pelo CSS (image-rendering: pixelated). A tampa é desenhada numa tela própria,
 // por cima, para poder voar quando a caixa abre.
@@ -19,7 +20,9 @@ const BoxArt = (() => {
     airdrop: { b: '#5a6b34', d: '#3c4822', l: '#7a8c4a', x: '#262e15' },
     presente: { b: '#b88a4e', d: '#80592c', l: '#d8ab6a', x: '#5a3c1c' },
     resgate: { b: '#4f5f3a', d: '#36422a', l: '#6c7d52', x: '#222a18' },
+    natal: { b: '#b8202a', d: '#8a1420', l: '#d8404a', x: '#5a0a12' },
   };
+  const GOLD_RIBBON = ['#e8b830', '#fff0a0', '#8a6a10'];
   const RIBBON = { 1: ['#c0392b', '#ec5f4f', '#7a1f16'], 2: ['#2f6fc4', '#6fb0ff', '#1a3f73'], 3: ['#d9a521', '#ffe27a', '#7d5c0c'] };
   const PUMP_GLOW = { 1: '#ffb347', 2: '#7fe6ff', 3: '#ffe066' };
 
@@ -42,8 +45,8 @@ const BoxArt = (() => {
     if (kind === 'airdrop' || kind === 'resgate') {
       for (const sx of [14, 32]) { for (let y = 8; y <= 14; y++) px(sx + Math.round((sx < 24 ? -1 : 1) * (y - 8) * 0.25), y, 2, 1, '#cbbb8c'); px(sx, 15, 2, 4, '#cbbb8c'); px(sx + 1, 15, 1, 4, '#9c8d63'); }
     }
-    if (kind === 'presente') {
-      const [r, rl, rd] = RIBBON[tier];
+    if (kind === 'presente' || kind === 'natal') {
+      const [r, rl, rd] = kind === 'natal' ? GOLD_RIBBON : RIBBON[tier];
       for (let y = 8; y <= 14; y++) px(22, y, 4, 1, y % 2 ? r : rl);
       px(22, 15, 4, 4, r); px(22, 15, 1, 4, rl); px(25, 15, 1, 4, rd);
       // laço: duas alças e o nó
@@ -60,10 +63,15 @@ const BoxArt = (() => {
   function crateBody(kind, T, tier) {
     const M = WOOD[kind];
     px(6, 20, 36, 16, M.b);
+    if (kind === 'natal') {   // papel de presente: bolinhas verdes e brancas, sem tábuas nem pregos
+      for (let y = 21; y < 35; y += 3) for (let x = 8 + (y % 2) * 2; x < 40; x += 5) px(x, y, 1, 1, (x + y) % 2 ? '#3a9a4a' : '#f4f0e8');
+      px(6, 35, 36, 1, M.x);
+    } else {
     for (const y of [20, 24, 28, 32]) { px(6, y, 36, 1, M.d); px(6, y + 1, 36, 1, M.l); }
     px(6, 35, 36, 1, M.x);
     // pregos
     for (const y of [22, 26, 30, 34]) { px(11, y, 1, 1, M.x); px(36, y, 1, 1, M.x); }
+    }
     if (kind === 'chefe' || kind === 'diario') {
       // caveira estampada (tinta preta gasta)
       alpha(0.75, () => {
@@ -89,8 +97,8 @@ const BoxArt = (() => {
       px(22, 25, 4, 7, '#c0392b'); px(20, 27, 8, 3, '#c0392b'); px(22, 25, 1, 7, '#e05a4a');
       for (const sx of [14, 32]) { px(sx, 20, 2, 16, '#cbbb8c'); px(sx + 1, 20, 1, 16, '#9c8d63'); }
     }
-    if (kind === 'presente') {
-      const [r, rl, rd] = RIBBON[tier];
+    if (kind === 'presente' || kind === 'natal') {
+      const [r, rl, rd] = kind === 'natal' ? GOLD_RIBBON : RIBBON[tier];
       px(22, 20, 4, 16, r); px(22, 20, 1, 16, rl); px(25, 20, 1, 16, rd);
       px(6, 26, 36, 4, r); px(6, 26, 36, 1, rl); px(6, 29, 36, 1, rd);
       px(22, 26, 4, 4, rl);

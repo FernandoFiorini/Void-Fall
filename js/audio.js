@@ -357,6 +357,14 @@ const Sound = (() => {
     else if (type === 'boitata') { fireWhoosh(pan, t); hiss(pan, t, 0.08); tone({ f: 70, f2: 25, d: 0.8, vol: 0.4, t: t + 0.2, pan }); return; }
     else if (type === 'saci') { saciLaugh(pan, t); tone({ type: 'sine', f: 2200, f2: 500, d: 0.6, vol: 0.05, t: t + 0.4, pan }); type = 'saltador'; }
     else if (type === 'dama') { ghostScream(pan, t); ghostWail(pan, t + 0.6, 0.06); return; }
+    else if (type === 'treno') { ghostWail(pan, t, 0.06); for (let i = 0; i < 8; i++) noise({ type: 'highpass', f: 7000, d: 0.05, vol: 0.04, t: t + 0.4 + i * 0.12, pan, send: 0.9 }); return; }
+    else if (type === 'pinheiro') { for (let i = 0; i < 8; i++) noise({ type: 'highpass', f: 2500, d: 0.03, vol: 0.12, t: t + i * 0.06, pan }); tone({ f: 70, f2: 30, d: 0.7, vol: 0.4, t: t + 0.5, pan }); noise({ type: 'lowpass', f: 500, d: 0.8, vol: 0.25, t: t + 0.5, pan }); return; }
+    else if (type === 'rainha') { for (let i = 0; i < 10; i++) tone({ type: 'triangle', f: rand(2400, 4200), d: 0.1, vol: 0.05, t: t + i * 0.04, pan }); noise({ type: 'highpass', f: 3000, d: 0.5, vol: 0.12, t, pan, send: 0.6 }); return; }
+    else if (type === 'saco') { noise({ type: 'lowpass', f: 400, d: 0.5, vol: 0.3, pan }); for (let i = 0; i < 8; i++) tone({ type: 'triangle', f: rand(1800, 3000), d: 0.05, vol: 0.05, t: t + 0.2 + i * 0.06, pan }); return; }
+    else if (type === 'boneco') { noise({ type: 'lowpass', f: 1400, f2: 200, a: 0.02, d: 1.2, vol: 0.3, pan, send: 0.5 }); type = 'colosso'; }   // desmorona em neve
+    else if (type === 'rena') { for (let i = 0; i < 8; i++) noise({ type: 'highpass', f: 7000, d: 0.06, vol: 0.06, t: t + i * 0.09, pan }); type = 'rolador'; }
+    else if (type === 'krampus') { for (let i = 0; i < 10; i++) tone({ type: 'triangle', f: rand(1800, 3000), d: 0.05, vol: 0.05, t: t + i * 0.06, pan }); type = 'saltador'; }
+    else if (type === 'noelmau') { [62, 58, 55].forEach((m, i) => tone({ type: 'sawtooth', f: mtof(m - 12), d: 0.4, vol: 0.06, filter: { f: 700, q: 3 }, t: t + i * 0.25, pan, send: 0.5 })); type = 'chefao'; }
     else if (type === 'lobisomem') {
       wolfHowl(pan, t, 0.1);
       tone({ f: 60, f2: 25, d: 0.6, vol: 0.4, t: t + 1.6, pan }); noise({ type: 'lowpass', f: 400, d: 1, vol: 0.25, t: t + 1.6, pan, send: 0.4 });
@@ -581,6 +589,13 @@ const Sound = (() => {
         noise({ type: 'lowpass', f: 1800, f2: 120, d: 0.6, vol: 0.3, t: t + 0.6, pan: -0.2, send: 0.4 });
         return;
       }
+      if (d.proj === 'gift' || d.proj === 'giftbig') {   // presente-bomba: guizos no ar e o estouro com papel rasgando
+        for (let i = 0; i < 5; i++) noise({ type: 'highpass', f: 7000, d: 0.05, vol: 0.04, t: t + i * 0.1, pan });
+        noise({ type: 'bandpass', f: 1500, q: 1, d: 0.15, vol: 0.12, t: t + 0.6, pan: -0.2 });
+        if (d.proj === 'giftbig') { tone({ f: 80, f2: 30, d: 0.5, vol: 0.35, t: t + 0.6, pan: -0.2 }); noise({ type: 'lowpass', f: 1800, f2: 120, d: 0.6, vol: 0.3, t: t + 0.6, pan: -0.2, send: 0.4 }); }
+        else tone({ f: 140, f2: 60, d: 0.2, vol: 0.18, t: t + 0.6, pan: -0.2 });
+        return;
+      }
       if (d.proj === 'molotov') {   // garrafa quebrando e fogo
         noise({ type: 'highpass', f: 5000, d: 0.12, vol: 0.08, t: t + 0.6, pan: -0.2 });
         noise({ type: 'lowpass', f: 900, a: 0.05, d: 0.7, vol: 0.12, t: t + 0.62, pan: -0.2 });
@@ -693,6 +708,43 @@ const Sound = (() => {
         case 'dama':       // lamento fantasma
           ghostWail(pan, t, 0.07); ghostWail(pan, t + 1.3, 0.05);
           break;
+        case 'treno':      // guizos fantasmas ao longe e um lamento no vento
+          for (let i = 0; i < 14; i++) noise({ type: 'highpass', f: 7000, d: 0.05, vol: 0.04, t: t + i * 0.09, pan, send: 0.9 });
+          ghostWail(pan, t + 0.6, 0.05);
+          break;
+        case 'pinheiro':   // madeira rangendo, galhos estalando e pisca-pisca zumbindo
+          tone({ type: 'sawtooth', f: 120, f2: 70, a: 0.2, d: 1, vol: 0.08, filter: { type: 'bandpass', f: 400, q: 8 }, pan, send: 0.5 });
+          for (let i = 0; i < 6; i++) noise({ type: 'highpass', f: 3000, d: 0.03, vol: 0.08, t: t + 0.3 + i * 0.12, pan });
+          tone({ type: 'square', f: 120, a: 0.1, hold: 0.6, d: 0.3, vol: 0.02, t: t + 1, filter: { f: 600 }, pan });
+          break;
+        case 'rainha':     // cristais tilintando e um vento gelado
+          [96, 91, 88, 84, 79].forEach((m, i) => tone({ type: 'sine', f: mtof(m), d: 0.9, vol: 0.04, t: t + i * 0.12, pan, send: 0.9 }));
+          noise({ type: 'bandpass', f: 800, f2: 2200, q: 2, a: 0.5, d: 1.4, vol: 0.06, t, pan, send: 0.8 });
+          break;
+        case 'saco':       // correntes, um saco arrastando e uma risada grave
+          for (let i = 0; i < 10; i++) tone({ type: 'triangle', f: rand(1800, 3000), d: 0.05, vol: 0.04, t: t + i * 0.07, pan });
+          noise({ type: 'lowpass', f: 600, a: 0.1, d: 0.8, vol: 0.12, t: t + 0.3, pan });
+          [0, 0.18, 0.36].forEach(dt => tone({ type: 'sawtooth', f: 110, f2: 90, d: 0.14, vol: 0.06, t: t + 1 + dt, filter: { type: 'bandpass', f: 500, q: 4 }, pan }));
+          break;
+        case 'boneco':     // vento gelado, passos rangendo na neve e um "ho" grave
+          noise({ type: 'bandpass', f: 600, f2: 1400, q: 2, a: 0.4, d: 1.4, vol: 0.06, pan, send: 0.8 });
+          for (let i = 0; i < 3; i++) noise({ type: 'lowpass', f: 1600, f2: 500, d: 0.25, vol: 0.18, t: t + 0.3 + i * 0.5, pan });
+          tone({ type: 'sawtooth', f: 60, f2: 45, a: 0.2, hold: 0.4, d: 0.8, vol: 0.12, filter: { f: 350, q: 5 }, t: t + 1.6, pan, send: 0.6 });
+          break;
+        case 'rena':       // cascos galopando, guizos e um bufo
+          for (let i = 0; i < 8; i++) tone({ f: 160, f2: 80, d: 0.05, vol: 0.12, t: t + i * 0.12 + (i % 2) * 0.04, pan });
+          for (let i = 0; i < 10; i++) noise({ type: 'highpass', f: 7000, d: 0.05, vol: 0.05, t: t + i * 0.1, pan });
+          noise({ type: 'bandpass', f: 500, f2: 200, q: 2, a: 0.05, d: 0.5, vol: 0.15, t: t + 1.1, pan });
+          break;
+        case 'krampus':    // correntes arrastando, sinos de vaca e um rosnado
+          for (let i = 0; i < 12; i++) tone({ type: 'triangle', f: rand(1800, 3000), d: 0.05, vol: 0.04, t: t + i * 0.07, pan });
+          [0.2, 0.7].forEach(dt => tone({ type: 'square', f: 520, d: 0.5, vol: 0.03, t: t + dt, filter: { f: 1500 }, pan, send: 0.6 }));
+          tone({ type: 'sawtooth', f: 80, f2: 110, a: 0.2, d: 1, vol: 0.13, filter: { f: 500, q: 6 }, t: t + 0.9, pan });
+          break;
+        case 'noelmau':    // "ho-ho-ho" distorcido e o apito da gangue
+          [0, 0.3, 0.6].forEach(dt => tone({ type: 'sawtooth', f: 90, f2: 70, a: 0.02, d: 0.22, vol: 0.09, t: t + dt, filter: { type: 'bandpass', f: 500, q: 4 }, pan, send: 0.6 }));
+          tone({ type: 'square', f: 2200, d: 0.4, vol: 0.04, t: t + 1.1, filter: { f: 4000 }, pan, send: 0.5 });
+          break;
         case 'lobisomem':  // rosnado e uivo para a lua
           tone({ type: 'sawtooth', f: 70, f2: 95, a: 0.3, d: 0.9, vol: 0.12, filter: { f: 500, q: 6 }, pan });
           wolfHowl(pan, t + 0.8, 0.11);
@@ -766,6 +818,19 @@ const Sound = (() => {
       }
       if (zt === 'lobisomem' && d.k === 'howlTell') { tone({ type: 'sawtooth', f: 70, f2: 95, a: 0.3, d: 0.9, vol: 0.12, filter: { f: 500, q: 6 }, pan }); noise({ type: 'lowpass', f: 300, a: 0.3, d: 0.8, vol: 0.08, pan }); return; }
       if (zt === 'lobisomem' && d.k === 'howl') { wolfHowl(pan, t, 0.11); return; }
+      // chefes do Natal
+      if (d.k === 'sleighDrop') { for (let i = 0; i < 4; i++) noise({ type: 'highpass', f: 7000, d: 0.05, vol: 0.04, t: t + i * 0.08, pan }); tone({ type: 'sine', f: 1600, f2: 700, d: 0.6, vol: 0.03, pan }); tone({ f: 80, f2: 30, d: 0.4, vol: 0.3, t: t + 0.7, pan: -0.2 }); noise({ type: 'bandpass', f: 1500, q: 1, d: 0.15, vol: 0.12, t: t + 0.7, pan: -0.2 }); return; }
+      if (d.k === 'sleighCrash') { noise({ type: 'lowpass', f: 1200, f2: 200, d: 0.5, vol: 0.3, pan }); tone({ f: 90, f2: 35, d: 0.5, vol: 0.4, pan }); for (let i = 0; i < 6; i++) noise({ type: 'highpass', f: 6000, d: 0.04, vol: 0.05, t: t + 0.1 + i * 0.05, pan }); return; }
+      if (d.k === 'sleighRise' || d.k === 'harpoonDown') { noise({ type: 'bandpass', f: 400, f2: 1600, q: 1.5, a: 0.2, d: 0.6, vol: 0.08, pan }); return; }
+      if (d.k === 'treeRoot') { tone({ type: 'sawtooth', f: 90, f2: 60, a: 0.1, d: 0.8, vol: 0.08, filter: { type: 'bandpass', f: 350, q: 8 }, pan }); noise({ type: 'lowpass', f: 700, f2: 150, d: 0.7, vol: 0.2, pan }); return; }
+      if (d.k === 'ornTell') { [2637, 3136].forEach((f, i) => tone({ type: 'sine', f, d: 0.2, vol: 0.03, t: t + i * 0.1, pan })); return; }
+      if (d.k === 'ornament') { tone({ type: 'sine', f: 900, f2: 1600, d: 0.6, vol: 0.02, pan }); for (let i = 0; i < 4; i++) tone({ type: 'triangle', f: rand(2600, 3600), d: 0.08, vol: 0.05, t: t + 0.82 + i * 0.03, pan: -0.2 }); tone({ f: 100, f2: 40, d: 0.3, vol: 0.25, t: t + 0.8, pan: -0.2 }); return; }
+      if (d.k === 'shock') { for (let i = 0; i < 6; i++) noise({ type: 'highpass', f: rand(3000, 6000), d: 0.03, vol: 0.08, t: t + i * 0.025, pan: -0.6 }); tone({ type: 'square', f: 120, f2: 80, d: 0.25, vol: 0.05, filter: { f: 1200 }, pan: -0.6 }); return; }
+      if (d.k === 'melt') { noise({ type: 'highpass', f: 3500, f2: 2000, a: 0.02, d: 0.4, vol: 0.05, pan }); return; }
+      if (d.k === 'grabTell') { tone({ type: 'sawtooth', f: 80, f2: 110, a: 0.2, d: 0.7, vol: 0.1, filter: { f: 500, q: 6 }, pan }); return; }
+      if (d.k === 'grab') { tone({ type: 'sawtooth', f: 500, f2: 800, a: 0.02, d: 0.4, vol: 0.05, filter: { type: 'bandpass', f: 1200, q: 3 }, pan: -0.5 }); noise({ type: 'lowpass', f: 500, d: 0.3, vol: 0.2, t: t + 0.3, pan: -0.5 }); return; }
+      if (d.k === 'rescue') { [72, 76, 79, 84].forEach((m, i) => tone({ type: 'triangle', f: mtof(m), d: 0.25, vol: 0.05, t: t + i * 0.08 })); return; }
+      if (d.k === 'sackEscape') { [0, 0.18, 0.36].forEach(dt => tone({ type: 'sawtooth', f: 100, f2: 85, d: 0.14, vol: 0.06, t: t + dt, filter: { type: 'bandpass', f: 500, q: 4 }, pan: 0.8 })); return; }
       if (d.k === 'fade') { tone({ type: 'sine', f: 900, f2: 300, a: 0.2, d: 0.9, vol: 0.05, send: 0.9, pan }); noise({ type: 'bandpass', f: 1500, f2: 500, q: 2, a: 0.2, d: 0.8, vol: 0.04, pan, send: 0.7 }); return; }
       if (d.k === 'appear') { ghostScream(pan, t); return; }
       if (d.k === 'dawn') { [60, 64, 67, 72, 76].forEach((m, i) => tone({ type: 'triangle', f: mtof(m), d: 1.2, vol: 0.05, t: t + i * 0.08, send: 0.7 })); return; }   // a luz volta
@@ -1040,7 +1105,7 @@ const Sound = (() => {
     },
     // a caixa cai no palco da abertura: baque surdo e um quique (a abóbora soa mais macia)
     boxLand(d) {
-      const t = ac.currentTime, soft = d.kind === 'abobora';
+      const t = ac.currentTime, soft = d.kind === 'abobora' || d.kind === 'natal';
       tone({ f: soft ? 90 : 120, f2: 45, d: 0.28, vol: 0.32, t });
       noise({ type: 'lowpass', f: soft ? 500 : 1100, f2: 150, d: 0.22, vol: 0.18, t });
       tone({ type: 'triangle', f: soft ? 120 : 180, f2: 90, d: 0.07, vol: 0.1, t: t + 0.16 });
@@ -1156,6 +1221,14 @@ const Sound = (() => {
           for (let i = 0; i < 6; i++) noise({ type: 'highpass', f: 4000, d: 0.05, vol: 0.05, t: t + 0.15 + i * 0.09, pan: 0.3 });
           [[76, 0.5], [83, 0.75], [88, 1.0]].forEach(([m, dt]) => tone({ type: 'sine', f: mtof(m), a: 0.003, d: 1.1, vol: 0.04, t: t + dt, send: 0.9 }));
           break;
+        case 'noel':      // "ho-ho-ho" grave e os guizos do trenó
+          [0, 0.28, 0.56].forEach(dt => { tone({ type: 'sawtooth', f: 110, f2: 92, a: 0.02, d: 0.2, vol: 0.06, t: t + dt, filter: { type: 'bandpass', f: 600, q: 3 }, send: 0.5 }); tone({ type: 'sine', f: 110, f2: 90, d: 0.2, vol: 0.08, t: t + dt }); });
+          for (let i = 0; i < 10; i++) noise({ type: 'highpass', f: 7000, d: 0.05, vol: 0.05, t: t + 0.9 + i * 0.07, pan: rand(-0.4, 0.4) });
+          break;
+        case 'rosa':      // o "plim" do forno e a massa borbulhando
+          tone({ type: 'sine', f: 2093, d: 1.2, vol: 0.06, t, send: 0.8 }); tone({ type: 'sine', f: 4186, d: 0.6, vol: 0.02, t, send: 0.8 });
+          for (let i = 0; i < 6; i++) tone({ type: 'sine', f: rand(300, 600), f2: rand(700, 1100), d: 0.06, vol: 0.03, t: t + 0.4 + i * 0.1, send: 0.4 });
+          break;
         case 'sebastiao': // pá cavando a terra, o sino do cemitério e o rangido do portão
           [0, 0.3].forEach(dt => { noise({ type: 'lowpass', f: 900, f2: 200, a: 0.01, d: 0.25, vol: 0.18, t: t + dt }); tone({ type: 'triangle', f: 160, f2: 90, d: 0.12, vol: 0.06, t: t + dt }); });
           tone({ type: 'sine', f: 196, f2: 194, a: 0.005, d: 2.2, vol: 0.09, t: t + 0.6, send: 0.9 }); tone({ type: 'sine', f: 392, d: 1.4, vol: 0.04, t: t + 0.6, send: 0.9 });
@@ -1189,6 +1262,31 @@ const Sound = (() => {
       const t = ac.currentTime;
       noise({ type: 'highpass', f: 2500, f2: 6000, a: 0.02, d: 0.8, vol: 0.08, t });
       tone({ type: 'square', f: 600, f2: 300, d: 0.06, vol: 0.05, t, filter: { f: 1500 } });
+    },
+    // Seu Noel: presentes caindo no abrigo (guizos e baques de papel)
+    xmGifts() {
+      const t = ac.currentTime;
+      for (let i = 0; i < 12; i++) noise({ type: 'highpass', f: 7000, d: 0.05, vol: 0.04, t: t + i * 0.06, pan: rand(-0.6, -0.2) });
+      for (let i = 0; i < 5; i++) { noise({ type: 'bandpass', f: 1200, q: 1, d: 0.06, vol: 0.06, t: t + 0.5 + i * 0.12, pan: -0.5 }); tone({ f: 160, f2: 90, d: 0.06, vol: 0.06, t: t + 0.5 + i * 0.12, pan: -0.5 }); }
+    },
+    // Seu Noel: canção de ninar na caixinha de música (original), descendo devagar
+    xmSleep() {
+      const t = ac.currentTime;
+      [[84, 0], [81, 0.4], [79, 0.8], [76, 1.2], [79, 1.6], [77, 2.0], [76, 2.4], [72, 2.9]].forEach(([m, dt]) => { tone({ type: 'sine', f: mtof(m), d: 1.2, vol: 0.05, t: t + dt, send: 0.9 }); tone({ type: 'sine', f: mtof(m) * 2.76, d: 0.4, vol: 0.015, t: t + dt, send: 0.9 }); });
+      noise({ type: 'lowpass', f: 600, a: 0.8, d: 2.5, vol: 0.05, t, send: 0.6 });
+    },
+    // Dona Rosa: pratos tilintando e o vapor da comida quente
+    xmFeast() {
+      const t = ac.currentTime;
+      [0, 0.12, 0.3].forEach((dt, i) => tone({ type: 'sine', f: [2637, 3136, 2349][i], d: 0.4, vol: 0.04, t: t + dt, pan: -0.4, send: 0.6 }));
+      noise({ type: 'highpass', f: 3000, f2: 6000, a: 0.2, d: 0.9, vol: 0.04, t: t + 0.2, pan: -0.4 });
+    },
+    // Dona Rosa: o panetone gigante rolando (ronco grave) e os baques de quem é esmagado
+    xmPanettone() {
+      const t = ac.currentTime;
+      tone({ type: 'sawtooth', f: 45, f2: 60, a: 0.1, hold: 0.8, d: 0.4, vol: 0.09, t, filter: { f: 200 } });
+      noise({ type: 'lowpass', f: 400, a: 0.1, d: 1.2, vol: 0.18, t });
+      for (let i = 0; i < 6; i++) tone({ f: 120, f2: 50, d: 0.12, vol: 0.12, t: t + 0.2 + i * 0.15, pan: -0.4 + i * 0.16 });
     },
     // Fogos da Virada (Natal): o assobio subindo e o estouro com estalinhos que se espalham
     firework(d) {
@@ -1250,6 +1348,17 @@ const Sound = (() => {
         case 'zica':      // folhas farfalhando e um sininho de reza ao acertar
           noise({ type: 'highpass', f: 3500, d: 0.18, vol: 0.035, t, pan });
           tone({ type: 'sine', f: mtof(pick([88, 91, 93])), d: 0.45, vol: 0.03, t: t + 0.3, pan: pan + 0.3, send: 0.8 });
+          break;
+        case 'noel':      // o presente voando com guizos e o "puf" de papel ao acertar
+          noise({ type: 'highpass', f: 7000, d: 0.12, vol: 0.03, t, pan });
+          tone({ type: 'sine', f: mtof(pick([84, 88, 91])), d: 0.3, vol: 0.025, t: t + 0.05, pan, send: 0.6 });
+          noise({ type: 'bandpass', f: 1500, q: 1, d: 0.08, vol: 0.06, t: t + 0.33, pan: pan + 0.3 });
+          tone({ f: 140, f2: 80, d: 0.08, vol: 0.08, t: t + 0.33, pan: pan + 0.3 });
+          break;
+        case 'rosa':      // a forminha zunindo e o chiado de coisa quente ao acertar
+          noise({ type: 'bandpass', f: 900, f2: 1800, q: 2, d: 0.25, vol: 0.03, t, pan });
+          noise({ type: 'highpass', f: 4000, f2: 2500, a: 0.01, d: 0.3, vol: 0.05, t: t + 0.3, pan: pan + 0.3 });
+          tone({ f: 120, f2: 70, d: 0.08, vol: 0.06, t: t + 0.3, pan: pan + 0.3 });
           break;
         case 'sebastiao': // pá cavando e o torrão de terra se esfarelando
           noise({ type: 'lowpass', f: 1100, f2: 300, a: 0.01, d: 0.16, vol: 0.1, t, pan });
@@ -1336,6 +1445,14 @@ const Sound = (() => {
         case 'zica':       // cantiga de reza em modo menor, com sininho
           [[69, 0], [72, 0.22], [71, 0.44], [69, 0.66], [64, 0.9]].forEach(([m, dt]) => tone({ type: 'triangle', f: mtof(m), a: 0.02, d: 0.35, vol: 0.045, t: t + dt, send: 0.7 }));
           tone({ type: 'sine', f: mtof(88), a: 0.003, d: 1.0, vol: 0.03, t: t + 1.1, send: 0.9 });
+          break;
+        case 'noel':       // sininhos tocando um motivo alegre (original) e os guizos do trenó
+          [[76, 0], [76, 0.16], [76, 0.32], [79, 0.56], [72, 0.72], [74, 0.88], [76, 1.1]].forEach(([m, dt]) => { tone({ type: 'sine', f: mtof(m + 12), d: 0.5, vol: 0.04, t: t + dt, send: 0.8 }); tone({ type: 'sine', f: mtof(m + 12) * 2.4, d: 0.2, vol: 0.01, t: t + dt, send: 0.8 }); });
+          for (let i = 0; i < 8; i++) noise({ type: 'highpass', f: 7000, d: 0.05, vol: 0.03, t: t + i * 0.16, pan: i % 2 ? 0.4 : -0.4 });
+          break;
+        case 'rosa':       // valsinha de cozinha no triângulo e o "plim" do forno
+          [[67, 0], [72, 0.25], [76, 0.5], [74, 0.75], [72, 1.0], [67, 1.25]].forEach(([m, dt]) => tone({ type: 'triangle', f: mtof(m), a: 0.01, d: 0.3, vol: 0.045, t: t + dt, send: 0.6 }));
+          tone({ type: 'sine', f: 2093, d: 1.0, vol: 0.04, t: t + 1.5, send: 0.8 });
           break;
         case 'sebastiao':  // duas pazadas e o sino grave do cemitério
           [0, 0.25].forEach(dt => noise({ type: 'lowpass', f: 900, f2: 200, a: 0.01, d: 0.2, vol: 0.16, t: t + dt }));
@@ -1794,6 +1911,49 @@ const Sound = (() => {
   const XM_BASS = [48, 48, 43, 48, 53, 48, 53, 48, 43, 48, 43, 48, null];
   const XM = { bpm: 75, on: [], len: 0 };
   for (const [n, d] of XM_MEL) { XM.on[XM.len] = n; XM.len += d; }
+  // Sinos do Abrigo (original): sinos de igreja em dó maior, pad suave e guizos de trenó; à noite, com bumbo e baixo pulsando
+  const XM_BELLS = { bpm: 96, mel: [76, null, 79, 81, 79, null, 76, 74, 72, null, 74, 76, 77, 76, 74, null, 74, null, 77, 79, 77, null, 74, 72, 71, 72, 74, 79, 76, null, 72, null],
+    bass: [48, 53, 55, 48], chord: [[60, 64, 67], [60, 65, 69], [59, 62, 67], [60, 64, 67]] };
+  const XM_BELLS_N = { ...XM_BELLS, bpm: 112 };
+  // Caixinha de Natal (original): valsinha de caixinha de música em sol maior, com guizos de vez em quando
+  const XM_CAIXA = { bpm: 88, mel: [79, null, 83, null, 86, null, 83, null, 84, null, 81, null, 78, 79, 81, null, 79, null, 76, null, 74, null, 76, 78, 79, null, null, null, 74, null, null, null],
+    bass: [43, 48, 40, 38] };
+  const xmOn = () => typeof Season !== 'undefined' && Season.current() === 'natal';
+  // sino: parciais de sino (fundamental, terça menor alta, quinta, oitava e meia) com caudas diferentes
+  function bell(v, f, vol, pan = 0) {
+    v({ type: 'sine', f, a: 0.003, d: 1.8, vol, send: 0.8, pan });
+    v({ type: 'sine', f: f * 2.4, a: 0.002, d: 0.9, vol: vol * 0.35, send: 0.8, pan });
+    v({ type: 'sine', f: f * 3, a: 0.002, d: 0.6, vol: vol * 0.25, send: 0.8, pan });
+    v({ type: 'sine', f: f * 4.2, a: 0.002, d: 0.3, vol: vol * 0.15, send: 0.8, pan });
+  }
+  function bellsStep(mood, drive) {
+    return (s, t) => {
+      const sd = stepDur(), v = mv(mood, t), nz = mn(mood, t), i = bar % 4;
+      if (s % 2 === 0) { const n = XM_BELLS.mel[i * 8 + s / 2]; if (n != null) bell(v, mtof(n), 0.03, rand(-0.2, 0.2)); }
+      if (s === 0) {
+        v({ type: 'sine', f: mtof(XM_BELLS.bass[i] - 12), a: 0.1, hold: sd * 12, d: 1, vol: 0.05, send: 0.5 });
+        for (const n of XM_BELLS.chord[i]) v({ type: 'triangle', f: mtof(n), a: 0.5, hold: sd * 10, d: 1.2, vol: 0.008, send: 0.9 });
+      }
+      if (s % 2 === 0) nz({ type: 'highpass', f: 7500, a: 0.002, d: 0.06, vol: s % 4 ? 0.006 : 0.012, pan: s % 4 ? 0.4 : -0.4, send: 0.4 });   // guizos
+      if (drive) {
+        if (s % 4 === 0) v({ type: 'sine', f: 120, f2: 45, a: 0.002, d: 0.18, vol: 0.22 });
+        if (s % 2 === 1) v({ type: 'triangle', f: mtof(XM_BELLS.bass[i] - 12), a: 0.005, d: sd * 0.8, vol: 0.04, filter: { f: 500 } });
+        if (s === 4 || s === 12) nz({ type: 'bandpass', f: 1800, q: 0.8, d: 0.12, vol: 0.05, send: 0.5 });
+        if (bossOnScreen() && s % 4 === 0) v({ type: 'sine', f: 90, f2: 46, a: 0.003, d: 0.3, vol: 0.22 });
+      }
+      if (s === 0 && bar % 8 === 7 && mood === 'menu') for (let k = 0; k < 4; k++) bell(v, mtof([84, 79, 76, 72][k]), 0.02, -0.5 + k * 0.3);   // badaladas no fim da frase
+    };
+  }
+  function caixaStep(mood) {
+    return (s, t) => {
+      const sd = stepDur(), v = mv(mood, t), nz = mn(mood, t), i = bar % 4;
+      if (s === 0) v({ type: 'sine', f: mtof(XM_CAIXA.bass[i] - 12), a: 0.4, hold: sd * 12, d: 1.4, vol: 0.05, send: 0.6 });
+      if (s === 8) v({ type: 'sine', f: mtof(XM_CAIXA.bass[i] + 7 - 12), a: 0.3, hold: sd * 4, d: 0.8, vol: 0.02, send: 0.6 });
+      if (s % 2 === 0) { const n = XM_CAIXA.mel[i * 8 + s / 2]; if (n != null) musicBox(v, mtof(n), 0.032, rand(-3, 3), rand(-0.2, 0.2)); }
+      if (bar % 4 === 3 && s >= 8 && s % 2 === 0) nz({ type: 'highpass', f: 7000, a: 0.002, d: 0.07, vol: 0.012, pan: rand(-0.5, 0.5), send: 0.5 });   // guizos no fim da frase
+    };
+  }
+  const xmMenuStep = bellsStep('menu', false), xmDayStep = caixaStep('day');
   const xmNight = () => typeof Season !== 'undefined' && Season.current() === 'natal' && typeof S !== 'undefined' && S && S.horde && S.horde.active && S.horde.event === 'feliz';
   function xmNightStep(s, t) {
     const sd = stepDur(), v = mv('night', t), nz = mn('night', t), k = (bar * 16 + s) % XM.len, n = XM.on[k];
@@ -1870,6 +2030,8 @@ const Sound = (() => {
     terror:  { day: TR_DAY, night: TR_NIGHT, dayStep: terrorDay, nightStep: terrorNight },
     // prêmio do evento de Halloween (liberado ao completar as metas): Caixinha Assombrada de dia, Órgão do Conde à noite
     bruxas:  { day: HW_BOX, night: HW_ORGAN, dayStep: boxStep('day'), nightStep: organStep('night') },
+    // prêmio do evento de Natal: Caixinha de Natal de dia, Sinos do Abrigo (com bumbo) à noite
+    natal:   { day: XM_CAIXA, night: XM_BELLS_N, dayStep: caixaStep('day'), nightStep: bellsStep('night', true) },
   };
   let styleKey = null;
   const style = () => STYLES[P('musicStyle')] || STYLES.synth;
@@ -1883,7 +2045,7 @@ const Sound = (() => {
     if (S.horde.active) return bossOnScreen() ? 'boss' : 'night';
     return S.waveTimer <= TENSION_TIME ? 'tension' : 'day';
   }
-  const BPM = { menu: () => (hwOn() ? HW_BOX.bpm : MN.bpm), day: () => style().day.bpm, tension: () => TN.bpm, night: () => (nightOverride() ? HW_ORGAN.bpm : xmNight() ? XM.bpm : style().night.bpm), boss: () => BS.bpm };
+  const BPM = { menu: () => (hwOn() ? HW_BOX.bpm : xmOn() ? XM_BELLS.bpm : MN.bpm), day: () => (xmOn() ? XM_CAIXA.bpm : style().day.bpm), tension: () => TN.bpm, night: () => (nightOverride() ? HW_ORGAN.bpm : xmNight() ? XM.bpm : style().night.bpm), boss: () => BS.bpm };
   const stepDur = () => 60 / BPM[mood]() / 4;
   const FADE = { menu: 2, day: 3, tension: 2, night: 1.2, boss: 0.8 };
 
@@ -1910,11 +2072,11 @@ const Sound = (() => {
     const st = style();
     while (nextTime < ac.currentTime + 0.15) {
       const sx = step % 16;
-      if (mood === 'day') st.dayStep(sx, nextTime);
+      if (mood === 'day') (xmOn() ? xmDayStep : st.dayStep)(sx, nextTime);   // Natal: Caixinha de Natal durante o evento
       else if (mood === 'night') (nightOverride() ? hwNightOrgan : xmNight() ? xmNightStep : st.nightStep)(sx, nextTime);   // Noite das Bruxas: Órgão do Conde
       else if (mood === 'tension') tensionStep(sx, nextTime);
       else if (mood === 'boss') bossStep(sx, nextTime);
-      else (hwOn() ? hwMenuStep : menuStep)(sx, nextTime);   // Halloween: Caixinha Assombrada com uivos e risadas
+      else (hwOn() ? hwMenuStep : xmOn() ? xmMenuStep : menuStep)(sx, nextTime);   // Natal: Sinos do Abrigo   // Halloween: Caixinha Assombrada com uivos e risadas
       nextTime += stepDur();
       step++;
       if (step % 16 === 0) bar++;

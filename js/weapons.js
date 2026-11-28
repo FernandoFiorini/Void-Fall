@@ -309,14 +309,14 @@ const Weapons = (() => {
         // revólver: a cabeça vale mais que o normal
         const zm = part === 'head' && w.headMult ? w.headMult : BODY_ZONES.mult[part];
         const ap = !!w.armorPierce;
-        Endgame.hit(z, dmg * far0 * zm, 'player', { head: part === 'head', pierceArmor: ap });
+        Endgame.hit(z, dmg * far0 * zm, 'player', { head: part === 'head', pierceArmor: ap, wr: w.range });
         onHitFx(z, w, x, y);
         if (st.pierce || w.pierceAll) {
           // atravessa os zumbis atrás, na mesma faixa (o .50 pega a fila inteira até o fim do alcance)
           const behind = S.horde.zs.filter(o => !o.dead && o !== z && o.x > z.x && o.x <= far && (w.pierceAll || o.x - z.x < 90) && Math.abs(o.y - z.y) < 10)
             .sort((a, b) => a.x - b.x).slice(0, w.pierceAll ? 5 : st.pierce);
           // o .50 perde 15% de força a cada zumbi atravessado
-          behind.forEach((o, j) => { Endgame.hit(o, dmg * (w.pierceAll ? 0.85 ** (j + 1) : 0.8), 'player', { pierceArmor: ap }); onHitFx(o, w, x, y); hits++; });
+          behind.forEach((o, j) => { Endgame.hit(o, dmg * (w.pierceAll ? 0.85 ** (j + 1) : 0.8), 'player', { pierceArmor: ap, wr: w.range }); onHitFx(o, w, x, y); hits++; });
           if (behind.length) emit('pierce', { x1: z.x, y1: zy(z), x2: behind[behind.length - 1].x, y2: zy(behind[behind.length - 1]) });
         }
       }
@@ -344,6 +344,12 @@ const Weapons = (() => {
   function onHitFx(z, w, x, y) {
     if (z.dead) return;
     const Z = ZTYPES[z.type];
+    // Pinheiro Vivo: quem atira de perto (arma curta) leva choque do pisca-pisca e fica um instante sem atirar
+    if (Z.ai === 'tree' && (w.range || 999) < Z.tree.shockR && !(S.shockT > 0)) {
+      S.shockT = Z.tree.shock; S.clickCd = Math.max(S.clickCd || 0, Z.tree.shock);
+      emit('boss', { k: 'shock', x: z.x, y: zy(z), id: z.id });
+      Codex.discover('tree_shock');
+    }
     if (w.slow) { z.slowT = Math.max(z.slowT || 0, w.slow); Codex.discover('nail_slow'); }
     if (w.knock && !Z.boss && z.state !== 'invade') { z.x = Math.min(WORLD.SPAWN_X, z.x + w.knock); if (z.state === 'attack') { z.state = 'walk'; z.t = 0; } }
     if (w.pin) {
@@ -383,6 +389,7 @@ const Weapons = (() => {
 
   // projéteis em voo e zumbis queimando (só no combate ao vivo)
   function hordeTick(dt) {
+    if (S.shockT > 0) S.shockT = Math.max(0, S.shockT - dt);   // choque do Pinheiro Vivo
     // metralhadora: esfria sempre; travada, conta o tempo até destravar
     if (S.heatLock > 0) { S.heatLock = Math.max(0, S.heatLock - dt); if (!S.heatLock) S.heat = 0.5; }
     else if (S.heat > 0) { const w = LWEAPONS.metralhadora; S.heat = Math.max(0, S.heat - (w ? w.cool : 0.3) * dt); }

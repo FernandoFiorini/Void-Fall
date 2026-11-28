@@ -96,11 +96,11 @@ h3 { margin: 14px 0 8px; font-size: 13px; text-transform: uppercase; letter-spac
 
 .stage { flex: none; display: flex; justify-content: center; position: relative; height: min(100cqw / 2.4, 100cqh - var(--below)); }
 .stage canvas {
+  /* no PC o canvas ocupa a largura toda da coluna: o que sobra além da proporção 480×200 vira mais cenário
+     à esquerda do abrigo (Scene.resize, EX). No celular e nas telas estreitas a proporção continua fixa. */
   display: block;
   height: 100%;
-  width: auto;
-  max-width: 100%;
-  aspect-ratio: 480 / 200;
+  width: 100%;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: #000;
@@ -470,7 +470,7 @@ button.small { padding: 2px 9px; font-weight: 700; }
   .layout { display: block; padding: 10px; }
   .left { overflow: visible; margin-bottom: 10px; container-type: normal; }
   .stage { height: auto; }
-  .stage canvas { width: 100%; height: auto; }
+  .stage canvas { width: 100%; height: auto; aspect-ratio: 480 / 200; }
   .strip { grid-template-columns: 1fr; grid-template-rows: none; }
   .strip .card { overflow: visible; }
   .strip .card:last-child { grid-column: auto; }
@@ -1965,6 +1965,8 @@ button.danger-solid:hover:not(:disabled) { background: #c23a30; border-color: #f
 .mm-badge b { font: 700 15px var(--mono); color: #f0e8dc; letter-spacing: 1px; }
 .mm-badge small { font: 700 11px var(--mono); color: #ffb04a; letter-spacing: 0.5px; }
 .mm-badge.hw-frame { padding: 10px 16px; border: 3px solid #e07820; box-shadow: inset 0 0 0 2px #2a1a0a, inset 0 0 14px rgba(255,138,26,0.25), 0 0 12px rgba(180,108,255,0.25); }
+.mm-badge.xm-frame { padding: 10px 16px; border: 3px solid #2a8a3a; box-shadow: inset 0 0 0 2px #c82a2a, inset 0 0 14px rgba(255,216,74,0.2), 0 0 12px rgba(255,255,255,0.18); }
+.mm-badge.xm-frame small { color: #ffd84a; }
 .mm-badge .fc { position: absolute; font-size: 13px; line-height: 1; }
 .mm-badge .tl { top: -8px; left: -8px; } .mm-badge .tr { top: -8px; right: -8px; } .mm-badge .bl { bottom: -7px; left: -7px; } .mm-badge .br { bottom: -7px; right: -7px; }
 .hall-evt { color: #ffb04a; font-weight: 700; }
@@ -1994,6 +1996,13 @@ button.danger-solid:hover:not(:disabled) { background: #c23a30; border-color: #f
 .cd.big .cd-i { font-size: 28px; }
 .cal-msg { margin: 0; }
 @keyframes cdPulse { 50% { transform: translateY(-2px); } }
+/* Diário durante o Natal: verde e vermelho, com um varal de pisca-pisca no topo */
+.row.ach.ach-ev .title::after { content: ' 🎄'; }
+.cal.ev-natal { background: linear-gradient(160deg, #0e2416, #1a0e12 70%); border-color: #2a8a3a; box-shadow: 0 0 24px rgba(255, 216, 74, 0.14); }
+.cal.ev-natal .cal-head span:first-child { color: #ffd84a; }
+.cal.ev-natal .cd.now { border-color: #e04a4a; box-shadow: 0 0 0 1px #e04a4a inset, 0 0 12px rgba(224, 74, 74, 0.35); }
+.cal.ev-natal .cd.big { background: #2a1214; }
+.cal-lights { height: 6px; border-radius: 4px; background: repeating-linear-gradient(90deg, #e04a4a 0 10px, transparent 10px 16px, #50dc64 16px 26px, transparent 26px 32px, #ffd250 32px 42px, transparent 42px 48px, #5aa0ff 48px 58px, transparent 58px 64px); }
 @media (max-width: 560px) { .cal-days { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .cd.now { animation: none; } }
 
@@ -2030,7 +2039,7 @@ body.m { font-size: 13px; display: flex; flex-direction: column; overflow: hidde
 body.m .layout { display: grid; }
 body.m .left { overflow: hidden; margin: 0; container-type: size; }
 body.m .stage { height: min(100cqw / 2.4, 100cqh - var(--below)); }
-body.m .stage canvas { width: auto; height: 100%; }
+body.m .stage canvas { width: auto; height: 100%; max-width: 100%; aspect-ratio: 480 / 200; }
 body.m .strip { grid-template-rows: minmax(0, 1fr); }
 body.m .strip .card { overflow-y: auto; }
 /* topo: só recursos, selo do resgate/evento e o ☰ */

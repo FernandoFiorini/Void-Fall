@@ -71,6 +71,7 @@ const Season = (() => {
     if (n) gain(n, z.x, z.y - 22);
     if (z.type === s.costume) count('fantasiado');
     if (Z.boss) count('chefes');
+    if (Z.boss && Z.season === 'natal') count('xmBoss');   // conquista: chefes do Natal
   }
 
   // ---------- metas do evento ----------
@@ -99,16 +100,37 @@ const Season = (() => {
     }
   }
   // títulos dos eventos completados (um por ano), como "🎃 Sobrevivente da Noite das Bruxas 2026"
+  // cada evento tem o próprio título ("🎄 Sobrevivente do Natal 2026") e a opção de mostrar ou não (SEASONS[k].prefs.title)
   function titles() {
-    if (typeof Profile === 'undefined' || !Settings.get('hwTitle')) return [];
-    return (Profile.get().seasonWins || []).map(id => { const [k, y] = id.split('-'); return SEASONS[k] ? `${SEASONS[k].icon} Sobrevivente da ${SEASONS[k].nome} ${y}` : null; }).filter(Boolean);
+    if (typeof Profile === 'undefined') return [];
+    return (Profile.get().seasonWins || []).map(id => { const [k, y] = id.split('-'), s = SEASONS[k];
+      return s && (!s.prefs || Settings.get(s.prefs.title)) ? `${s.icon} ${s.titulo || 'Sobrevivente da ' + s.nome} ${y}` : null; }).filter(Boolean)
+      .concat((Profile.get().guardians || []).filter(k => SEASONS[k] && SEASONS[k].guardian && (!SEASONS[k].prefs || Settings.get(SEASONS[k].prefs.title))).map(k => `${SEASONS[k].icon} ${SEASONS[k].guardian.title}`));
+  }
+  // conquistas do evento (season): completou todas → título de guardião (perfil) e a skin exclusiva (save)
+  function guardianCheck(k) {
+    const s = SEASONS[k], G = s && s.guardian;
+    if (!G || typeof Profile === 'undefined') return;
+    const list = ACH.filter(a => a.season === k);
+    if (!list.length || !list.every(a => S.meta.ach[a.id])) return;
+    const p = Profile.get(); p.guardians = p.guardians || [];
+    const fresh = !p.guardians.includes(k);
+    if (fresh) { p.guardians.push(k); Profile.save(); }
+    if (G.skin && OSkins.byId[G.skin] && !OSkins.owned(G.skin)) {
+      S.meta.osk.own.push(G.skin);
+      addLog(`${s.icon} Todas as conquistas do ${s.nome}! Você é ${G.title} e ganhou a roupa exclusiva ${OSkins.byId[G.skin].nome} (🎨 Visual).`, 'good');
+      if (typeof toast === 'function' && !simulating) toast({ icon: s.icon, label: 'Todas as conquistas do evento!', name: G.title, desc: `Título no menu e a roupa ${OSkins.byId[G.skin].nome}, só sua.` });
+    }
   }
   // selo no menu principal: seu nome com os títulos e, se ligada, a moldura de abóboras
+  // moldura: a do Natal (azevinho) se ligada, senão a do Halloween (abóboras)
   function badgeHtml(name) {
-    if (!completed('halloween')) return '';
-    const t = titles(), frame = Settings.get('hwFrame');
-    if (!t.length && !frame) return '';
-    return `<div class="mm-badge${frame ? ' hw-frame' : ''}">${frame ? '<span class="fc tl">🎃</span><span class="fc tr">🎃</span><span class="fc bl">🦇</span><span class="fc br">🦇</span>' : ''}
+    const xm = completed('natal') && Settings.get('xmFrame'), hw = !xm && completed('halloween') && Settings.get('hwFrame');
+    const t = titles();
+    if (!t.length && !xm && !hw) return '';
+    const corners = xm ? '<span class="fc tl">🎄</span><span class="fc tr">❄️</span><span class="fc bl">🔔</span><span class="fc br">🎁</span>'
+      : hw ? '<span class="fc tl">🎃</span><span class="fc tr">🎃</span><span class="fc bl">🦇</span><span class="fc br">🦇</span>' : '';
+    return `<div class="mm-badge${xm ? ' xm-frame' : hw ? ' hw-frame' : ''}">${corners}
       ${name ? `<b>${escHtml(name)}</b>` : ''}${t.map(x => `<small>${escHtml(x)}</small>`).join('')}</div>`;
   }
   // já completou este evento em algum ano (perfil): libera as recompensas permanentes, como o estilo de música
@@ -119,7 +141,7 @@ const Season = (() => {
     const k = current();
     if (!k) return [];
     const w = WSkins.DEFS.filter(d => d.season === k && d.rar === 'lendaria' && !WSkins.owned(d.id)).map(d => ({ id: d.id, kind: 'w', nome: d.nome, sub: `${LWEAPONS[d.w].icon} ${LWEAPONS[d.w].nome}` }));
-    const o = Object.values(OSkins.CATS).flat().filter(d => d.season === k && d.rar === 'lendaria' && !OSkins.owned(d.id)).map(d => ({ id: d.id, kind: 'o', nome: d.nome, sub: '🧍 Roupa do líder' }));
+    const o = Object.values(OSkins.CATS).flat().filter(d => d.season === k && !d.reward && d.rar === 'lendaria' && !OSkins.owned(d.id)).map(d => ({ id: d.id, kind: 'o', nome: d.nome, sub: '🧍 Roupa do líder' }));
     return [...w, ...o];
   }
   function claimPrize(id) {
@@ -182,18 +204,21 @@ const Season = (() => {
     });
   }
   // fim de onda ao vivo: a noite especial do evento sobrevivida conta para a meta
-  if (typeof listeners !== 'undefined') listeners.push((t) => {
+  if (typeof listeners !== 'undefined') listeners.push((t, d) => {
     const k = current();
     if (!k || !S || !S.meta) return;
     if (t === 'waveEnd' && S.horde.event === SEASONS[k].night) count('noite');
     if (t === 'waveEnd') checkGoals();
     if (t === 'goalDone') count('objetivos');
+    if (t === 'achievement' && d && d.a && d.a.season) guardianCheck(d.a.season);
   });
   // fila da horda: parte dos zumbis comuns vem fantasiada (bem mais na noite especial). Saqueadores não.
   function modifyQueue(q, ev) {
     const k = current();
-    if (!k || (ev && Endgame.EVENTS[ev] && Endgame.EVENTS[ev].humans)) return q;
+    if (!k) return q;
     const s = SEASONS[k], rate = ev === s.night ? s.nightRate : s.costumeRate;
+    // noite dos saqueadores: sem zumbi do evento, só o chefe temático (Noel Corrompido no lugar do Chefe Saqueador)
+    if (ev && Endgame.EVENTS[ev] && Endgame.EVENTS[ev].humans) return q.map(t => (s.bosses && s.bosses[t] && Math.random() < s.bossRate ? s.bosses[t] : t));
     return q.map(t => {
       if (t === 'normal' && Math.random() < rate) return s.costume;
       if (s.bosses && s.bosses[t] && Math.random() < s.bossRate) return s.bosses[t];   // chefe temático no lugar do base
@@ -223,5 +248,21 @@ const Season = (() => {
     return `<span title="Evento ${s.nome} até ${until(k)}. ${s.coin.nome} saem dos ${(s.costumePl || 'zumbis do evento').toLowerCase()} e dos chefes, só jogando ao vivo; no fim do evento, cada ${SEASON_CAPS} viram 1 🏷️ Tampinha.">${s.icon} <span class="sp-name">${s.nome}</span> até ${until(k)} · ${s.coin.icon} <b>${Math.floor(M().coin || 0)}</b></span>`;
   }
 
-  return { current, idOf, until, sync, gain, spend, onKill, count, checkGoals, completed, titles, badgeHtml, goalsHtml, openPrize, claimPrize, prizeOptions, goalsDone, modifyQueue, rollNight, onWaveStart, setForce, endNow, pill, coin: () => Math.floor(M().coin || 0), forced: () => force };
+  return { current, idOf, until, sync, gain, spend, onKill, count, checkGoals, completed, titles, badgeHtml, guardianCheck, goalsHtml, openPrize, claimPrize, prizeOptions, goalsDone, modifyQueue, rollNight, onWaveStart, setForce, endNow, pill, coin: () => Math.floor(M().coin || 0), forced: () => force };
 })();
+
+// ---------- conquistas do Natal: só contam durante o evento (o progresso vem das metas do ano, S.meta.season.prog) ----------
+// aparecem na lista só durante o evento (ou depois de feitas); todas juntas dão o título de guardião e a skin exclusiva
+if (typeof ACH !== 'undefined') {
+  const xp = k => (typeof Season !== 'undefined' && Season.current() === 'natal' && S.meta.season && S.meta.season.prog && S.meta.season.prog[k]) || 0;
+  const only = ' (só durante o Natal)';
+  ACH.push(
+    { id: 'xm_natalinos', season: 'natal', icon: '🧟', nome: 'Feliz Natal, zumbi!', desc: 'Abata 300 Zumbis Natalinos' + only, val: () => xp('fantasiado'), goal: 300, cash: 4 },
+    { id: 'xm_noites', season: 'natal', icon: '🎄', nome: 'Noite Feliz de verdade', desc: 'Sobreviva a 3 Noites Felizes' + only, val: () => xp('noite'), goal: 3, cash: 5 },
+    { id: 'xm_chefes', season: 'natal', icon: '👹', nome: 'Fim da festa', desc: 'Derrote 5 chefes do Natal' + only, val: () => xp('xmBoss'), goal: 5, cash: 5 },
+    { id: 'xm_treno', season: 'natal', icon: '🛷', nome: 'Pouso forçado', desc: 'Derrube o Trenó Fantasma 3 vezes' + only, val: () => xp('xmTreno'), goal: 3, cash: 4 },
+    { id: 'xm_saco', season: 'natal', icon: '💰', nome: 'Ninguém vai para o saco', desc: 'Salve 2 guardas do Saco do Krampus' + only, val: () => xp('xmRescue'), goal: 2, cash: 5 },
+    { id: 'xm_presentes', season: 'natal', icon: '🎁', nome: 'Papai Noel do abrigo', desc: 'Abra 10 Presentes de Natal' + only, val: () => xp('xmGift'), goal: 10, cash: 4 },
+    { id: 'xm_metas', season: 'natal', icon: '🎯', nome: 'Natal completo', desc: 'Cumpra as 5 metas do evento de Natal' + only, val: () => (Season.current() === 'natal' && S.meta.season ? (S.meta.season.done || []).length : 0), goal: 5, cash: 6 },
+  );
+}

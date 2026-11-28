@@ -13,6 +13,14 @@ const Codex = (() => {
     mula: { desc: 'Assombração do folclore: uma mula com fogo no lugar da cabeça, que galopa pela estrada e salta por cima da horda direto no muro.', fact: 'Só aparece no evento de Halloween, no lugar do Saltador: mesma vida e o mesmo salto. Acertá-la enquanto se agacha interrompe o pulo.' },
     bruxa: { desc: 'Fica longe da defesa mexendo um caldeirão e arremessa poções em arco que corroem o muro.', fact: 'Só aparece no evento de Halloween, no lugar da Mãe-Cuspideira: mesma vida e os mesmos arremessos. Use armas de longo alcance.' },
     lobisomem: { desc: 'Um lobisomem enorme com uma coroa velha e torta. O uivo dele para a lua cura e acelera a horda inteira.', fact: 'Só aparece no evento de Halloween, no lugar do Rei Uivador. Ao morrer, o último uivo atordoa todos os zumbis da tela.' },
+    treno: { desc: 'Um trenó que ninguém dirige, puxado por renas transparentes. Ronda sobre a horda soltando presentes que explodem no muro.', fact: 'Só aparece no evento de Natal. Voando, guardas e armas curtas não o alcançam; derrubado (dano suficiente ou o arpão), fica no chão alguns segundos e leva ×1,5.' },
+    pinheiro: { desc: 'Uma árvore de Natal que criou raízes e raiva. Finca os pés perto do muro e arremessa as próprias bolas de enfeite.', fact: 'Só aparece no evento de Natal. Enraizado, não chega ao muro, mas os enfeites explodem nele. O pisca-pisca dá choque em quem atira com arma curta.' },
+    rainha: { desc: 'Uma rainha de gelo com coroa de cristal. Por onde passa, o ar congela e os dedos dos guardas endurecem no gatilho.', fact: 'Só aparece no evento de Natal. Enquanto viva, guardas, torres e heróis atiram até 40% mais devagar. Fogo e explosões derretem a aura e a ferem mais.' },
+    saco: { desc: 'Uma criatura corcunda que carrega um saco do tamanho de uma pessoa. E é exatamente para isso que ele serve.', fact: 'Só aparece no evento de Natal. Agarra um guarda e foge: derrubado a tempo, o guarda volta; se escapar, o guarda volta ferido e ele vem buscar outro.' },
+    boneco: { desc: 'Um boneco de neve do tamanho de um caminhão, com cartola, cachecol e nariz de cenoura. Ninguém sabe quem o montou nem por que ele anda.', fact: 'Só aparece no evento de Natal, no lugar do Colosso: mesma vida e as mesmas fases. A cada bola de neve perdida fica menor e mais rápido, até sobrar a cabeça.' },
+    rena: { desc: 'Uma rena zumbi enorme que fugiu do trenó. O nariz vermelho pisca cada vez mais rápido antes de ela disparar contra o muro.', fact: 'Só aparece no evento de Natal, no lugar do Rolador: mesma investida. Depois da batida fica tonta e vulnerável.' },
+    krampus: { desc: 'A criatura de chifres do folclore alpino, que pune quem foi malcomportado. Arrasta correntes e carrega um saco nas costas.', fact: 'Só aparece no evento de Natal, no lugar do Saltador: mesmo salto. Acertá-lo enquanto se agacha interrompe o pulo.' },
+    noelmau: { desc: 'Um Papai Noel que virou chefe de saqueadores. Usa um trenó virado como escudo e arremessa presentes recheados de pólvora.', fact: 'Só aparece no evento de Natal, no lugar do Chefe Saqueador (na Noite dos Saqueadores). Mire na cabeça ou use explosivos.' },
     dama: { desc: 'Uma noiva de vestido branco e cabelo cobrindo o rosto. Vaga entre a horda, some e reaparece mais perto do muro, e o grito dela gela os guardas.', fact: 'Só aparece no evento de Halloween. Enquanto está translúcida, nada a fere: atire quando ela estiver sólida.' },
     saci: { desc: 'Pula numa perna só, de gorro vermelho e cachimbo. Não ataca o muro: chega num redemoinho, amarra uma torre e esconde munição, e some de novo.', fact: 'Só aparece no evento de Halloween. Se fugir, leva a munição; abatido, tudo o que ele escondeu volta para o abrigo.' },
     boitata: { desc: 'A cobra de fogo do folclore: um corpo comprido de segmentos em chamas e olhos que brilham como brasa, serpenteando entre as faixas da rua.', fact: 'Só aparece no evento de Halloween. Fogo não a fere; explosões pegam vários segmentos de uma vez. Cada segmento a menos a deixa mais rápida.' },
@@ -64,13 +72,16 @@ const Codex = (() => {
     ['Elite', ['batedor', 'saltinho', 'rastejante', 'escudeiro', 'carniceiro', 'gasoso', 'regenerador', 'colete']],
   ];
   // inimigos de evento: o grupo só aparece durante o evento ou depois de abater um deles
-  const EVENT_TYPES = ['fantasiado', 'natalino', 'mula', 'bruxa', 'lobisomem', 'dama', 'saci', 'boitata', 'ilusionista', 'necromante', 'breu'];
+  const EVENT_TYPES = ['fantasiado', 'natalino', 'mula', 'bruxa', 'lobisomem', 'boneco', 'rena', 'krampus', 'noelmau', 'treno', 'pinheiro', 'rainha', 'saco', 'dama', 'saci', 'boitata', 'ilusionista', 'necromante', 'breu'];
   const groups = () => { const ev = EVENT_TYPES.filter(t => (typeof Season !== 'undefined' && Season.current() === ZTYPES[t].season) || ((S && S.meta && S.meta.stats && S.meta.stats.zk && S.meta.stats.zk[t]) || 0) > 0);
     return ev.length ? [...BASE_GROUPS, ['🎉 Eventos', ev]] : BASE_GROUPS; };
   const TIERS = { common: [1, 10, 50, 100], boss: [1, 3, 10, 10] };
 
   // glossário: o que dá para descobrir (a ordem é a da lista)
   const GLOS = {
+    sleigh_down: { icon: '🛷', title: 'Derrubando o Trenó Fantasma', text: 'Lá no alto, só armas de longo alcance, explosivos e torres o acertam. Dano suficiente ou um arpão o derrubam: no chão ele leva ×1,5.' },
+    tree_shock: { icon: '⚡', title: 'Choque do Pinheiro Vivo', text: 'Atirar no Pinheiro com arma curta (espingarda, submetralhadora, lança-chamas...) dá choque: o líder fica um instante sem atirar. Use armas de longe.' },
+    fire_rainha: { icon: '🔥', title: 'Fogo × Rainha do Gelo', text: 'Fogo e explosões derretem a aura de frio (guardas e torres voltam a atirar no ritmo) e causam +60% de dano nela.' },
     fire_hospedeiro: { icon: '🔥', title: 'Fogo × Hospedeiro', text: 'O fungo queima fácil: o fogo causa o dobro de dano no Hospedeiro.' },
     burn_spores: { icon: '🍄', title: 'Esporos queimados', text: 'Hospedeiro ou Broto que morre queimando não solta esporos: ninguém em volta fica mais resistente.' },
     fire_cria: { icon: '🔥', title: 'Fogo × Crias', text: 'Crias são frágeis ao fogo: dano triplo. O lança-chamas pega o bando inteiro.' },

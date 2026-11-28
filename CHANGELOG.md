@@ -6,6 +6,42 @@ As versões seguem o formato `MAIOR.MÉDIA.PEQUENA`:
 - **Média** (`1.00.000` → `1.01.000`): novos recursos ou mudanças grandes.
 - **Maior** (`1.00.000` → `2.00.000`): as maiores atualizações, que mudam o jogo como um todo.
 
+## 2.05.000
+
+🎄 Chegou o Natal no Abrigo! De 01/12 a 06/01, o segundo evento do Voidfall, que volta todo ano.
+
+- **Cidade de Natal:**
+  - Neve caindo, telhados e carros cobertos de branco e pisca-pisca nos prédios.
+  - Uma árvore de Natal gigante no meio da cidade, e guirlanda e luzes no abrigo.
+  - O menu ganhou uma noite azul de inverno.
+- **🧟 Zumbi Natalino:** de gorro de Papai Noel, suéter feio ou chifre de rena. Solta 🍪 **Biscoitos**, a moeda do evento. No fim do evento, o que sobrar vira 🏷️ Tampinhas.
+- **🎄 Noite Feliz:** uma noite especial por cidade, a partir da onda 8. A horda vem cheia de natalinos, cai neve no campo, toca uma caixinha de música e os 🍪 valem em dobro.
+- **🎆 Fogos da Virada:** em 31/12 e 01/01, os chefes derrotados soltam fogos de artifício. A primeira horda vencida no Ano Novo termina com uma queima de fogos.
+- **🎄 Oficina do Noel** (Loja): 9 skins de arma e 9 roupas de Natal, compradas com 🍪.
+  - Armas: Bengala Doce, Rena de Madeira, Quebra-Nozes, Pisca-Pisca, Guerra de Bola de Neve, Lareira, Fogos da Virada, Estrela de Belém e Visco.
+  - Roupas: Papai Noel, Elfo, Boneco de Neve, Rena, Suéter Feio, Soldadinho de Chumbo, Anjo, Krampus e o uniforme do grupo Ceia de Natal.
+- **🎯 5 metas do evento:** dão 🍪 e, juntas, uma skin lendária de Natal à sua escolha. Também liberam para sempre:
+  - os filtros Cartão de Natal e Noite de Neve;
+  - a Renazinha e o Pinguim, só de enfeite;
+  - a guirlanda e o pisca-pisca no abrigo;
+  - o efeito de abate Explosão de neve;
+  - o título e a moldura de azevinho;
+  - o estilo de música Natal no Abrigo.
+- **🎵 Músicas de Natal:** Sinos do Abrigo no menu e Caixinha de Natal de dia, durante o evento.
+- **🎁 Presente de Natal:** a caixa do evento, que sai dos chefes e no 7º dia do Diário. É a única fonte de dois heróis novos:
+  - **🎅 Seu Noel, o do shopping:** arremessa presentes. A ativa, Saco de Presentes, dá munição e sucata. A suprema, Noite Feliz, faz a horda inteira dormir.
+  - **🍞 Dona Rosa do Panetone:** arremessa forminhas quentes. A ativa, Ceia Farta, repara o muro e cura feridos. A suprema, Panetone Gigante, esmaga uma faixa da pista.
+- **Chefes de Natal com a mesma luta dos originais:** ⛄ Boneco de Neve Gigante, 🦌 Rena Desgovernada, 👹 Krampus e 🎅 Noel Corrompido, que aparece na Noite dos Saqueadores.
+- **Chefes de Natal com mecânica nova:**
+  - **🛷 Trenó Fantasma:** voa fora do alcance dos guardas e das armas curtas. Derrube-o com armas de longe ou com o arpão.
+  - **🎄 Pinheiro Vivo:** arremessa enfeites-bomba, e o pisca-pisca dá choque em quem atira de perto.
+  - **❄️ Rainha do Gelo:** a aura deixa guardas e torres mais lentos. O fogo derrete a aura.
+  - **💰 Saco do Krampus:** agarra um guarda e foge. Derrube-o antes que ele saia da tela.
+- **🏆 7 conquistas de Natal**, que só contam durante o evento. Quem fizer todas vira **Guardião do Natal** e ganha uma roupa exclusiva.
+- **📅 Diário** com o visual de Natal durante o evento.
+- **🖥️ Cenário na largura toda:** no PC, o cenário agora ocupa a largura inteira da tela, mostrando mais cidade à esquerda do abrigo, sem as faixas escuras dos lados.
+- **Prêmios de eventos:** as decorações e os pets do Halloween ficam guardados durante outro evento, para não misturar com o Natal.
+
 ## 2.04.000
 
 Skins para as armas novas e mais Tampinhas para comprá-las.

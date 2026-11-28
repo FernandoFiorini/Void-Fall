@@ -76,11 +76,11 @@ const prodMult = () => boostMult() * D().prod * Endgame.mult('prod') * (S.mourn 
 const furia = () => S.meta.boosts.furia > 0;
 const foodMult = () => (1 + 0.25 * S.build.horta) * (1 + 0.15 * perk('agricultura')) * hopeMult() * prodMult() * Endgame.mult('food') * traitMult('verde');
 const scrapMult = () => (1 + 0.25 * S.build.oficina) * (1 + 0.15 * perk('sucateiros')) * hopeMult() * prodMult() * Endgame.mult('scrap') * traitMult('jeito');
-const fireMult = () => (1 + 0.12 * perk('treino')) * (furia() ? 2 : 1) * Endgame.mult('fire') * Champions.fury();
+const fireMult = () => (1 + 0.12 * perk('treino')) * (furia() ? 2 : 1) * Endgame.mult('fire') * Champions.fury() * (typeof Bosses !== 'undefined' ? Bosses.frost() : 1);   // Rainha do Gelo
 const maxSurv = () => 4 + S.build.beliche * 2 + perk('veteranos') + Endgame.ab('beds');
 const maxWall = () => Math.round((100 + S.build.muro * 50) * (1 + 0.2 * perk('engenharia')) * Endgame.mult('wall') * (hasMod('murofraco') ? 0.6 : 1) * traitMult('forca') * (1 + Champions.val('wall')));
 const assigned = () => Object.values(S.jobs).reduce((a, b) => a + b, 0);
-const away = () => S.exps.reduce((a, e) => a + e.n, 0) + S.ops.reduce((a, o) => a + o.n, 0) + (S.horde && S.horde.drop && S.horde.drop.r ? 1 : 0);
+const away = () => S.exps.reduce((a, e) => a + e.n, 0) + S.ops.reduce((a, o) => a + o.n, 0) + (S.horde && S.horde.drop && S.horde.drop.r ? 1 : 0) + ((S.horde && S.horde.carried) || 0);   // carried: guardas dentro do Saco do Krampus
 const home = () => S.survivors - away();
 // feridos ficam no abrigo (comem), mas não trabalham até um médico tratá-los
 const hurt = () => Math.min((S.injured || []).length, Math.max(0, home()));

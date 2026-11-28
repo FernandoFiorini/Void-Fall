@@ -184,6 +184,14 @@ const Mobile = (() => {
       mula: [30, 50, 30, 180, 30, 50, 30, 180, 120],     // galope
       bruxa: rep([20, 70], 5),                           // gargalhada
       lobisomem: [90, 30, 160, 30, 360],                 // uivo longo
+      boneco: [260, 140, 260, 140, 260],                 // passos pesados na neve
+      rena: [30, 50, 30, 180, 30, 50, 30, 180, 120],     // galope
+      krampus: rep([20, 40], 8),                         // correntes
+      noelmau: rep([45, 55], 5),                         // gangue marchando
+      treno: rep([10, 60], 8),                           // guizos fantasmas
+      pinheiro: [200, 80, 40, 80, 40, 80, 200],          // raízes rasgando o chão
+      rainha: [15, 100, 15, 100, 15, 100, 300],          // cristais e um tremor gelado
+      saco: [60, 40, 60, 40, 400],                       // arrastando o saco
       dama: [10, 220, 10, 220, 10, 220, 40],             // sussurro gelado
       saci: rep([14, 22], 9),                            // redemoinho
       boitata: rep([40, 18], 7),                         // cobra deslizando

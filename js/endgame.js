@@ -240,8 +240,8 @@ const Endgame = (() => {
     const L = M().legado;
     switch (kind) {
       case 'prod':  return (1 + 0.15 * tl('estoque')) * (1 + 0.25 * L) * (1 + hb('comandante'));
-      case 'food':  return 1 + dist('food');
-      case 'scrap': return (1 + dist('scrap')) * (1 + hb('engenheiro'));
+      case 'food':  return (1 + dist('food')) * (1 + Champions.val('ceia'));                        // + Receita de família (Dona Rosa)
+      case 'scrap': return (1 + dist('scrap')) * (1 + hb('engenheiro')) * (1 + Champions.val('noelScrap'));   // + Oficina dos duendes (Seu Noel)
       case 'ammo':  return (1 + dist('ammo')) * (hasMod('polvora') ? 0.5 : 1) * (1 + Champions.val('ammo'));
       case 'meds':  return (1 + dist('meds')) * (1 + hb('medico')) * traitMult('socorro');
       case 'rp':    return (1 + dist('rp')) * (1 + 0.25 * L);

@@ -100,6 +100,54 @@ const OSkins = (() => {
       body(R, dy) { R([130, 170, 110], -1, -11 + dy, 2, 1); R([90, 90, 98], -3, -11 + dy, 1, 5); R([90, 90, 98], 2, -11 + dy, 1, 5); },
       head(R, dy, o, hx) { R([20, 20, 24], hx, -18 + dy, 5, 2); R([20, 20, 24], hx, -16 + dy, 1, 1); R([110, 110, 120], hx - 1, -12 + dy, 1, 2); R([110, 110, 120], hx + 5, -12 + dy, 1, 2); R([60, 80, 50], hx + 1, -15 + dy, 3, 1); R([40, 50, 36], hx + 2, -15 + dy, 1, 1); },
       desc: 'Pele verde, cabelo reto de corte quadrado, cicatriz costurada na testa, parafusos no pescoço e paletó apertado.' },
+
+    // ---------- evento de Natal (season: só na 🎄 Oficina do Noel, durante o evento) ----------
+    // prêmio de todas as conquistas do Natal (reward: não fica à venda, não sai em caixa nem no prêmio final)
+    { id: 'xm_guardiao', season: 'natal', reward: true, nome: 'Guardião do Natal', tema: 'Natal · todas as conquistas', rar: 'lendaria', look: { shirt: [30, 92, 54], pants: [40, 40, 50], sleeve: [30, 92, 54], belt: [140, 30, 36], boots: [24, 24, 28], glove: [240, 240, 240] },
+      body(R, dy) { R([244, 244, 244], -3, -11 + dy, 6, 1); R([244, 244, 244], -1, -10 + dy, 1, 5); R(GOLD, 1, -10 + dy, 1, 1); R(GOLD, 1, -8 + dy, 1, 1); R([244, 244, 244], -3, -5, 6, 1); },
+      head(R, dy, o, hx) { const V = [180, 30, 40], W = [244, 244, 244]; R(V, hx, -20 + dy, 5, 3); R(W, hx - 1, -18 + dy, 7, 1); R(W, hx - 1, -17 + dy, 1, 3); R(W, hx + 5, -17 + dy, 1, 3); R(GOLD, hx + 2, -21 + dy, 1, 1); R(GOLD, hx + 1, -20 + dy, 3, 1); },
+      front(R, dy, o) { if (o.pose === 'aim') return; R([60, 60, 66], -5, -9 + dy, 1, 2); R([255, 214, 90], -6, -7 + dy, 3, 3); R([255, 250, 220], -5, -6 + dy, 1, 1); },
+      desc: 'Casaco verde com pele branca e botões dourados, gorro vermelho com uma estrela e uma lanterna acesa. Só para quem fez todas as conquistas do Natal.' },
+    { id: 'xm_noel', season: 'natal', nome: 'Papai Noel', tema: 'Natal · o bom velhinho', rar: 'lendaria', look: { shirt: [200, 30, 36], pants: [200, 30, 36], sleeve: [200, 30, 36], belt: [20, 20, 20], boots: [20, 20, 20], glove: [240, 240, 240] },
+      body(R, dy) { R([244, 244, 244], -1, -11 + dy, 2, 5); R(GOLD, -1, -6 + dy, 2, 1); },
+      head(R, dy, o, hx) { const W = [246, 246, 246], V = [200, 30, 36]; R(W, hx, -13 + dy, 5, 3); R(W, hx + 1, -10 + dy, 3, 1); R(W, hx - 1, -15 + dy, 1, 3); R([250, 250, 250], hx + 2, -12 + dy, 3, 1);
+        R(V, hx, -19 + dy, 5, 2); R(V, hx + 2, -20 + dy, 3, 1); R(V, hx + 4, -21 + dy, 2, 1); R(W, hx - 1, -17 + dy, 7, 1); R(W, hx + 5, -22 + dy, 2, 2); },
+      desc: 'Roupa vermelha com pele branca, cinto preto de fivela dourada, barba branca farta e gorro com pompom.' },
+    { id: 'xm_elfo', season: 'natal', nome: 'Elfo da Oficina', tema: 'Natal · oficina do Noel', rar: 'rara', look: { shirt: [40, 140, 60], pants: [200, 40, 40], sleeve: [40, 140, 60], belt: [30, 30, 30], boots: [40, 140, 60] },
+      body(R, dy) { for (let x = -3; x < 3; x++) R([200, 40, 40], x, -11 + dy + (x % 2 ? 1 : 0), 1, 1); R(GOLD, 0, -9 + dy, 1, 1); },
+      head(R, dy, o, hx) { const G = [40, 140, 60]; R(o.skin, hx - 1, -15 + dy, 1, 2); R(o.skin, hx - 2, -16 + dy, 1, 1);
+        R([200, 40, 40], hx, -17 + dy, 5, 1); R(G, hx, -19 + dy, 5, 2); R(G, hx, -21 + dy, 3, 2); R(G, hx - 2, -22 + dy, 3, 1); R(GOLD, hx - 3, -22 + dy, 1, 2); },
+      desc: 'Roupa verde com gola de pontas vermelha e um guizo, orelhas pontudas e gorro de ponta caída com um sininho dourado.' },
+    { id: 'xm_boneco', season: 'natal', nome: 'Boneco de Neve', tema: 'Natal · quintal com neve', rar: 'epica', noHair: true, look: { skin: [240, 244, 250], shirt: [240, 244, 250], pants: [232, 236, 244], sleeve: [110, 74, 40], glove: [110, 74, 40], boots: [232, 236, 244], belt: [240, 244, 250], scarf: [200, 40, 40] },
+      body(R, dy) { R([24, 24, 28], 0, -9 + dy, 1, 1); R([24, 24, 28], 0, -7 + dy, 1, 1); R([210, 216, 228], -3, -11 + dy, 1, 6); },
+      head(R, dy, o, hx) { const K = [24, 24, 28]; R(K, hx - 1, -17 + dy, 7, 1); R(K, hx, -21 + dy, 5, 4); R([200, 40, 40], hx, -18 + dy, 5, 1);
+        R([240, 130, 30], hx + 5, -13 + dy, 2, 1); R(K, hx + 2, -12 + dy, 1, 1); R(K, hx + 4, -12 + dy, 1, 1); },
+      desc: 'Corpo de neve com botões de carvão, braços de graveto, cachecol vermelho, cartola e nariz de cenoura.' },
+    { id: 'xm_fantrena', season: 'natal', nome: 'Rena', tema: 'Natal · puxando o trenó', rar: 'epica', noHair: true, look: { shirt: [130, 90, 56], pants: [110, 76, 46], sleeve: [130, 90, 56], glove: [70, 50, 30], boots: [60, 40, 24], belt: [200, 40, 40] },
+      body(R, dy) { R([210, 180, 140], -1, -10 + dy, 3, 4); R([200, 40, 40], -3, -11 + dy, 6, 1); R(GOLD, -2, -10 + dy, 1, 1); R(GOLD, 1, -10 + dy, 1, 1); },
+      head(R, dy, o, hx) { const F = [130, 90, 56], A = [200, 170, 120]; R(F, hx - 1, -18 + dy, 6, 2); R(F, hx - 1, -16 + dy, 1, 4); R(F, hx - 2, -17 + dy, 1, 1);
+        R(A, hx, -20 + dy, 1, 2); R(A, hx - 1, -22 + dy, 1, 2); R(A, hx + 1, -22 + dy, 1, 1); R(A, hx + 3, -20 + dy, 1, 2); R(A, hx + 4, -22 + dy, 1, 2); R(A, hx + 2, -22 + dy, 1, 1);
+        R(Math.floor(Date.now() / 450) % 2 ? [255, 50, 50] : [150, 20, 20], hx + 5, -13 + dy, 1, 1); },
+      desc: 'Fantasia de rena com capuz de pelo, chifres, peitoral de sininhos dourados e um nariz vermelho que pisca.' },
+    { id: 'xm_sueter', season: 'natal', nome: 'Suéter Feio', tema: 'Natal · amigo secreto', rar: 'comum', look: { shirt: [180, 30, 40], pants: [60, 60, 80], sleeve: [40, 120, 60] },
+      body(R, dy) { const W = [240, 240, 240], G = [40, 120, 60]; for (let x = -3; x < 3; x++) R(W, x, -11 + dy + (x % 2 ? 1 : 0), 1, 1);
+        R(G, -1, -9 + dy, 2, 1); R(G, -2, -8 + dy, 4, 1); R([110, 70, 40], 0, -7 + dy, 1, 1); R(W, -3, -9 + dy, 1, 1); R(W, 2, -7 + dy, 1, 1); R([255, 210, 80], 0, -10 + dy, 1, 1); },
+      desc: 'O clássico suéter de Natal cafona: vermelho de mangas verdes, faixa de zigue-zague, uma árvore torta e flocos de neve.' },
+    { id: 'xm_soldadinho', season: 'natal', nome: 'Soldadinho de Chumbo', tema: 'Natal · brinquedo antigo', rar: 'rara', look: { shirt: [200, 30, 40], pants: [30, 40, 90], sleeve: [200, 30, 40], belt: [240, 240, 240], boots: [20, 20, 20] },
+      body(R, dy) { for (let i = 0; i < 5; i++) { R([240, 240, 240], -3 + i, -11 + dy + i, 1, 1); R([240, 240, 240], 2 - i, -11 + dy + i, 1, 1); } R(GOLD, -1, -7 + dy, 1, 1); R(GOLD, 0, -10 + dy, 1, 1); },
+      head(R, dy, o, hx) { const K = [20, 20, 28]; R(K, hx, -22 + dy, 5, 5); R(GOLD, hx, -18 + dy, 5, 1); R(GOLD, hx + 2, -21 + dy, 1, 1); R([220, 30, 40], hx + 2, -24 + dy, 1, 2); R([240, 240, 240], hx + 2, -25 + dy, 1, 1);
+        R(GOLD, hx + 4, -13 + dy, 1, 2); R([240, 110, 110], hx + 3, -13 + dy, 1, 1); },
+      desc: 'Farda vermelha com cintos brancos cruzados e botões dourados, calça azul, chapéu alto preto com penacho e bochechas pintadas.' },
+    { id: 'xm_anjo', season: 'natal', nome: 'Anjo do Presépio', tema: 'Natal · presépio', rar: 'lendaria', look: { shirt: [244, 240, 230], pants: [244, 240, 230], sleeve: [244, 240, 230], belt: [230, 190, 60], boots: [220, 200, 150] },
+      body(R, dy) { R([244, 240, 230], -3, -5, 6, 4); R([230, 190, 60], -3, -2, 6, 1); const Wg = [250, 250, 255];
+        R(Wg, -6, -12 + dy, 3, 5); R(Wg, -7, -11 + dy, 1, 3); R([210, 214, 230], -6, -8 + dy, 2, 1); },
+      head(R, dy, o, hx) { const H = [255, 220, 100]; R(H, hx, -21 + dy, 5, 1); R(H, hx, -19 + dy, 5, 1); R(H, hx - 1, -20 + dy, 1, 1); R(H, hx + 5, -20 + dy, 1, 1); },
+      desc: 'Túnica branca até os pés com faixa dourada, asinhas de penas nas costas e uma auréola dourada sobre a cabeça.' },
+    { id: 'xm_krampus', season: 'natal', nome: 'Krampus', tema: 'Natal · folclore alpino', rar: 'lendaria', noHair: true, look: { shirt: [50, 36, 30], pants: [40, 30, 26], sleeve: [60, 44, 36], glove: [30, 24, 20], boots: [24, 20, 18], belt: [110, 110, 118], eye: [255, 200, 40] },
+      body(R, dy) { const C = [150, 150, 160]; for (let i = 0; i < 5; i++) R(i % 2 ? C : [100, 100, 110], -3 + i, -10 + dy + i, 1, 1); R([36, 26, 22], -2, -11 + dy, 1, 1); R([36, 26, 22], 1, -8 + dy, 1, 1); },
+      head(R, dy, o, hx) { const F = [46, 32, 28], H = [220, 210, 180]; R(F, hx - 1, -17 + dy, 6, 6); R(H, hx - 1, -19 + dy, 1, 2); R(H, hx - 2, -21 + dy, 1, 2); R(H, hx - 3, -22 + dy, 1, 1); R(H, hx + 4, -19 + dy, 1, 2); R(H, hx + 5, -21 + dy, 1, 2); R(H, hx + 6, -22 + dy, 1, 1);
+        R([255, 200, 40], hx + 3, -15 + dy, 1, 1); R([200, 40, 50], hx + 4, -12 + dy, 1, 3); R([240, 240, 230], hx + 3, -12 + dy, 1, 1); },
+      desc: 'Pelagem escura, chifres curvos, olhos amarelos, língua comprida e correntes pelo corpo: o lado sombrio do Natal.' },
   ];
 
   // ---------- sobreviventes: job(função) → cores e acessórios; head: chapéu do uniforme ----------
@@ -144,6 +192,12 @@ const OSkins = (() => {
         if (o.costume === 'vampiro') { R([130, 16, 28], hx - 1, -13 + dy, 1, 3); R([250, 250, 250], hx + 3, -12 + dy, 1, 1); }
       },
       desc: 'Cada função de uma fantasia: fantasma de lençol (forrageiro), abóbora (coletor), esqueleto (armeiro), vampiro de capa (guarda), múmia com a cruz de médico (médico) e bruxa (cientista).' },
+    // evento de Natal: suéter natalino de uma cor para cada função e gorrinho de Papai Noel (o médico mantém a cruz)
+    { id: 'xm_ceia', season: 'natal', nome: 'Ceia de Natal', tema: 'Natal · uniforme do grupo', rar: 'rara',
+      job: j => ({ shirt: [[180, 30, 40], [40, 120, 60], [30, 60, 130], [180, 30, 40], [236, 236, 236], [40, 120, 60]][ji(j)], pants: [60, 56, 64], cross: j === 'medico',
+        body: (R, dy) => { const W = j === 'medico' ? [200, 40, 40] : [240, 240, 240]; for (let x = -3; x < 3; x++) R(W, x, -10 + dy + (x % 2 ? 1 : 0), 1, 1); } }),
+      head: (R, dy, o, hx) => { const V = [200, 30, 36], W = [246, 246, 246]; R(V, hx, -19 + dy, 5, 2); R(V, hx + 2, -20 + dy, 3, 1); R(V, hx + 4, -21 + dy, 2, 1); R(W, hx - 1, -17 + dy, 7, 1); R(W, hx + 5, -22 + dy, 2, 2); },
+      desc: 'Todo o grupo de suéter natalino com faixa de zigue-zague, cada função de uma cor (o médico de branco, com a cruz), e gorrinho de Papai Noel.' },
   ];
 
   // ---------- heróis: k (herói) · alt (o que muda) · body/head/front ----------
@@ -184,6 +238,7 @@ const OSkins = (() => {
   function buy(id) {
     const d = byId[id];
     if (!d || owned(id)) return false;
+    if (d.reward) return false;   // prêmio (Guardião do Natal): não se compra
     if (d.season) {
       if (typeof Season === 'undefined' || Season.current() !== d.season || !Season.spend(PRICE[d.rar])) return false;
     } else {

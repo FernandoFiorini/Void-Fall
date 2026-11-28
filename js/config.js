@@ -1,6 +1,6 @@
 'use strict';
 
-const VERSION = '2.04.000';
+const VERSION = '2.05.000';
 const SAVE_KEY = 'ultimoAbrigo.v1';   // save único das versões até a 1.06 (migrado para o espaço 1)
 const SLOT_COUNT = 3;                 // espaços de salvamento
 const REPO_URL = 'https://github.com/FernandoFiorini/Void-Fall';
@@ -35,6 +35,8 @@ const SEASONS = {
   halloween: {
     nome: 'Noite das Bruxas', icon: '🎃', de: [10, 20], ate: [11, 3], coin: { icon: '🍬', nome: 'Doces' },
     shop: { icon: '🎃', nome: 'Barraca', full: 'Barraca de Doces' }, costumePl: 'Zumbis Fantasiados',
+    titulo: 'Sobrevivente da Noite das Bruxas', prefs: { title: 'hwTitle', frame: 'hwFrame' },
+    box: { kind: 'abobora', nome: '🎃 Caixa de Abóbora', icon: '🎃' },   // caixa do evento (os chefes soltam; única fonte dos heróis do evento)
     costume: 'fantasiado', costumeRate: 0.05, night: 'bruxas', nightRate: 0.35, nightWave: 8, nightChance: 0.3, drop: { costume: 1, boss: 10 },
     bosses: { saltador: 'mula', cuspideira: 'bruxa', reiuivador: 'lobisomem' }, bossRate: 0.5, newBossRate: 0.3,
     // metas do evento (contam só jogando ao vivo): cada uma dá moeda; as 5 juntas dão uma skin lendária do evento à escolha
@@ -48,12 +50,23 @@ const SEASONS = {
     ],
   },
   // Natal (NATAL.md): cruza o ano novo; conta pelo ano em que começou (natal-2026 vai de 01/12/2026 a 06/01/2027)
-  // off: true = ainda em construção; a data não liga o evento sozinho (só o debug, em 🎃 Evento › Forçar Natal). Tirar ao terminar.
+  // (off: true deixaria o evento só no debug, sem ligar pela data: use enquanto um evento novo estiver em construção)
   natal: {
-    off: true,
     nome: 'Natal', icon: '🎄', de: [12, 1], ate: [1, 6], coin: { icon: '🍪', nome: 'Biscoitos' },
     shop: { icon: '🎄', nome: 'Oficina', full: 'Oficina do Noel' }, costumePl: 'Zumbis Natalinos',
     costume: 'natalino', costumeRate: 0.05, night: 'feliz', nightRate: 0.35, nightWave: 8, nightChance: 0.3, drop: { costume: 1, boss: 10 },
+    titulo: 'Sobrevivente do Natal', prefs: { title: 'xmTitle', frame: 'xmFrame' },
+    guardian: { title: 'Guardião do Natal', skin: 'xm_guardiao' },   // todas as conquistas do evento
+    bosses: { colosso: 'boneco', rolador: 'rena', saltador: 'krampus', chefao: 'noelmau' }, bossRate: 0.5, newBossRate: 0.3,
+    box: { kind: 'natal', nome: '🎁 Presente de Natal', icon: '🎁' },
+    // metas (as mesmas chaves do Halloween: 'fantasiado' conta o zumbi do evento, aqui o Natalino)
+    goals: [
+      { k: 'fantasiado', icon: '🧟', n: 200, coin: 30, txt: n => `Abata ${n} Zumbis Natalinos` },
+      { k: 'noite', icon: '🎄', n: 2, coin: 40, txt: n => `Sobreviva a ${n} Noites Felizes` },
+      { k: 'chefes', icon: '👹', n: 3, coin: 30, txt: n => `Derrote ${n} chefes` },
+      { k: 'objetivos', icon: '🎯', n: 3, coin: 40, txt: n => `Complete ${n} objetivos de cidade` },
+      { k: 'onda', icon: '🌊', n: 25, coin: 50, txt: n => `Chegue à onda ${n}` },
+    ],
   },
 };
 const SEASON_CAPS = 3;   // moeda do evento que sobra: cada 3 viram 1 🏷️ (eram 5 antes da 2.03.000)
@@ -272,8 +285,44 @@ const SEASON_BOSSES = {
   mula: { base: 'saltador', season: 'halloween', nome: 'Mula sem Cabeça', art: 'a', icon: '🔥', tip: 'Ela vai pular no muro! Acerte-a enquanto se agacha para interromper' },
   bruxa: { base: 'cuspideira', season: 'halloween', nome: 'Bruxa do Caldeirão', art: 'a', icon: '🧙', tip: 'Fica longe e arremessa poções que corroem o muro. Use armas de longo alcance' },
   lobisomem: { base: 'reiuivador', season: 'halloween', nome: 'Lobisomem Alfa', art: 'o', icon: '🐺', tip: 'O uivo dele cura e acelera a horda. Ao morrer, atordoa todos!' },
+  // evento de Natal
+  boneco: { base: 'colosso', season: 'natal', nome: 'Boneco de Neve Gigante', art: 'o', icon: '⛄', tip: 'A cada bola de neve perdida ele fica menor e muito mais rápido' },
+  rena: { base: 'rolador', season: 'natal', nome: 'Rena Desgovernada', art: 'a', icon: '🦌', tip: 'Quando o nariz pisca, ela dispara contra o muro. Ataque quando ela ficar tonta' },
+  krampus: { base: 'saltador', season: 'natal', nome: 'Krampus', art: 'o', icon: '👹', tip: 'Ele vai pular no muro! Acerte-o enquanto se agacha para interromper' },
+  noelmau: { base: 'chefao', season: 'natal', nome: 'Noel Corrompido', art: 'o', icon: '🎅', tip: 'Trenó à frente como escudo: mire na cabeça ou use explosivos. Arremessa presentes-bomba' },
 };
 for (const k in SEASON_BOSSES) ZTYPES[k] = { ...ZTYPES[SEASON_BOSSES[k].base], ...SEASON_BOSSES[k] };
+// ---------- chefes do Natal com mecânica nova (só no evento; força equivalente à dos chefes da mesma onda) ----------
+// Trenó Fantasma: voa sobre a horda soltando presentes-bomba no muro. Lá no alto, os guardas e as armas curtas não o alcançam
+// (alcance < short). Levando dano suficiente (knock da vida) ou preso pelo arpão, cai e fica no chão por down segundos.
+ZTYPES.treno = {
+  nome: 'Trenó Fantasma', art: 'o', icon: '🛷', wide: 34, wideDx: -5, hp: 20, speed: 14, scale: 1.7, dmg: 10, hits: 4, loot: 45, boss: true, ai: 'sleigh', wave: 20, season: 'natal',
+  sleigh: { alt: 46, near: 55, far: 150, cd: 2.6, bomb: 3, knock: 0.22, fall: 0.6, down: 5, rise: 0.9, short: 150 }, leak: 50, off: 1.2,
+  tip: 'Voando, só armas de longo alcance, explosivos e torres o acertam. Derrube-o (ou prenda com o arpão) e ataque no chão!'
+};
+// Pinheiro Vivo: se enraíza perto do muro e arremessa enfeites-bomba em arco. O pisca-pisca dá choque em quem atira de perto
+// (armas do líder com alcance < shockR): o líder fica shock segundos sem atirar.
+ZTYPES.pinheiro = {
+  nome: 'Pinheiro Vivo', art: 'o', icon: '🎄', hp: 28, speed: 6, scale: 2.1, dmg: 10, hits: 4, loot: 45, boss: true, ai: 'tree', wave: 20, season: 'natal',
+  tree: { stop: 70, root: 1.2, cd: 2.4, dmg: 2.5, shockR: 120, shock: 0.8 }, leak: 45, off: 1.3,
+  tip: 'Enraizado, arremessa enfeites que explodem no muro. As luzes dão choque em quem atira de perto: use armas de longo alcance'
+};
+// Rainha do Gelo: enquanto viva, a aura de frio deixa guardas, torres e heróis mais lentos (até slow, conforme a aura).
+// Fogo e explosões derretem a aura (melt por fração da vida) e dão dano extra (fire); a aura volta devagar (regen/s).
+ZTYPES.rainha = {
+  nome: 'Rainha do Gelo', art: 'a', icon: '❄️', hp: 24, speed: 5, scale: 2, dmg: 10, hits: 4, loot: 50, boss: true, ai: 'frost', wave: 30, season: 'natal',
+  frost: { slow: 0.4, regen: 0.06, melt: 4, fire: 1.6 }, leak: 55, off: 1.4,
+  tip: 'A aura de frio deixa os guardas e as torres mais lentos. Fogo e explosões derretem a aura e a ferem mais'
+};
+// Saco do Krampus: corre até o muro, agarra um guarda e foge para fora da tela. Derrubado antes de sair, o guarda volta;
+// se escapar, o guarda vai para os feridos e ele volta para pegar outro.
+ZTYPES.saco = {
+  nome: 'Saco do Krampus', art: 'o', icon: '💰', hp: 22, speed: 16, scale: 1.7, dmg: 8, hits: 4, loot: 55, boss: true, ai: 'snatch', wave: 40, season: 'natal',
+  snatch: { grab: 0.9, flee: 2.2 }, leak: 50, off: 1.2,
+  tip: 'Ele vai agarrar um guarda e fugir! Derrube-o antes que saia da tela para salvar o guarda'
+};
+// Noel Corrompido: presentes-bomba no lugar do molotov e da granada (mesmo dano)
+ZTYPES.noelmau.spit = { ...ZTYPES.chefao.spit, proj: 'gift', gren: 'giftbig' };
 // chefes de evento com mecânica nova (só aparecem durante o evento; força equivalente à dos chefes da mesma onda)
 // Dama de Branco: alterna sólida/translúcida; translúcida, nada a fere; ao reaparecer, já está mais perto e o grito cansa os guardas.
 // Vida menor que a dos chefes da onda 20 porque só leva dano ~metade do tempo.

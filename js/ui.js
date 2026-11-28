@@ -566,7 +566,7 @@ function render() {
       $('shop-season').innerHTML = `${Sx.coin.icon} <b>${fmt(coin)}</b> <small>${Sx.coin.nome}</small>`;
       // selo: quantas coisas do evento dá para comprar agora
       const can = [...WSkins.DEFS.filter(d => d.season === sk && !WSkins.owned(d.id) && coin >= WSkins.PRICE[d.rar]),
-        ...Object.values(OSkins.CATS).flat().filter(d => d.season === sk && !OSkins.owned(d.id) && coin >= OSkins.PRICE[d.rar])].length;
+        ...Object.values(OSkins.CATS).flat().filter(d => d.season === sk && !d.reward && !OSkins.owned(d.id) && coin >= OSkins.PRICE[d.rar])].length;
       $('sb-evento').textContent = can || '';
       const pane = $('season-shop');
       if (pane && pane.offsetParent) WSkins.renderSeasonShop(pane);
@@ -574,15 +574,17 @@ function render() {
   }
 
   const toClaim = ACH.filter(a => S.meta.ach[a.id] === 'unlocked');
-  const done = ACH.filter(a => S.meta.ach[a.id]).length;
+  const achShown = a => !a.season || S.meta.ach[a.id] || Season.current() === a.season;   // conquistas de evento: só durante ele (ou depois de feitas)
+  const shownAch = ACH.filter(achShown), done = shownAch.filter(a => S.meta.ach[a.id]).length;
   $('tb-conquistas').textContent = toClaim.length || '';
-  $('ach-summary').textContent = `${done} / ${ACH.length} conquistas`;
+  $('ach-summary').textContent = `${done} / ${shownAch.length} conquistas`;
   $('btn-claim-all').disabled = !toClaim.length;
   $('btn-claim-all').textContent = toClaim.length
     ? `Resgatar todas (💵 ${toClaim.reduce((s, a) => s + a.cash, 0)})` : 'Nada para resgatar';
   for (const a of ACH) {
     const state = S.meta.ach[a.id], v = Math.min(a.val(), a.goal);
-    $('ar-' + a.id).className = 'row ach ' + (state || 'locked');
+    $('ar-' + a.id).className = 'row ach ' + (state || 'locked') + (a.season ? ' ach-ev' : '');
+    $('ar-' + a.id).hidden = !achShown(a);
     $('ap-' + a.id).style.width = (state ? 100 : v / a.goal * 100) + '%';
     $('at-' + a.id).textContent = state ? 'Concluída' : `${fmt(v)} / ${fmt(a.goal)}`;
     // conquista secreta: só mostra o que é depois de acontecer

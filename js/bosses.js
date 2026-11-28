@@ -65,6 +65,18 @@ const Bosses = (() => {
       if (o.fire || src === 'burn') { z.burn = 0; ricochet(z, src, 'fogo não queima o Boitatá!'); return 0; }
       if ((blast || o.rocket) && segsOf(z) > 0) return dmg * Z.segments.blast;   // a explosão pega vários segmentos de uma vez
     }
+    // Trenó Fantasma no alto: guardas e armas curtas não alcançam; o dano que entra conta para derrubá-lo
+    if (Z.ai === 'sleigh' && z.fly) {
+      if (src === 'guard' || src === 'rock' || (src === 'player' && o.wr && o.wr < Z.sleigh.short)) { ricochet(z, src, 'voando alto! armas de longe, explosivos ou arpão'); return 0; }
+      z.taken = (z.taken || 0) + dmg;
+    }
+    // Rainha do Gelo: fogo e explosões derretem a aura e ferem mais
+    if (Z.ai === 'frost' && (o.fire || src === 'burn' || blast || o.rocket)) {
+      z.aura = Math.max(0, (z.aura ?? 1) - dmg / z.maxHp * Z.frost.melt);
+      if (!z.meltT || performance.now() - z.meltT > 900) { z.meltT = performance.now(); emit('boss', { k: 'melt', x: z.x, y: zy(z), id: z.id }); }
+      Codex.discover('fire_rainha');
+      dmg *= Z.frost.fire;
+    }
     if (z.rolling) {
       if (o.rocket) { Codex.discover('rocket_rolador'); return dmg; }
       if (blast || o.fire) return dmg * 0.4;
@@ -81,7 +93,7 @@ const Bosses = (() => {
       dmg *= Z.weak.mult;
       Codex.discover('weak_carcaca');
     }
-    if (z.state === 'daze' || z.state === 'stun') dmg *= 1.5;
+    if (z.state === 'daze' || z.state === 'stun' || z.state === 'down') dmg *= 1.5;
     if (z.state === 'crouch') z.taken = (z.taken || 0) + dmg;
     return dmg;
   }
@@ -128,6 +140,13 @@ const Bosses = (() => {
     if (Z.split && z.burn > 0) { emit('weak', { x: z.x, y: zy(z), text: 'queimou: não se dividiu!' }); Codex.discover('burn_split'); }
     else if (Z.split) split(z, Z.split);
     if (Z.ai === 'dark') { emit('boss', { k: 'dawn', x: z.x, y: zy(z) }); addLog('🕯️ O Senhor do Breu caiu: a luz voltou!', 'good'); }
+    if (Z.ai === 'snatch' && z.carry) {   // Saco do Krampus derrubado: o guarda sai do saco e volta ao muro
+      S.horde.carried = Math.max(0, (S.horde.carried || 0) - 1); S.jobs.guarda++; fixJobs();
+      addLog(`💰 ${z.carry} saiu do saco do Krampus e voltou para o muro!`, 'good');
+      if (typeof Season !== 'undefined') Season.count('xmRescue');
+      emit('boss', { k: 'rescue', x: z.x, y: zy(z), id: z.id, name: z.carry });
+      z.carry = null;
+    }
     if (Z.ai === 'illusion') for (const o of H.zs) if (o.fake && o.real === z.id) poof(o);   // morto o mágico, as cópias somem
     if (Z.ai === 'saci' && z.stash > 0) {   // abatido: a munição escondida aparece
       S.res.municao += z.stash;
@@ -219,6 +238,10 @@ const Bosses = (() => {
       case 'segments': return segments(z, dt, Z.segments);
       case 'illusion': return illusion(z, dt, Z.illusion);
       case 'raise': return raise(z, dt, Z.raise);
+      case 'sleigh': return sleigh(z, dt, Z.sleigh);
+      case 'tree': return tree(z, dt, Z.tree);
+      case 'frost': return frostTick(z, dt, Z.frost);
+      case 'snatch': return snatch(z, dt, Z.snatch);
     }
     if (z.state === 'stun') return stun(z);
     return 0;
@@ -565,9 +588,126 @@ const Bosses = (() => {
     return 0;
   }
 
+  // ---------- chefes do Natal ----------
+  // Trenó Fantasma: sobe e fica rondando sobre a horda, soltando presentes-bomba no muro; derrubado, fica no chão um tempo
+  function sleigh(z, dt, P) {
+    const W = WX(), H = S.horde;
+    if (z.state === 'walk' || z.state === 'attack') { z.state = 'rise'; z.tt = 0; z.fly = true; z.dir = -1; }
+    switch (z.state) {
+      case 'rise': {
+        const f = Math.min(1, z.tt / P.rise);
+        z.lift = P.alt * f;
+        if (f >= 1) { z.state = 'fly'; z.tt = 0; z.bt = 0; z.taken = 0; z.fly = true; }
+        return 1;
+      }
+      case 'fly':
+        z.fly = true;
+        z.lift = P.alt + Math.sin(z.tt * 2.4) * 4;
+        z.x += z.dir * z.speed * dt;
+        if (z.x < W + P.near) { z.x = W + P.near; z.dir = 1; }
+        if (z.x > W + P.far && z.dir > 0) z.dir = -1;   // entra voando de longe e fica rondando entre near e far
+        z.bt = (z.bt || 0) + dt;
+        if (z.bt >= P.cd) {
+          z.bt = 0;
+          emit('boss', { k: 'sleighDrop', x: z.x, y: zy(z), ty: z.y, id: z.id });
+          if (!hitWall(z, P.bomb)) return -1;
+        }
+        if ((z.taken || 0) >= P.knock * z.maxHp || z.pinned > 0) crash(z);
+        return 1;
+      case 'fall': {
+        const f = Math.min(1, z.tt / P.fall);
+        z.lift = z.lift0 * (1 - f * f);
+        if (f >= 1) { z.lift = 0; z.state = 'down'; z.tt = 0; emit('boss', { k: 'sleighCrash', x: z.x, y: z.y, id: z.id }); }
+        return 1;
+      }
+      case 'down':
+        if (z.tt >= P.down) { z.state = 'rise'; z.tt = 0; z.fly = true; emit('boss', { k: 'sleighRise', x: z.x, y: zy(z), id: z.id }); }
+        return 1;
+    }
+    return 1;
+  }
+  function crash(z) {
+    z.fly = false; z.state = 'fall'; z.tt = 0; z.lift0 = z.lift; z.taken = 0; z.pinned = 0;
+    addLog('🛷 O Trenó Fantasma caiu! Ataque enquanto ele está no chão.', 'good');
+    if (typeof Season !== 'undefined') Season.count('xmTreno');
+    Codex.discover('sleigh_down');
+  }
+  // Pinheiro Vivo: anda até perto do muro, enraíza e fica arremessando enfeites-bomba
+  function tree(z, dt, P) {
+    const W = WX();
+    switch (z.state) {
+      case 'walk':
+        if (walkTo(z, dt, W + P.stop)) { z.state = 'root'; z.tt = 0; emit('boss', { k: 'treeRoot', x: z.x, y: z.y, id: z.id }); }
+        return 1;
+      case 'root':
+        if (z.tt >= P.root) { z.state = 'rooted'; z.tt = P.cd * 0.5; z.rooted = true; }
+        return 1;
+      case 'rooted':
+        if (!z.told && z.tt >= P.cd - 0.6) { z.told = true; emit('boss', { k: 'ornTell', x: z.x, y: zy(z), id: z.id }); }
+        if (z.tt < P.cd) return 1;
+        z.tt = 0; z.told = false; z.spits++;
+        emit('boss', { k: 'ornament', x: z.x - 4, y: zy(z) - 10, ty: z.y, id: z.id });
+        if (!hitWall(z, P.dmg)) return -1;
+        return 1;
+    }
+    return 0;
+  }
+  // Rainha do Gelo: luta como um chefe comum; a aura volta devagar
+  function frostTick(z, dt, P) {
+    if (z.aura == null) z.aura = 1;
+    z.aura = Math.min(1, z.aura + P.regen * dt);
+    return 0;
+  }
+  // multiplicador da cadência de guardas, torres e heróis enquanto houver Rainha do Gelo viva (a aura mais forte vale)
+  function frost() {
+    const H = S && S.horde;
+    if (!H || !H.active || !H.zs) return 1;
+    let a = 0, slow = 0;
+    for (const z of H.zs) if (!z.dead && ZTYPES[z.type].ai === 'frost') { const v = z.aura ?? 1; if (v > a) { a = v; slow = ZTYPES[z.type].frost.slow; } }
+    return 1 - slow * a;
+  }
+  // Saco do Krampus: corre até o muro, agarra um guarda e foge; se escapar, volta para pegar outro
+  function snatch(z, dt, P) {
+    const W = WX();
+    switch (z.state) {
+      case 'walk':
+        if (walkTo(z, dt, W + 8)) {
+          if (S.jobs.guarda < 1) { z.state = 'attack'; z.t = 0; return 0; }   // sem guarda no muro: bate como os outros
+          z.state = 'grab'; z.tt = 0; emit('boss', { k: 'grabTell', x: z.x, y: zy(z), id: z.id });
+        }
+        return 1;
+      case 'grab': {
+        if (z.tt < P.grab) return 1;
+        const pool = S.people.filter(n => !S.injured.some(w => w.n === n));
+        if (S.jobs.guarda < 1 || pool.length <= 1) { z.state = 'attack'; z.t = 0; return 0; }
+        z.carry = pool[Math.floor(Math.random() * pool.length)];
+        S.jobs.guarda--; S.horde.carried = (S.horde.carried || 0) + 1; fixJobs();
+        addLog(`💰 O Saco do Krampus agarrou ${z.carry} no muro! Derrube-o antes que ele saia da tela.`, 'bad');
+        emit('boss', { k: 'grab', x: z.x, y: zy(z), id: z.id, name: z.carry });
+        z.state = 'flee'; z.tt = 0;
+        return 1;
+      }
+      case 'flee':
+        z.x += z.speed * P.flee * dt;
+        if (z.x < WORLD.SPAWN_X + 20) return 1;
+        // escapou: o guarda vai para os feridos (achado depois, machucado) e o Krampus volta
+        if (z.carry) {
+          S.horde.carried = Math.max(0, (S.horde.carried || 0) - 1);
+          S.injured.push({ n: z.carry, t: HEAL_TIME });
+          addLog(`💰 O Saco do Krampus fugiu com ${z.carry}! Foi achado machucado: está nos feridos.`, 'bad');
+          emit('boss', { k: 'sackEscape', x: WORLD.SPAWN_X, y: zy(z), id: z.id, name: z.carry });
+          z.carry = null; z.escapes = (z.escapes || 0) + 1;
+        }
+        z.state = 'walk'; z.tt = 0;
+        return 1;
+    }
+    return 0;
+  }
+
   // poças de ácido no pé do muro (e as torres amarradas pelo Saci se soltando)
   function hordeTick(dt) {
     const H = S.horde;
+    for (const o of H.zs) if (!o.dead && o.fly && o.pinned > 0 && ZTYPES[o.type].ai === 'sleigh') { o.stun = 0; crash(o); emit('boss', { k: 'harpoonDown', x: o.x, y: zy(o), id: o.id }); }
     for (const o of H.zs) if (o.rising > 0) o.rising = Math.max(0, o.rising - dt);   // levantados pelo Necromante saindo da terra
     if (H.tied) for (const k in H.tied) if (H.tied[k] > 0 && (H.tied[k] -= dt) <= 0) emit('boss', { k: 'untie', slot: TOWERS[k].slot });
     if (!H.pools || !H.pools.length) return true;
@@ -604,6 +744,10 @@ const Bosses = (() => {
     if (Z.ai === 'raise' && z.state === 'raise') return `feitiços ${z.spits}/${Z.raise.count}`;
     if (Z.ai === 'illusion') return S.horde.zs.some(o => o.fake && !o.dead && o.real === z.id) ? 'QUAL É O VERDADEIRO?' : '';
     if (Z.ai === 'segments') { const n = segsOf(z); return n ? `segmentos ${n}/${Z.segments.n}` : 'CABEÇA EXPOSTA!'; }
+    if (Z.ai === 'sleigh') return z.state === 'down' ? 'NO CHÃO! ×1,5' : z.fly ? 'VOANDO: SÓ ARMAS DE LONGE' : '';
+    if (Z.ai === 'tree') return z.rooted ? 'ENRAIZADO · CHOQUE DE PERTO' : '';
+    if (Z.ai === 'frost') return `aura de frio ${Math.round((z.aura ?? 1) * 100)}%`;
+    if (Z.ai === 'snatch') return z.carry ? `LEVANDO ${z.carry.toUpperCase()}!` : z.escapes ? `fugiu com ${z.escapes}` : '';
     if (Z.ai === 'saci') return z.whirl ? 'NO REDEMOINHO' : z.state === 'trick' ? 'VAI APRONTAR!' : `travessuras ${z.pranks || 0}/${Z.saci.count}`;
     return '';
   }
@@ -611,12 +755,13 @@ const Bosses = (() => {
   function warn(z) {
     const Z = ZTYPES[z.type];
     return z.state === 'crouch' || z.state === 'curl' || z.state === 'fuse' || z.state === 'dig' ||
-      (Z.ai === 'howl' && z.told) || (Z.ai === 'artillery' && z.told) || (Z.ai === 'phantom' && z.ghost && (z.pt || 0) >= Z.phantom.fade - 0.6) || (Z.ai === 'saci' && z.state === 'trick') || (Z.ai === 'raise' && z.told);
+      (Z.ai === 'howl' && z.told) || (Z.ai === 'artillery' && z.told) || (Z.ai === 'phantom' && z.ghost && (z.pt || 0) >= Z.phantom.fade - 0.6) || (Z.ai === 'saci' && z.state === 'trick') || (Z.ai === 'raise' && z.told) ||
+      (Z.ai === 'tree' && z.told) || z.state === 'grab' || (Z.ai === 'snatch' && !!z.carry);
   }
 
   // ---------- offline ----------
   // Lista de zumbis de uma onda resolvida de uma vez: chefes ficam mais duros e a Matriarca traz crias
-  return { assign, spawned, guard, hurt, onDeath, tick, hordeTick, status, warn, the, ofThe, segsOf, poof, dark };
+  return { assign, spawned, guard, hurt, onDeath, tick, hordeTick, status, warn, the, ofThe, segsOf, poof, dark, frost };
 })();
 
 // ---------- conquistas dos chefes ----------

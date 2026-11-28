@@ -434,6 +434,90 @@ const WSkins = (() => {
       boomSnd: [['n', 'lowpass', 1600, 120, 0.8, 0.35, 0], ['t', 'sine', 80, 40, 0.6, 0.3, 0], ['t', 'sine', 523, 520, 1.2, 0.05, 0.05], ['t', 'sine', 622, 619, 1.2, 0.04, 0.05], ['t', 'sine', 784, 780, 1.2, 0.04, 0.05], ['n', 'highpass', 3000, 6000, 0.9, 0.04, 0.1]],
       fx: ['Tubo branco-acinzentado com uma corrente pendurada, uma alma azul brilhando na mira e a boca do cano em forma de rosto de fantasma', 'Um fantasma voando no lugar do foguete, com rastro branco, que se desfaz numa explosão de espíritos', 'Um sopro abre o disparo e o fantasma geme "uuuh" enquanto voa. Na explosão, um estrondo abafado e um acorde de coral fantasma que some devagar'] },
 
+    // ---------- evento de Natal (season: só na 🎄 Oficina do Noel, durante o evento, por 🍪 Biscoitos) ----------
+    { id: 'xm_bengala', season: 'natal', w: 'pistola', nome: 'Bengala Doce', tema: 'Natal · doces', rar: 'comum',
+      pal: { body: '#f4f0ec', bodyHi: '#ffffff', bodyLo: '#d8d0c8', metal: '#d02a2a', metalHi: '#ff5a5a', metalLo: '#8a1414', accent: '#2a8a3a', glow: '#ffffff' },
+      deco(P) { for (let y = 13; y <= 22; y++) { const x = 24 - Math.floor((y - 13) / 3); for (let i = 0; i < 6; i++) if ((x + i + y) % 4 < 2) P('#d02a2a', x + i, y, 1, 1); }
+        for (let x = 21; x <= 39; x += 6) for (let i = 0; i < 4; i++) P('#ffffff', x + i, 10 - i, 1, 1);
+        P('#2a8a3a', 17, 4, 2, 2); P('#2a8a3a', 20, 4, 2, 2); P('#1a6a2a', 19, 5, 1, 1); P('#2a8a3a', 18, 6, 1, 2); P('#2a8a3a', 20, 6, 1, 2); },
+      mini(R) { R('#ffffff', 6, -12, 1, 1); },
+      shot: { kind: 'tracer', cols: ['#ffffff', '#ff5a5a', '#d02a2a'], tracer: '255,90,90', flash: ['#ffffff', '#ff5a5a'], extra: { n: 8, sp: [20, 45], life: [0.5, 0.9], cols: ['#ff4a4a', '#ffffff', '#5ad86a', '#ffd84a'], spread: 0.7, g: 90 } },
+      snd: [['n', 'bandpass', 2500, 0, 0.04, 0.1, 0.02, 3], ['t', 'sine', 1568, 0, 0.12, 0.05, 0.04], ['t', 'sine', 2093, 0, 0.12, 0.04, 0.08]],
+      fx: ['Listrada de vermelho e branco como uma bengala de açúcar, com um lacinho verde atrás do ferrolho', 'Traçante vermelho que espalha confeitos coloridos', 'Um estalo crocante de açúcar e um tilintar'] },
+    { id: 'xm_rena', season: 'natal', w: 'espingarda', nome: 'Rena de Madeira', tema: 'Natal · trenó', rar: 'rara',
+      pal: { body: '#8a5a30', bodyHi: '#b07a44', bodyLo: '#5a3a1c', metal: '#3a3a40', metalHi: '#8a8a96', metalLo: '#222226', accent: '#d8a830', glow: '#ffe08a' },
+      deco(P, t) { const D = '#4a2e14'; P(D, 3, 10, 1, 1); P(D, 4, 11, 1, 1); P(D, 5, 10, 1, 1); P(D, 6, 11, 3, 2); P(D, 9, 12, 1, 1); P('#e03030', 10, 12, 1, 1);
+        P('#c82a2a', 37, 12, 1, 3); const s = Math.round(Math.sin(t * 6)); P('#e8c040', 38 + s, 15, 2, 2); P('#8a6a10', 38 + s, 17, 1, 1); P('#e8c040', 43 - s, 15, 2, 2); P('#8a6a10', 44 - s, 17, 1, 1); },
+      mini(R) { R('#e8c040', -2, -10, 1, 1); },
+      shot: { kind: 'pellets', cols: ['#fff4d0', '#ffd84a', '#c89a1a'], tracer: '255,216,74', flash: ['#ffffff', '#ffd84a'], extra: { n: 8, sp: [10, 30], life: [0.5, 1.0], cols: ['#ffd84a', '#fff4d0'], spread: 0.6, g: 20 } },
+      snd: [['n', 'highpass', 7000, 0, 0.25, 0.06, 0.03, 1], ['t', 'sine', 2637, 0, 0.15, 0.05, 0.04], ['t', 'sine', 3136, 0, 0.15, 0.04, 0.07], ['t', 'sine', 2637, 0, 0.15, 0.04, 0.11], ['t', 'sine', 3520, 0, 0.18, 0.03, 0.15]],
+      fx: ['Coronha entalhada com uma rena de nariz vermelho e dois sininhos dourados balançando presos à telha', 'Chumbo dourado que solta faíscas de purpurina', 'O estrondo seguido de sininhos de trenó'] },
+    { id: 'xm_quebranozes', season: 'natal', w: 'rifle', nome: 'Quebra-Nozes', tema: 'Natal · soldadinho', rar: 'epica',
+      pal: { body: '#c8202a', bodyHi: '#f04a4a', bodyLo: '#8a1018', metal: '#1a1a2a', metalHi: '#4a4a6a', metalLo: '#0e0e18', accent: '#f2cf62', glow: '#ffe9a0' },
+      deco(P) { P('#f2cf62', 1, 12, 14, 1); P('#f2cf62', 6, 10, 1, 1); P('#f2cf62', 11, 10, 1, 1);
+        P('#f2cf62', 20, 5, 17, 1); P('#f2cf62', 27, 3, 2, 2); P('#e03030', 20, 0, 2, 2); P('#ffffff', 21, 1, 1, 1);
+        for (let x = 32; x <= 44; x += 3) P('#f2cf62', x, 11, 1, 1); },
+      mini(R) { R('#f2cf62', 8, -11, 1, 1); },
+      shot: { kind: 'tracer', cols: ['#ffffff', '#f2cf62', '#c8202a'], len: 9, tracer: '242,207,98', flash: ['#ffffff', '#f2cf62'], extra: { n: 6, sp: [10, 30], life: [0.6, 1.0], cols: ['#8a5a30', '#6a4020', '#c8a070'], spread: 0.6, g: 120, s: 2 } },
+      snd: [['n', 'bandpass', 1200, 0, 0.03, 0.18, 0.06, 6], ['n', 'bandpass', 2400, 0, 0.02, 0.14, 0.08, 6], ['t', 'square', 300, 120, 0.06, 0.05, 0.06], ['n', 'bandpass', 900, 0, 0.05, 0.08, 0.12, 4]],
+      fx: ['Pintado como um soldadinho quebra-nozes: farda vermelha com galões e botões dourados, e a luneta preta como o chapéu alto com penacho', 'Traçante dourado que solta cascas de noz', 'O estampido com o "crac" de uma noz partindo'] },
+    { id: 'xm_piscapisca', season: 'natal', w: 'smg', nome: 'Pisca-Pisca', tema: 'Natal · luzes', rar: 'rara',
+      pal: { body: '#1e3a24', bodyHi: '#2e5a36', bodyLo: '#12241a', metal: '#22262a', metalHi: '#4a5056', metalLo: '#141618', accent: '#ff4040', glow: '#ffd84a' },
+      deco(P, t) { const C = ['#ff4040', '#5ad86a', '#ffd84a', '#5aa0ff'], k = Math.floor(t * 4);
+        for (let x = 14; x <= 50; x++) P('#2a4a2a', x, 6 + (Math.floor((x - 14) / 4) % 2), 1, 1);
+        for (let i = 0; i < 10; i++) { const x = 15 + i * 4, y = 7 + (i % 2); P(C[(i + k) % 4], x, y, 1, 2); } },
+      mini(R, t) { R(['#ff4040', '#5ad86a', '#ffd84a', '#5aa0ff'][Math.floor(t * 4) % 4], 6, -11, 1, 1); },
+      shot: { kind: 'tracer', cols: ['#ffffff', '#ffd84a', '#ff4040'], len: 5, tracer: '255,216,74', flash: ['#ffffff', '#5aff7a'], extra: { n: 4, sp: [20, 50], life: [0.3, 0.6], cols: ['#ff4040', '#5ad86a', '#ffd84a', '#5aa0ff'], spread: 0.4 } },
+      snd: [['n', 'bandpass', 3000, 0, 0.04, 0.18, 0, 2], ['t', 'square', 150, 70, 0.05, 0.1, 0], ['t', 'sine', 1760, 0, 0.06, 0.04, 0.03]],
+      fx: ['Verde-escura, enrolada num fio de pisca-pisca com as luzes correndo de uma ponta à outra', 'Rajada de traçantes que soltam faíscas de todas as cores', 'Cada tiro da rajada com um "plim" elétrico de lâmpada'] },
+    { id: 'xm_neve', season: 'natal', w: 'granadas', nome: 'Guerra de Bola de Neve', tema: 'Natal · inverno', rar: 'epica',
+      pal: { body: '#e8eef6', bodyHi: '#ffffff', bodyLo: '#b8c8dc', metal: '#4a6a9a', metalHi: '#8ab0e0', metalLo: '#2a3a5a', accent: '#c82a2a', glow: '#ffffff' },
+      deco(P, t) { P('#c82a2a', 34, 6, 3, 8); P('#ffffff', 35, 6, 1, 8); const s = Math.round(Math.sin(t * 3)); P('#c82a2a', 35 + s, 14, 2, 4); P('#ffffff', 35 + s, 16, 2, 1);
+        P('#ffffff', 38, 6, 20, 1); for (let x = 40; x <= 56; x += 4) P('#dfefff', x, 14, 1, 1 + (x % 8 === 0 ? 1 : 0));
+        for (const [x, y] of [[22, 9], [26, 12], [30, 8]]) P('#ffffff', x, y, 2, 2); },
+      mini(R) { R('#ffffff', 4, -13, 2, 1); },
+      shot: { kind: 'orb', cols: ['#ffffff', '#e8f4ff', '#a8c8e8'], trail: ['#ffffff', '#dfefff'], boom: 'neve' },
+      snd: [['n', 'bandpass', 600, 1800, 0.2, 0.1, 0, 1], ['n', 'bandpass', 1500, 0, 0.06, 0.12, 0.62, 2]],
+      boomSnd: [['t', 'sine', 90, 40, 0.4, 0.3, 0], ['n', 'lowpass', 1200, 200, 0.5, 0.25, 0], ['n', 'highpass', 5000, 0, 0.4, 0.08, 0.05], ['t', 'sine', 2637, 0, 0.3, 0.04, 0.1]],
+      fx: ['Tambor branco de neve com bolas de neve aparecendo, um cachecol vermelho e branco amarrado e pingentes de gelo embaixo do cano', 'A granada vira uma bola de neve que explode numa nuvem de flocos', 'Um "fuuu" de arremesso e, no impacto, o baque fofo da neve se espalhando'] },
+    { id: 'xm_lareira', season: 'natal', w: 'chamas', nome: 'Lareira', tema: 'Natal · em casa', rar: 'epica',
+      pal: { body: '#6a2a1a', bodyHi: '#8a3a24', bodyLo: '#4a1a10', metal: '#2a2420', metalHi: '#5a4a40', metalLo: '#1a1410', accent: '#a8442a', glow: '#ffb04a' },
+      deco(P, t) { for (let y = 6; y <= 19; y += 3) { P('#d8c8b0', 2, y, 8, 1); for (let x = (y % 2 ? 3 : 5); x < 10; x += 4) P('#d8c8b0', x, y + 1, 1, 2); }
+        P(`rgba(255,176,74,${0.6 + 0.4 * Math.sin(t * 7)})`, 4, 17, 4, 2); P('#ffe08a', 5 + (Math.floor(t * 5) % 2), 17, 1, 1);
+        P('#c82a2a', 40, 13, 2, 4); P('#c82a2a', 40, 16, 4, 2); P('#ffffff', 40, 13, 2, 1); P('#2a8a3a', 26, 8, 8, 1); P('#e03030', 28, 8, 1, 1); P('#ffd84a', 31, 8, 1, 1); },
+      mini(R) { R('#a8442a', -5, -11, 2, 2); },
+      shot: { kind: 'stream', n: 14, sp: [40, 75], life: [0.3, 0.7], cols: ['#fff4c0', '#ffb04a', '#ff6a1a', '#8a2a0a'], spread: 0.16, g: -18, wob: 4, flash: ['#ffffff', '#ffb04a'] },
+      snd: [['n', 'bandpass', 700, 1200, 0.6, 0.1, 0, 2], ...crackle(0, 6)],
+      fx: ['O tanque vira uma lareira de tijolinhos com brasas acesas, uma guirlanda no cano e uma meia de Natal pendurada', 'Chama alaranjada de lenha, cheia de fagulhas', 'O sopro do fogo com estalos de lenha queimando'] },
+    { id: 'xm_fogos', season: 'natal', w: 'bazuca', nome: 'Fogos da Virada', tema: 'Natal · Ano Novo', rar: 'lendaria',
+      pal: { body: '#1a1a3a', bodyHi: '#3a3a6a', bodyLo: '#0e0e22', metal: '#c8a040', metalHi: '#ffe08a', metalLo: '#8a6a20', accent: '#ff4a4a', glow: '#ffe08a' },
+      deco(P, t) { for (const [x, y, k] of [[8, 8, 0], [14, 11, 1], [26, 9, 2], [33, 7, 3], [40, 11, 4], [50, 8, 5], [56, 10, 6]]) P(Math.sin(t * 3 + k * 1.9) > 0.2 ? '#ffe08a' : '#6a6aa0', x, y, 1, 1);
+        P('#c8a040', 10, 6, 1, 8); P('#c8a040', 52, 6, 1, 8); P('#ff4a4a', 11, 6, 1, 8); P('#ff4a4a', 53, 6, 1, 8);
+        for (let i = 0; i < 3; i++) { const a = t * 9 + i * 2.1; P(['#ffe08a', '#ff4a4a', '#ffffff'][i], Math.round(-1 + Math.cos(a) * 2), Math.round(5 + Math.sin(a) * 2), 1, 1); } },
+      mini(R, t) { R(Math.sin(t * 6) > 0 ? '#ffe08a' : '#ff4a4a', 13, -15, 2, 1); },
+      shot: { kind: 'rocket', look: ['#ff4a4a', '#ffe08a', '#ffffff'], trail: ['#ffe08a', '#ffb04a', '#ff4a4a'], boom: 'fogos' }, baseSnd: 'none',
+      snd: [['t', 'sine', 120, 50, 0.2, 0.2, 0], ['n', 'highpass', 3000, 0, 0.3, 0.06, 0], ['t', 'sine', 900, 2600, 0.6, 0.05, 0.02]],
+      boomSnd: [['t', 'sine', 120, 40, 0.6, 0.3, 0], ['n', 'lowpass', 1400, 300, 0.5, 0.2, 0], ...crackle(0.25, 16)],
+      fx: ['Tubo azul-noite salpicado de estrelas que piscam, com faixas douradas e vermelhas e um estopim faiscando atrás', 'O foguete vira um fogo de artifício que estoura em estrelas vermelhas, douradas e verdes', 'O assobio do rojão subindo e, no estouro, o estrondo com uma chuva de estalinhos'] },
+    { id: 'xm_estrela', season: 'natal', w: 'revolver', nome: 'Estrela de Belém', tema: 'Natal · presépio', rar: 'lendaria',
+      pal: { body: '#f2e8c8', bodyHi: '#fffaf0', bodyLo: '#c8b890', metal: '#d8a830', metalHi: '#fff0a0', metalLo: '#8a6a18', accent: '#ffffff', glow: '#fff6c8' },
+      deco(P, t) { const a = 0.55 + 0.45 * Math.sin(t * 2); P(`rgba(255,246,200,${a})`, 54, 6, 1, 7); P(`rgba(255,246,200,${a})`, 51, 9, 7, 1); P('#ffffff', 53, 8, 3, 3); P('#fff6c8', 54, 9, 1, 1);
+        for (const [x, y] of [[22, 14], [20, 19]]) { P('#b08a20', x, y - 1, 1, 1); P('#b08a20', x - 1, y, 3, 1); P('#b08a20', x, y + 1, 1, 1); }
+        if (Math.sin(t * 3) > 0.7) P('#ffffff', 28, 7, 1, 1); },
+      mini(R, t) { R(Math.sin(t * 2) > 0 ? '#fff6c8' : '#d8a830', 6, -12, 1, 1); },
+      shot: { kind: 'tracer', cols: ['#ffffff', '#fff6c8', '#d8a830'], len: 8, tracer: '255,246,200', flash: ['#ffffff', '#fff6c8'], extra: { n: 10, sp: [4, 20], life: [0.7, 1.3], cols: ['#fff6c8', '#ffe08a', '#ffffff'], spread: 0.6, g: 10, drag: 0.96 } },
+      snd: [['t', 'sine', 1568, 0, 0.6, 0.06, 0.03], ['t', 'sine', 2349, 0, 0.6, 0.05, 0.06], ['t', 'sine', 3136, 0, 0.7, 0.04, 0.1], ['n', 'highpass', 7000, 0, 0.4, 0.03, 0.04]],
+      fx: ['Dourado com cabo de marfim, estrelinhas gravadas e uma estrela na ponta do cano que brilha devagar', 'Traçante de luz que deixa um rastro de estrelinhas caindo', 'Um sino claro e um brilho de coral junto do estampido'] },
+    { id: 'xm_visco', season: 'natal', w: 'besta', nome: 'Visco', tema: 'Natal · enfeite', rar: 'rara',
+      pal: { body: '#2a6a3a', bodyHi: '#3a8a4a', bodyLo: '#1a4424', metal: '#8a1a24', metalHi: '#c83a44', metalLo: '#5a0e14', accent: '#f4f0e0', glow: '#ffffff' },
+      deco(P) { P('#d02a2a', 14, 9, 1, 4); P('#d02a2a', 13, 13, 3, 1); P('#4aa85a', 10, 8, 3, 1); P('#4aa85a', 15, 7, 3, 1); P('#3a8a4a', 11, 7, 2, 1); P('#3a8a4a', 16, 6, 2, 1);
+        P('#f4f0e0', 13, 7, 1, 1); P('#f4f0e0', 14, 6, 1, 1); P('#f4f0e0', 15, 8, 1, 1);
+        P('#4aa85a', 49, 0, 2, 1); P('#4aa85a', 49, 20, 2, 1); P('#e03030', 48, 0, 1, 1); P('#e03030', 48, 20, 1, 1); },
+      mini(R) { R('#f4f0e0', 3, -10, 1, 1); },
+      shot: { kind: 'tracer', cols: ['#ffffff', '#8ad86a', '#2a8a3a'], len: 8, tracer: '138,216,106', extra: { n: 6, sp: [8, 24], life: [0.6, 1.1], cols: ['#4aa85a', '#2a8a3a', '#e03030', '#f4f0e0'], spread: 0.5, g: 40, wob: 6 } },
+      snd: [['t', 'triangle', 220, 180, 0.15, 0.06, 0], ['n', 'bandpass', 4000, 2000, 0.25, 0.05, 0.03, 2]],
+      fx: ['Verde com braços vermelhos e um raminho de visco de frutinhas brancas amarrado com fita nas pontas', 'O virote solta folhinhas verdes e bolinhas vermelhas pelo caminho', 'O estalo da corda e um farfalhar de folhas'] },
+
     // ===== armas novas (2.03.000) · leva 1 =====
 
     // ---------- Revólver ----------
@@ -1014,7 +1098,7 @@ const WSkins = (() => {
     if (!el || !k) return;
     const s = SEASONS[k], coin = Season.coin(), O = typeof OSkins !== 'undefined' ? OSkins : null;
     const weps = DEFS.filter(d => d.season === k).sort((a, b) => RORD.indexOf(a.rar) - RORD.indexOf(b.rar));
-    const outs = O ? Object.values(O.CATS).flat().filter(d => d.season === k).sort((a, b) => (a.cat === b.cat ? 0 : a.cat === 'lider' ? -1 : 1) || RORD.indexOf(a.rar) - RORD.indexOf(b.rar)) : [];
+    const outs = O ? Object.values(O.CATS).flat().filter(d => d.season === k && !d.reward).sort((a, b) => (a.cat === b.cat ? 0 : a.cat === 'lider' ? -1 : 1) || RORD.indexOf(a.rar) - RORD.indexOf(b.rar)) : [];
     const goals = Season.goalsHtml();
     const key = JSON.stringify([k, coin, M().own, M().eq, O && S.meta.osk, goals]);
     if (key !== seasonSig || !el.querySelector('.wsk-list')) {

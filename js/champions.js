@@ -25,7 +25,9 @@ const CHAMP_NEAR_WALL = 70;              // "perto do muro": até essa distânci
 const BOX = { up2: 0.20, up3: 0.10, frags: 6, pity: 10, caps: 8, capsBy: [0, 5, 17, 17] };
 // Limite de caixas guardadas: com BOX_MAX na fila, as caixas comuns que chegarem viram 🏷️ Tampinhas na hora
 // (BOX_OVER, por tipo). As caixas garantidas (Aurora, evacuação) e as resgatadas no Diário (extra.keep) sempre entram.
-const BOX_MAX = 20, BOX_OVER = { chefe: 8, airdrop: 17, diario: 17, abobora: 17 };
+const BOX_MAX = 20, BOX_OVER = { chefe: 8, airdrop: 17, diario: 17, abobora: 17, natal: 17 };
+// caixas de evento: tipo → evento (a de Halloween e o Presente de Natal)
+const EVENT_BOX = { abobora: 'halloween', natal: 'natal' };
 // Loja: fragmento escolhido (conteúdo garantido, sem sorte) e pacote de Tampinhas
 // (os preços em cash ficam no SHOP, em config.js)
 const FRAG_COST = SHOP.fragmento.cost, FRAG_DAY = 1, CAPS_PACK = 15;
@@ -133,6 +135,34 @@ const CHAMPS = {
       p2: { id: 'grave', nome: 'Cova funda', icon: '🪦', v: [0.1, 0.2, 0.3], fx: v => `zumbis abatidos perto do muro rendem ${champPct(v)} a mais de sucata` },
       act: { nome: 'Cova rasa', icon: '⚰️', cd: [26, 22, 18], v: [0.10, 0.15, 0.20], fx: v => `o zumbi comum mais resistente afunda no chão e some (num chefe: ${champPct(v)} da vida)` },
       sup: { nome: 'Descanse em paz', icon: '🪦', v: [4, 6, 8], fx: v => `enterra os zumbis comuns perto do muro (chefes perdem 25% da vida) e lápides seguram os próximos por ${v}s` },
+    },
+  },
+  // ---------- heróis do evento de Natal (season): os fragmentos só saem do 🎁 Presente de Natal ----------
+  noel: {
+    nome: 'Seu Noel, o do shopping', icon: '🎅', color: '235,70,70', season: 'natal',
+    desc: 'Foi Papai Noel de shopping por 20 anos. A barba é de verdade e o saco de presentes agora vem cheio de coisa útil.',
+    look: { skin: [232, 186, 152], hair: [240, 240, 240], beard: [246, 246, 246], mustache: [250, 250, 250], shirt: [200, 30, 36], pants: [200, 30, 36], belt: [20, 20, 20], boots: [20, 20, 20],
+      head: (R, dy, o, hx) => { const V = [200, 30, 36], W = [246, 246, 246]; R(V, hx, -19 + dy, 5, 2); R(V, hx + 2, -20 + dy, 3, 1); R(V, hx + 4, -21 + dy, 2, 1); R(W, hx - 1, -17 + dy, 7, 1); R(W, hx + 5, -22 + dy, 2, 2); },
+      front: (R, dy) => { R([150, 112, 64], -7, -14 + dy, 4, 7); R([120, 88, 48], -7, -14 + dy, 4, 1); R([200, 40, 40], -6, -15 + dy, 2, 1); } },   // saco de presentes nas costas
+    atk: { cd: 1.2, dmg: 0.9, fx: 'gift' },
+    skills: {
+      p1: { id: 'noelLoot', nome: 'Lista dos bons meninos', icon: '📜', v: [0.05, 0.10, 0.15], fx: v => `zumbis abatidos rendem ${champPct(v)} a mais de sucata` },
+      p2: { id: 'noelScrap', nome: 'Oficina dos duendes', icon: '🔨', v: [0.05, 0.10, 0.15], fx: v => `coletores produzem ${champPct(v)} a mais de sucata` },
+      act: { nome: 'Saco de Presentes', icon: '🎁', cd: [30, 26, 22], v: [20, 30, 40], fx: v => `presentes caem no abrigo: ${v} de munição e ${v * 2} de sucata (cresce com a onda)` },
+      sup: { nome: 'Noite Feliz', icon: '💤', v: [7, 9, 11], fx: v => `uma canção de ninar adormece a horda inteira por ${v}s (chefes, metade do tempo)` },
+    },
+  },
+  rosa: {
+    nome: 'Dona Rosa do Panetone', icon: '🍞', color: '240,180,90', season: 'natal',
+    desc: 'A vizinha que faz panetone para a rua inteira. Diz que ninguém luta de barriga vazia, nem os vivos nem os mortos.',
+    look: { skin: [214, 164, 126], hair: [196, 196, 202], bun: true, glasses: true, shirt: [176, 60, 80], pants: [140, 50, 66], apron: true,
+      front: (R, dy) => { R([214, 176, 120], 2, -9 + dy, 6, 1); R([150, 110, 64], 1, -9 + dy, 1, 1); R([150, 110, 64], 8, -9 + dy, 1, 1); } },   // rolo de massa
+    atk: { cd: 1.1, dmg: 0.8, fx: 'cup' },
+    skills: {
+      p1: { id: 'ceia', nome: 'Receita de família', icon: '🥖', v: [0.05, 0.10, 0.15], fx: v => `forrageiros produzem ${champPct(v)} a mais de comida` },
+      p2: { id: 'heal', nome: 'Canja da vovó', icon: '🍲', v: [0.2, 0.4, 0.6], fx: v => `feridos se recuperam ${champPct(v)} mais rápido` },
+      act: { nome: 'Ceia Farta', icon: '🍽️', cd: [30, 26, 22], v: [0.08, 0.12, 0.16], fx: v => `repara ${champPct(v)} do muro e cura na hora até ${Math.round(v * 25)} ferido(s)` },
+      sup: { nome: 'Panetone Gigante', icon: '🍞', v: [0.20, 0.25, 0.30], fx: v => `um panetone gigante rola pela faixa mais cheia da pista e esmaga os zumbis comuns dela; chefes perdem ${champPct(v)} da vida` },
     },
   },
 };
@@ -279,6 +309,15 @@ const Champions = (() => {
       const z = zs.reduce((a, b) => (b.x < a.x ? b : a)), group = [z, ...nearestTo(z, zs, 12, 35)];
       for (const o of group) o.stun = Math.max(o.stun || 0, v * (isBoss(o) ? 0.5 : 1));
       emit('prayer', { x: group.reduce((a, o) => a + o.x, 0) / group.length, y: z.y, ids: group.map(o => o.id), dur: v });
+    } else if (k === 'noel') {   // Saco de Presentes: munição e sucata para o abrigo (cresce com a onda)
+      const g = 1 + S.horde.n / 10, am = Math.round(v * g), sc = Math.round(v * 2 * g);
+      S.res.municao += am; S.res.sucata += sc;
+      emit('xmGifts', { am, sc });
+    } else if (k === 'rosa') {   // Ceia Farta: repara parte do muro e cura feridos na hora
+      const before = S.wallHp; S.wallHp = Math.min(maxWall(), S.wallHp + maxWall() * v);
+      const n = Math.min(S.injured.length, Math.round(v * 25));
+      for (let i = 0; i < n; i++) S.injured[i].t = 0;
+      emit('xmFeast', { wall: Math.round(S.wallHp - before), heal: n });
     } else if (k === 'sebastiao') {   // Cova rasa: abre uma cova e o comum mais resistente afunda nela (num chefe, tira uma parte da vida)
       const commons = zs.filter(o => !isBoss(o)), z = commons.length ? strongest(commons) : strongest(zs);
       if (isBoss(z)) { emit('grave', { x: z.x, y: z.y, boss: true }); smite(z, v); }
@@ -325,6 +364,14 @@ const Champions = (() => {
     } else if (k === 'zica') {   // Fecha o corpo: o muro não recebe dano por v segundos (wallDamage, em combat.js)
       S.horde.shield = v; S.horde.shieldMax = v;
       emit('shieldUp', { dur: v });
+    } else if (k === 'noel') {   // Noite Feliz: a horda inteira dorme (chefes, metade do tempo)
+      for (const z of zs) { const d = v * (isBoss(z) ? 0.5 : 1); z.stun = Math.max(z.stun || 0, d); z.sleep = Math.max(z.sleep || 0, d); }
+      emit('xmSleep', { dur: v });
+    } else if (k === 'rosa') {   // Panetone Gigante: rola pela faixa mais cheia da pista, do muro até o fim do campo
+      let best = 176, most = -1;
+      for (let y = WORLD.LANE_MIN + 6; y <= WORLD.LANE_MAX - 6; y += 4) { const n = zs.filter(z => Math.abs(z.y - y) <= 6).length; if (n > most) { most = n; best = y; } }
+      S.horde.panettone = { x: WORLD.WALL_X + 6, y: best, v, hit: [] };
+      emit('xmPanettone', {});
     } else if (k === 'sebastiao') {   // Descanse em paz: enterra os comuns perto do muro; lápides seguram os próximos
       for (const z of zs) if (nearWall(z) && !isBoss(z)) bury(z, Math.random() * 0.35);
       for (const z of zs) if (isBoss(z)) smite(z, 0.25);
@@ -347,6 +394,18 @@ const Champions = (() => {
     }
     if (H.solo > 0) H.solo = Math.max(0, H.solo - dt);
     if (H.shield > 0) H.shield = Math.max(0, H.shield - dt);   // Fecha o corpo (Dona Zica)
+    for (const z of H.zs) if (z.sleep > 0) z.sleep = Math.max(0, z.sleep - dt);   // Noite Feliz (Seu Noel)
+    // Panetone Gigante (Dona Rosa): rola pela faixa e esmaga os comuns dela; chefes perdem uma parte da vida (uma vez cada)
+    if (H.panettone) {
+      const P = H.panettone;
+      P.x += 260 * dt;
+      for (const z of H.zs) {
+        if (z.dead || Math.abs(z.y - P.y) > 6 || z.x > P.x + 6 || P.hit.includes(z.id)) continue;
+        P.hit.push(z.id);
+        tagged('sup', smite)(z, P.v);
+      }
+      if (P.x > WORLD.W + 30) H.panettone = null;
+    }
     // zumbis afundando numa cova (Sebastião): quando somem no chão, morrem sem se despedaçar
     for (const z of H.zs) if (!z.dead && z.sink != null) { z.sink += dt; if (z.sink >= SINK_TIME) { z.buried = true; tagged('act', killZombie)(z, 'hero'); } }
     // lápides (Sebastião): quem chega perto do muro fica preso enquanto elas durarem (chefes não)
@@ -386,7 +445,7 @@ const Champions = (() => {
     // durante um evento com heróis próprios, o chefe deixa a caixa do evento (🎃 Caixa de Abóbora) no lugar da comum
     const evK = typeof Season !== 'undefined' ? Season.current() : null;
     if (Z.boss && S.horde.active) {
-      if (evK && eventHeroes(evK).length) addBox('abobora', `${Bosses.the(z.type)} deixou uma 🎃 Caixa de Abóbora`, { x: z.x, y: zy(z) }, { season: evK });
+      if (evK && eventHeroes(evK).length) { const B = SEASONS[evK].box; addBox(B.kind, `${Bosses.the(z.type)} deixou ${B.kind === 'natal' ? 'um' : 'uma'} ${B.nome}`, { x: z.x, y: zy(z) }, { season: evK }); }
       else addBox('chefe', `${Bosses.the(z.type)} deixou uma caixa de herói`, { x: z.x, y: zy(z) });
     }
     if (!k || !S.horde.active) return;
@@ -463,7 +522,7 @@ const Champions = (() => {
       return false;
     }
     boxes().push({ k: kind, w, s: newSeed(), ...(extra || {}) });
-    addLog(`${kind === 'abobora' ? '🎃' : '📦'} ${why} (Nv. ${w})! Clique na caixa em cima do abrigo para abrir.`, 'good');
+    addLog(`${EVENT_BOX[kind] ? SEASONS[EVENT_BOX[kind]].box.icon : '📦'} ${why} (Nv. ${w})! Clique na caixa em cima do abrigo para abrir.`, 'good');
     emit('box', { kind, ...(at || {}) });
     return true;
   }
@@ -483,7 +542,7 @@ const Champions = (() => {
   function rollBox(box) {
     box = normBox(box);
     const kind = box.k, rng = seededRng(box.s), pickR = a => pickOf(a, rng);
-    if (kind === 'abobora') return rollEventBox(box, rng, pickR);
+    if (EVENT_BOX[kind]) return rollEventBox(box, rng, pickR);
     const c = C(), all = missing(), miss = all.filter(k => !isReady(k));   // miss: quem ainda precisa de fragmentos
     let stars = 1;
     if (kind === 'presente' && all.length) stars = 3;
@@ -521,14 +580,14 @@ const Champions = (() => {
   // Sempre ★★: 2 ou 3 fragmentos dos heróis do evento (a única fonte deles), moeda do evento e, às vezes, uma skin do evento.
   // Com sorte (BOX.up3), ★★★: um herói do evento completo.
   function rollEventBox(box, rng, pickR) {
-    const s = box.season || 'halloween', heroes = eventHeroes(s), c = C();
+    const s = box.season || EVENT_BOX[box.k] || 'halloween', heroes = eventHeroes(s), c = C();
     const need = heroes.filter(k => !c.owned[k] && !isReady(k)), w = Math.max(1, box.w || 1);
-    const r = { kind: 'abobora', season: s, w: box.w, stars: 2, frags: {}, hero: null, res: {}, samples: {}, caps: BOX.capsBy[2] || 0, coin: 15 + Math.floor(rng() * 16), skin: null };
+    const r = { kind: box.k, season: s, w: box.w, stars: 2, frags: {}, hero: null, res: {}, samples: {}, caps: BOX.capsBy[2] || 0, coin: 15 + Math.floor(rng() * 16), skin: null };
     if (need.length && rng() < BOX.up3) { r.stars = 3; r.hero = pickR(need); return r; }
     const n = 2 + (rng() < 0.5 ? 1 : 0);
     for (let i = 0; i < n; i++) { const k = pickR(need.length ? need : heroes); r.frags[k] = (r.frags[k] || 0) + 1; }
     if (rng() < 0.12) {   // às vezes, uma skin do evento que você ainda não tem
-      const skins = [...WSkins.DEFS.filter(d => d.season === s && !WSkins.owned(d.id)).map(d => d.id), ...Object.values(OSkins.CATS).flat().filter(d => d.season === s && !OSkins.owned(d.id)).map(d => d.id)];
+      const skins = [...WSkins.DEFS.filter(d => d.season === s && !WSkins.owned(d.id)).map(d => d.id), ...Object.values(OSkins.CATS).flat().filter(d => d.season === s && !d.reward && !OSkins.owned(d.id)).map(d => d.id)];
       if (skins.length) r.skin = pickR(skins);
     }
     r.res.sucata = Math.round(40 * w);
@@ -552,7 +611,8 @@ const Champions = (() => {
       return out;
     }
     // caixa do evento: moeda do evento (fora do evento, vira Tampinhas) e a skin sorteada; não mexe na garantia das caixas comuns
-    if (r.kind === 'abobora') {
+    if (EVENT_BOX[r.kind]) {
+      if (r.kind === 'natal' && typeof Season !== 'undefined') Season.count('xmGift');   // conquista: presentes abertos
       if (r.coin) {
         if (typeof Season !== 'undefined' && Season.current() === r.season) { S.meta.season.coin = (S.meta.season.coin || 0) + r.coin; out.coin = r.coin; }
         else { const v = Math.max(1, Math.floor(r.coin / SEASON_CAPS)); c.caps += v; out.caps += v; }
@@ -564,7 +624,7 @@ const Champions = (() => {
       }
     }
     const miss = missing().filter(k => !isReady(k));
-    if (r.kind !== 'abobora') c.pity = Object.keys(r.frags).some(k => miss.includes(k)) ? 0 : c.pity + 1;
+    if (!EVENT_BOX[r.kind]) c.pity = Object.keys(r.frags).some(k => miss.includes(k)) ? 0 : c.pity + 1;
     const toCaps = (k, n) => { const caps = n * BOX.caps; c.caps += caps; out.caps += caps; out.items.push({ k, n, caps }); };
     for (const [k, n] of Object.entries(r.frags)) {
       const before = c.frags[k] || 0;
@@ -595,7 +655,7 @@ const Champions = (() => {
       ? `${CHAMPS[r.hero].icon} ${CHAMPS[r.hero].nome} repetido, virou +${out.dupHero} 🏷️, e +${r.caps} 🏷️`
       : `herói completo, ${CHAMPS[r.hero].icon} ${CHAMPS[r.hero].nome}!${r.caps ? ` E +${r.caps} 🏷️` : ''}`);
     // o registro só aparece quando a caixa abre (para não estragar a surpresa)
-    const log = () => addLog(`${r.kind === 'abobora' ? '🎃 Caixa de Abóbora' : '📦 Caixa'} ${'★'.repeat(r.stars)} (Nv. ${r.w}): ${r.hero ? heroTxt : parts.join(', ')}`, r.stars > 1 ? 'good' : '');
+    const log = () => addLog(`${EVENT_BOX[r.kind] ? BOX_NAME[r.kind] : '📦 Caixa'} ${'★'.repeat(r.stars)} (Nv. ${r.w}): ${r.hero ? heroTxt : parts.join(', ')}`, r.stars > 1 ? 'good' : '');
     if (silent) { log(); readyList().forEach(k => summon(k, true)); if (after) after(); }   // bot e testes: invoca direto
     else showBox(r, out, log, after);
     return r;
@@ -704,8 +764,8 @@ const Champions = (() => {
   // tem BOX_TRIES cliques: cada um sacode a caixa e é uma tentativa de subir uma estrela. Depois ela abre.
   const BOX_TRIES = 2;
   const BOX_COLOR = ['', '#e8e8e8', '#8fc8ff', '#ffd84a'];
-  const BOX_NAME = { chefe: '📦 Caixa de herói', airdrop: '🪂 Caixa do airdrop', presente: '🎁 Caixa misteriosa', diario: '📅 Caixa do Diário', abobora: '🎃 Caixa de Abóbora', resgate: '🚁 Caixa do resgate', aurora: '📻 Caixa da Aurora' };
-  const BOX_INTRO = { chefe: 'O chefe deixou isto para trás...', airdrop: 'A carga rara do airdrop...', presente: 'A equipe Aurora mandou isto no helicóptero...', diario: 'O prêmio do 7º dia...', abobora: 'Uma abóbora entalhada, quente por dentro...', resgate: 'Suprimentos da equipe Aurora, pela cidade concluída...', aurora: 'O rádio chiou: "…aguentem firme… mandamos uma ajuda…"' };
+  const BOX_NAME = { chefe: '📦 Caixa de herói', airdrop: '🪂 Caixa do airdrop', presente: '🎁 Caixa misteriosa', diario: '📅 Caixa do Diário', abobora: '🎃 Caixa de Abóbora', natal: '🎁 Presente de Natal', resgate: '🚁 Caixa do resgate', aurora: '📻 Caixa da Aurora' };
+  const BOX_INTRO = { chefe: 'O chefe deixou isto para trás...', airdrop: 'A carga rara do airdrop...', presente: 'A equipe Aurora mandou isto no helicóptero...', diario: 'O prêmio do 7º dia...', abobora: 'Uma abóbora entalhada, quente por dentro...', natal: 'Embrulhado com capricho, com um bilhete: "Para o abrigo, com carinho"...', resgate: 'Suprimentos da equipe Aurora, pela cidade concluída...', aurora: 'O rádio chiou: "…aguentem firme… mandamos uma ajuda…"' };
   // em qual clique cada estrela sobe: ★ nunca sobe, ★★★ sobe nos dois, ★★ sobe no 1º ou no 2º
   function boxPath(stars) {
     if (stars >= 3) return [true, true];
@@ -1211,7 +1271,7 @@ const Champions = (() => {
   function placeFloat(el) {
     const cv = $('scene');
     if (!cv || !cv.offsetWidth || typeof WORLD === 'undefined') return;
-    const x = cv.offsetLeft + FLOAT_AT.x / WORLD.W * cv.offsetWidth, y = cv.offsetTop + FLOAT_AT.y / WORLD.H * cv.offsetHeight;
+    const f = Scene.frac(FLOAT_AT.x, FLOAT_AT.y), x = cv.offsetLeft + f.fx * cv.offsetWidth, y = cv.offsetTop + f.fy * cv.offsetHeight;
     const key = `${x | 0},${y | 0}`;
     if (key === psig) return;
     psig = key;

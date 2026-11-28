@@ -8,6 +8,9 @@ const Scene = (() => {
   const LEADER = { x: 52, y: 99 };
 
   let cv, ctx, scale = 1, time = 0, night = 0;
+  // EX: cenário extra à esquerda (em pixels do mundo) quando a área é mais larga que 480×200; o mundo do jogo continua de 0 a W
+  let EX = 0;
+  const worldT = () => ctx.setTransform(scale, 0, 0, scale, EX * scale, 0);
   let shake = 0, redFlash = 0, wallJolt = 0, leaderMuzzle = 0, champMuzzle = 0;
   const towerMuzzle = [0, 0, 0];
   const parts = [], decals = [], tracers = [], texts = [], corpses = [], people = [], lights = [];
@@ -58,6 +61,18 @@ const Scene = (() => {
     const cracks = Array.from({ length: 25 }, () => ({ x: r() * W, y: 160 + r() * 34, w: 2 + r() * 8 }));
     const horde = Array.from({ length: 45 }, () => ({ x: 200 + r() * 300, y: GY - r() * 3, s: 0.5 + r() * 0.4, sp: 2 + r() * 3, ph: r() * 6 }));
     const fog = Array.from({ length: 6 }, () => ({ x: r() * W, y: 162 + r() * 30, w: 60 + r() * 80, sp: 3 + r() * 4 }));
+    // à esquerda do abrigo (só aparece em telas largas): mais prédios e estrelas, com outra semente para não mexer nos de sempre
+    const l = seeded(23);
+    for (let x = -12; x > -700;) {
+      const w = 18 + l() * 30, h = 40 + l() * 55; x -= w + l() * 4;
+      far.unshift({ x, w, h, jag: [l() * 8, l() * 10, l() * 6, l() * 10] });
+    }
+    for (let x = -4; x > -700;) {
+      const w = 16 + l() * 26, h = 22 + l() * 40, win = []; x -= w + 3 + l() * 12;
+      for (let wy = 8; wy < h - 4; wy += 7) for (let wx = 3; wx < w - 4; wx += 6) if (l() < 0.55) win.push({ x: wx, y: wy, lit: l() < 0.15, f: l() * 10 });
+      near.unshift({ x, w, h, win, jag: [l() * 6, l() * 12, l() * 4, l() * 9] });
+    }
+    for (let i = 0; i < 100; i++) stars.push({ x: -700 + l() * 700, y: l() * 95, tw: l() * 6 });
     return { far, near, stars, cracks, horde, fog };
   })();
 
@@ -422,6 +437,15 @@ const Scene = (() => {
     breu:       { skin: [18, 16, 22], hair: [14, 12, 18], bald: true, shirt: [16, 14, 20], pants: [16, 14, 20], eye: [255, 250, 220], mouth: false, torn: false, oneArm: false, boots: [12, 10, 14] },
     saci:       { skin: [86, 56, 40], shirt: [86, 56, 40], pants: [190, 40, 40], eye: [250, 250, 240], rig: drawSaci },
     dama:       { skin: [232, 222, 214], hair: [22, 20, 26], longHair: true, bald: false, shirt: [238, 238, 246], pants: [238, 238, 246], eye: [40, 40, 70], mouth: false, torn: false, oneArm: false, boots: [238, 238, 246] },
+    // chefes do evento de Natal
+    boneco:     { skin: [236, 240, 248], shirt: [236, 240, 248], pants: [236, 240, 248], eye: [20, 20, 24], rig: drawBoneco },
+    rena:       { skin: [140, 96, 58], shirt: [140, 96, 58], pants: [96, 64, 38], eye: [20, 16, 14], rig: drawRena },
+    krampus:    { skin: [70, 48, 42], hair: [40, 28, 24], bald: false, shirt: [52, 36, 30], pants: [40, 30, 26], eye: [255, 200, 40], boots: [30, 24, 20], mouth: false },
+    treno:      { skin: [180, 240, 255], shirt: [180, 240, 255], pants: [180, 240, 255], eye: [255, 255, 255], rig: drawTreno, alpha: 0.88 },
+    pinheiro:   { skin: [44, 110, 60], shirt: [44, 110, 60], pants: [96, 64, 36], eye: [255, 220, 60], rig: drawPinheiro },
+    rainha:     { skin: [200, 226, 240], hair: [230, 245, 255], longHair: true, bald: false, shirt: [120, 180, 230], pants: [90, 150, 210], eye: [140, 220, 255], boots: [200, 230, 255], mouth: false, torn: false, oneArm: false },
+    saco:       { skin: [86, 74, 66], hair: [40, 30, 26], bald: true, shirt: [60, 44, 36], pants: [44, 34, 28], eye: [255, 90, 40], boots: [30, 24, 20], mouth: false, oneArm: false },
+    noelmau:    { skin: [196, 176, 150], hair: [170, 166, 156], bald: false, beard: [190, 186, 176], shirt: [150, 30, 34], pants: [120, 28, 30], eye: [255, 50, 40], belt: [20, 20, 20], boots: [20, 20, 20], mask: null, helmet: false },
     lobisomem:  { skin: [104, 74, 50], hair: [84, 58, 38], longHair: true, bald: false, shirt: [72, 52, 90], pants: [56, 60, 74], eye: [255, 204, 48], torn: true, mouth: false },
     gigante:    { skin: [128, 108, 160], shirt: [70, 54, 96], pants: [52, 42, 70], eye: [220, 150, 255], spores: true },
     chefao:     { shirt: [44, 44, 48], pants: [52, 42, 32], helmet: true, mask: [150, 20, 20], eye: [20, 20, 20], bald: false },
@@ -487,6 +511,45 @@ const Scene = (() => {
       R([96, 98, 108], 5, -16 + dy, 2, 12); R([140, 144, 156], 5, -16 + dy, 1, 12); R([200, 40, 40], 6, -11 + dy, 1, 2);   // escudo
     },
     broto(R, dy) { R([170, 100, 200], -4, -12 + dy, 2, 2); R([180, 50, 60], -2, -18 + dy, 5, 1); },
+    // Krampus: chifres curvos, língua comprida, correntes, um saco nas costas e cascos
+    krampus(R, dy, o, z) {
+      const hx = -2 + (o.lean || 0), H = [220, 210, 180], F = [40, 28, 24];
+      R(F, -3, -12 + dy, 6, 2); R(F, -4, -9 + dy, 1, 3); R(F, 3, -8 + dy, 1, 2);                          // pelo
+      R(H, hx - 1, -19 + dy, 1, 2); R(H, hx - 2, -21 + dy, 1, 2); R(H, hx - 3, -23 + dy, 1, 2); R(H, hx - 2, -24 + dy, 1, 1);   // chifre de trás
+      R(H, hx + 4, -19 + dy, 1, 2); R(H, hx + 5, -21 + dy, 1, 2); R(H, hx + 4, -23 + dy, 1, 2); R(H, hx + 5, -24 + dy, 1, 1);   // chifre da frente
+      R([200, 40, 50], hx + 4, -12 + dy, 1, 4); R([240, 90, 100], hx + 4, -9 + dy, 1, 1);                 // língua
+      const C = Math.floor(time * 6 + (z.id || 0)) % 2 ? [150, 150, 160] : [110, 110, 120];
+      for (let i = 0; i < 5; i++) R(i % 2 ? C : [90, 90, 98], -3 + i, -11 + dy + i, 1, 1);                  // corrente
+      R([150, 112, 64], -8, -15 + dy, 4, 8); R([120, 88, 48], -8, -15 + dy, 4, 1); R([90, 64, 34], -7, -16 + dy, 2, 1);   // saco
+      R([24, 18, 14], -2, -1, 2, 1); R([24, 18, 14], 1, -1, 2, 1);                                         // cascos
+    },
+    // Rainha do Gelo: vestido longo, capa, coroa de gelo e o cetro de cristal
+    rainha(R, dy, o, z) {
+      const hx = -2 + (o.lean || 0), C = [220, 245, 255], I = [150, 210, 245];
+      R(o.shirt, -3, -11 + dy, 6, 10); R(shade(o.shirt, 0.8), -4, -2, 8, 1); R(C, -3, -11 + dy, 6, 1);       // vestido
+      R([200, 230, 255], -5, -12 + dy, 2, 11); R(I, -5, -2, 2, 1);                                            // capa
+      R(C, hx, -19 + dy, 5, 1); R(C, hx, -21 + dy, 1, 2); R(C, hx + 2, -22 + dy, 1, 3); R(C, hx + 4, -21 + dy, 1, 2);   // coroa
+      R([255, 255, 255], hx + 2, -22 + dy, 1, 1);
+      R([200, 240, 255], 6, -16 + dy, 1, 15); R([255, 255, 255], 5, -18 + dy, 3, 2); R(I, 6, -19 + dy, 1, 1);  // cetro
+    },
+    // Saco do Krampus: criatura corcunda com chifrinhos e um saco enorme nas costas (que se mexe quando leva alguém)
+    saco(R, dy, o, z) {
+      const hx = -2 + (o.lean || 0), H = [200, 190, 160], full = !!(z && z.carry), w = full ? Math.round(Math.sin(time * 14)) : 0;
+      R(H, hx, -18 + dy, 1, 2); R(H, hx - 1, -19 + dy, 1, 1); R(H, hx + 4, -18 + dy, 1, 2); R(H, hx + 5, -19 + dy, 1, 1);   // chifrinhos
+      const S0 = [150, 112, 64], SD = [112, 82, 44];
+      if (full) { R(S0, -12 + w, -20 + dy, 9, 14); R(SD, -12 + w, -20 + dy, 9, 1); R([40, 34, 30], -11 + w, -22 + dy, 2, 2); R([40, 34, 30], -7 - w, -22 + dy, 2, 2); }   // saco cheio: pés para fora
+      else { R(S0, -10, -16 + dy, 6, 9); R(SD, -10, -16 + dy, 6, 1); R(SD, -8, -17 + dy, 2, 1); }
+      R([120, 120, 128], -3, -9 + dy, 6, 1);                                                                     // corrente na cintura
+    },
+    // Noel Corrompido: gorro rasgado, barba suja, cinto de cartucheira e o trenó virado como escudo
+    noelmau(R, dy, o) {
+      const hx = -2 + (o.lean || 0), V = [150, 30, 34], W = [200, 196, 186];
+      R(V, hx, -19 + dy, 5, 2); R(V, hx + 2, -20 + dy, 3, 1); R(V, hx + 4, -21 + dy, 2, 1); R(W, hx - 1, -17 + dy, 7, 1); R([120, 116, 106], hx + 5, -22 + dy, 2, 2);
+      R([30, 30, 30], hx + 1, -17 + dy, 1, 1);                                                             // rasgo no gorro
+      R(W, -1, -11 + dy, 2, 5); R([200, 160, 60], -3, -7 + dy, 6, 1); for (let x = -3; x < 3; x += 2) R([200, 160, 60], x, -10 + dy, 1, 1);
+      R([150, 40, 30], 5, -17 + dy, 2, 13); R([190, 60, 40], 5, -17 + dy, 1, 13); R([200, 160, 60], 6, -12 + dy, 1, 2);   // trenó-escudo
+      R([110, 110, 118], 4, -18 + dy, 4, 1); R([110, 110, 118], 7, -19 + dy, 1, 1); R([110, 110, 118], 4, -4 + dy, 4, 1);   // patins
+    },
     // Bruxa do Caldeirão: vestido até os pés, chapéu pontudo torto, nariz comprido e o caldeirão borbulhando à frente
     bruxa(R, dy, o, z) {
       const hx = -2 + (o.lean || 0), H = [34, 22, 48];
@@ -633,8 +696,81 @@ const Scene = (() => {
     }
     R([255, 240, 160], 6, -19, 2, 1);
   }
+  // ---------- chefes do Natal com corpo próprio ----------
+  // bola de neve (círculo de pixels) com sombra embaixo
+  function snowball(R, cx, cy, r, c) {
+    for (let y = -r; y <= r; y++) { const w = Math.round(Math.sqrt(r * r - y * y)); R(y > r * 0.5 ? shade(c, 0.86) : c, cx - w, cy + y, w * 2 + 1, 1); }
+  }
+  // Boneco de Neve Gigante: três bolas (cada fase perde uma), cartola, nariz de cenoura, braços de graveto e cachecol
+  function drawBoneco(R, o) {
+    const z = o.zref || {}, ph = Math.min(2, z.ph || 0), C = o.skin, K = [24, 24, 28], atk = o.pose === 'zattack';
+    const balls = [[[0, -5, 5], [0, -13, 4], [0, -19, 3]], [[0, -4, 4], [0, -10, 3]], [[0, -3, 3]]][ph];
+    for (const [x, y, r] of balls) snowball(R, x, y, r, C);
+    const hy = balls[balls.length - 1][1];
+    if (ph < 2) {   // botões de carvão, braços de graveto e cachecol no corpo do meio
+      const my = balls[balls.length - 2][1], wave = atk ? Math.round(Math.sin(time * 14) * 2) : 0;
+      R(K, 0, my - 2, 1, 1); R(K, 0, my, 1, 1); R(K, 0, my + 2, 1, 1);
+      R([110, 74, 40], 3, my - 1, 4, 1); R([110, 74, 40], 7, my - 2 - wave, 1, 1); R([110, 74, 40], 8, my - 3 - wave, 1, 1);
+      R([110, 74, 40], -7, my - 1, 4, 1); R([110, 74, 40], -8, my - 2, 1, 1);
+      R([200, 40, 40], -3, hy + 3, 7, 1); R([200, 40, 40], -3, hy + 4, 1, 3);
+    }
+    // cabeça: olhos, sobrancelha brava, nariz de cenoura, boca de carvão e cartola (a cabeça sozinha rola, sem a cartola)
+    const ex = ph === 2 ? Math.round(Math.sin(time * 8)) : 0;
+    R(K, 1 + ex, hy - 1, 1, 1); R(K, -1 + ex, hy - 1, 1, 1); R([190, 30, 30], -1 + ex, hy - 2, 3, 1);
+    R([240, 130, 30], 3 + ex, hy, 3, 1); R(K, 0 + ex, hy + 2, 1, 1); R(K, 2 + ex, hy + 2, 1, 1);
+    if (ph < 2) { R(K, -4, hy - 4, 9, 1); R(K, -3, hy - 9, 7, 5); R([200, 40, 40], -3, hy - 5, 7, 1); }
+  }
+  // Trenó Fantasma: trenó translúcido puxado por duas renas fantasmas, com um cocheiro encapuzado
+  function drawTreno(R, o) {
+    const G = [180, 240, 255], GD = [120, 190, 220], RED = [190, 40, 50], GOLD = [240, 200, 90], z = o.zref || {}, down = z.state === 'down';
+    const g = Math.round(Math.sin(time * 9) * 1);
+    R([200, 210, 220], -10, -1, 18, 1); R([200, 210, 220], 8, -3, 1, 2); R([200, 210, 220], -11, -2, 1, 1);   // patins
+    R(RED, -9, -8, 15, 6); R(shade(RED, 0.7), -9, -3, 15, 1); R(GOLD, -9, -8, 15, 1); R(GOLD, -3, -6, 1, 3);    // corpo do trenó
+    R(RED, -10, -12, 3, 5); R(GOLD, -10, -12, 3, 1);                                                            // encosto
+    R([150, 112, 64], -7, -12, 5, 4); R([200, 40, 40], -5, -13, 1, 2);                                          // saco de presentes
+    R(G, -1, -15, 4, 7); R(GD, -1, -15, 4, 1); R([20, 40, 60], 1, -13, 1, 1); R([20, 40, 60], 2, -13, 1, 1);    // cocheiro fantasma
+    if (down) { R([240, 240, 240], 4, -8, 2, 1); return; }                                                     // caído: sem as renas
+    R(GOLD, 6, -7, 5, 1);                                                                                       // rédeas
+    for (const [dx, ph] of [[10, 0], [17, 1]]) {                                                                // duas renas fantasmas
+      const gg = ph ? -g : g;
+      R(G, dx, -9, 6, 3); R(GD, dx, -7, 6, 1);
+      R(G, dx + gg, -6, 1, 3); R(G, dx + 4 - gg, -6, 1, 3);
+      R(G, dx + 5, -12, 2, 3); R(G, dx + 6, -13, 2, 2);
+      R(GD, dx + 5, -15, 1, 2); R(GD, dx + 7, -15, 1, 2); R(GD, dx + 6, -16, 1, 1);
+    }
+  }
+  // Pinheiro Vivo: uma árvore de Natal com raízes de perna, cara brava, pisca-pisca e a estrela torta
+  function drawPinheiro(R, o) {
+    const z = o.zref || {}, G = o.skin, GD = shade(G, 0.72), T = o.pants, rooted = !!z.rooted, mv = !rooted && o.pose === 'zwalk';
+    const sw = mv ? Math.round(Math.sin(o.phase) * 1.5) : 0, up = z.told ? -2 : 0;
+    if (rooted) { R(T, -2, -5, 4, 5); R(T, -7, -1, 5, 1); R(T, 3, -1, 5, 1); R(T, -8, 0, 2, 1); R(T, 7, 0, 2, 1); R(T, -4, -2, 2, 1); R(T, 3, -2, 2, 1); }
+    else { R(T, -2 + sw, -5, 2, 5); R(T, 1 - sw, -5, 2, 5); }                                                // tronco: raízes ou pernas
+    for (const [y0, y1, w0, w1] of [[-21, -17, 1, 4], [-17, -12, 2, 6], [-12, -5, 3, 8]])
+      for (let y = y0; y < y1; y++) { const w = Math.round(w0 + (w1 - w0) * (y - y0) / (y1 - y0)); R(G, -w, y, w * 2 + 1, 1); R(GD, 1, y, w, 1); }
+    R([10, 30, 14], -4, -13 + up, 2, 1); R([10, 30, 14], 2, -13 + up, 2, 1);                                  // sobrancelhas
+    R(o.eye, -3, -12, 1, 1); R(o.eye, 2, -12, 1, 1); R([30, 14, 10], -2, -9, 5, 1); R([240, 240, 230], -1, -9, 1, 1); R([240, 240, 230], 1, -9, 1, 1);   // olhos e boca
+    R([96, 64, 36], -9, -10 + up, 3, 1); R([96, 64, 36], 7, -10 + up, 3, 1);                                  // galhos-braços
+    const C = [[255, 64, 64], [80, 220, 100], [255, 210, 80], [90, 160, 255]];
+    [[-5, -7], [4, -6], [-3, -15], [3, -14], [0, -19], [-6, -10], [6, -10]].forEach(([x, y], i) => R(Math.floor(time * 3 + i) % 3 ? C[i % 4] : shade(C[i % 4], 0.4), x, y, 1, 1));
+    R([255, 214, 90], -1, -23, 3, 1); R([255, 214, 90], 0, -24, 1, 3);                                       // estrela
+  }
+  // Rena Desgovernada: quatro patas, chifres grandes e o nariz vermelho que pisca (rápido antes da investida)
+  function drawRena(R, o) {
+    const z = o.zref || {}, C = o.skin, D = o.pants, A = [214, 190, 150], run = o.charge || o.pose === 'zwalk';
+    const sp = o.charge ? 3 : 1.6, g = run ? Math.round(Math.sin(o.phase * sp) * (o.charge ? 2 : 1.2)) : 0, low = o.charge ? 2 : 0;
+    R(D, -7 + g, -6, 2, 6); R(D, -4 - g, -6, 2, 6); R(D, 3 - g, -6, 2, 6); R(D, 6 + g, -6, 2, 6);          // patas
+    for (const x of [-7 + g, -4 - g, 3 - g, 6 + g]) R([40, 28, 18], x, -1, 2, 1);                          // cascos
+    R(C, -8, -12, 15, 6); R(shade(C, 1.2), -7, -12, 13, 1); R([220, 200, 170], -5, -8, 9, 2);               // corpo e barriga clara
+    R([200, 40, 40], 2, -13, 4, 2); R([230, 190, 60], 3, -11, 1, 1);                                          // coleira com sininho
+    R([240, 236, 226], -10, -12, 2, 2);                                                                       // rabinho
+    R(C, 5, -16 + low, 4, 5); R(C, 7, -18 + low, 5, 4);                                                      // pescoço e cabeça
+    R([20, 16, 14], 9, -17 + low, 1, 1);                                                                     // olho
+    for (const [x, y] of [[6, -19], [6, -20], [5, -21], [5, -22], [4, -23], [4, -24], [6, -22], [7, -23], [9, -19], [9, -20], [10, -21], [10, -22], [11, -23], [11, -24], [9, -22], [8, -23]]) R(A, x, y + low, 1, 1);   // chifres em galhos
+    const tell = z.state === 'curl', blink = tell ? Math.sin(time * 30) > 0 : Math.sin(time * 4) > 0;
+    R(blink ? [255, 40, 40] : [140, 20, 20], 12, -16 + low, 2, 2);   // a luz do nariz vem de drawBossBody
+  }
   const BOSSCOLOR = { chefe: '#ff3a3a', saltador: '#6fe0ff', rolador: '#ff9a40', matriarca: '#ff70c0', colosso: '#d8b080', escavador: '#e0c060',
-    colossal: '#ffe060', carcaca: '#f0e6d0', cuspideira: '#a8f060', reiuivador: '#c890ff', gigante: '#d080ff', chefao: '#ff5a4a', mula: '#ff8a30', bruxa: '#9aff6a', lobisomem: '#ffcc30', dama: '#e8ecff', saci: '#ff4a4a', boitata: '#ff7a1a', ilusionista: '#c070ff', necromante: '#7aff7a', breu: '#ffd890' };
+    colossal: '#ffe060', carcaca: '#f0e6d0', cuspideira: '#a8f060', reiuivador: '#c890ff', gigante: '#d080ff', chefao: '#ff5a4a', mula: '#ff8a30', bruxa: '#9aff6a', lobisomem: '#ffcc30', treno: '#b4f0ff', pinheiro: '#5ad86a', rainha: '#a8e0ff', saco: '#c8a070', boneco: '#dfefff', rena: '#ff5050', krampus: '#c8a070', noelmau: '#ff3030', dama: '#e8ecff', saci: '#ff4a4a', boitata: '#ff7a1a', ilusionista: '#c070ff', necromante: '#7aff7a', breu: '#ffd890' };
 
   function zlook(z) {
     let L = lookCache.get(z.id);
@@ -1019,6 +1155,64 @@ const Scene = (() => {
       return true;
     },
   };
+  // chefes do Natal: neve no lugar de poeira e pedra
+  const snowPuff = (x, y, n, sp = 40) => { for (let i = 0; i < n; i++) parts.push({ x: x + rand(-6, 6), y: y - rand(2, 14), vx: rand(-sp, sp), vy: rand(-sp, -5), g: 70, life: rand(0.5, 1), max: 1, c: pick([[246, 250, 255], [214, 226, 240]]), s: pick([1, 2]) }); };
+  SEASON_FX.boneco = d => {
+    if (d.k === 'shell') { snowPuff(d.x, d.y, 40, 60); shake = Math.max(shake, 5); say(d.x, d.y - 30, 'perdeu uma bola!', '#dfefff', true); return true; }
+    if (d.k === 'smash') snowPuff(d.x, d.y, 8);
+    return false;
+  };
+  SEASON_FX.rena = d => {
+    if (d.k === 'curl') { say(d.x, d.y - 30, 'o nariz está piscando...', '#ff8080'); return true; }
+    if (d.k === 'impact') snowPuff(d.x, d.y, 20, 50);
+    return false;
+  };
+  SEASON_FX.krampus = d => {
+    if (d.k === 'leap') { snowPuff(d.x, d.y, 14); say(d.x, d.y - 34, 'KRAMPUS!', '#c8a070', true); return false; }
+    if (d.k === 'land') snowPuff(d.x, d.y, 24, 60);
+    return false;
+  };
+  SEASON_FX.treno = d => {
+    if (d.k === 'sleighDrop') {   // presente caindo do trenó até o muro, e o estouro
+      const tx = WALL_X + 9, ty = d.ty - 14;
+      parts.push({ x: d.x, y: d.y, vx: (tx - d.x) / 0.7, vy: (ty - d.y) / 0.7 - 30, g: 90, life: 0.7, max: 0.7, solid: true, c: '#d02a2a', s: 3, glow: '255,210,80' });
+      after(0.7, () => { blastFx(tx + 2, ty, false); chips(d.ty); for (let i = 0; i < 12; i++) parts.push({ x: tx, y: ty, vx: rand(-50, 30), vy: rand(-60, -10), g: 140, life: rand(0.5, 0.9), max: 0.9, c: pick(['#ff4a4a', '#ffd84a', '#5ad86a', '#ffffff']), s: 1, floor: d.ty + 2 }); });
+      return true;
+    }
+    if (d.k === 'sleighCrash') { snowPuff(d.x, d.y, 30, 60); dust(d.x, d.y, 20, 10); shake = Math.max(shake, 5); say(d.x, d.y - 26, 'CAIU! ATAQUE!', '#b4f0ff', true); return true; }
+    if (d.k === 'sleighRise') { snowPuff(d.x, d.y + 10, 16); say(d.x, d.y - 20, 'vai voltar a voar...', '#b4f0ff'); return true; }
+    if (d.k === 'harpoonDown') { say(d.x, d.y - 20, 'PRESO PELO ARPÃO!', '#ffd27a', true); return true; }
+    return false;
+  };
+  SEASON_FX.pinheiro = d => {
+    if (d.k === 'treeRoot') { dust(d.x, d.y, 18, 8); for (let i = 0; i < 10; i++) parts.push({ x: d.x + rand(-10, 10), y: d.y, vx: rand(-20, 20), vy: rand(-30, -10), g: 90, life: 0.7, max: 0.7, c: pick([[96, 64, 36], [70, 50, 30]]), s: pick([1, 2]) }); say(d.x, d.y - 40, 'ENRAIZOU!', '#5ad86a', true); return true; }
+    if (d.k === 'ornTell') { say(d.x, d.y - 30, 'um enfeite...', '#ffd84a'); return true; }
+    if (d.k === 'ornament') {   // bola de Natal em arco até o muro, que estoura em cacos coloridos
+      const tx = WALL_X + 9, ty = d.ty - 14, c = pick(['#ff4040', '#50dc64', '#ffd250', '#5aa0ff']);
+      parts.push({ x: d.x, y: d.y, vx: (tx - d.x) / 0.8, vy: (ty - d.y) / 0.8 - 80, g: 200, life: 0.8, max: 0.8, solid: true, c, s: 3, glow: '255,255,255' });
+      after(0.8, () => { blastFx(tx + 2, ty, false); for (let i = 0; i < 16; i++) parts.push({ x: tx, y: ty, vx: rand(-60, 30), vy: rand(-60, -10), g: 160, life: rand(0.4, 0.8), max: 0.8, c: pick([c, '#ffffff', '#e8e8f0']), s: 1, floor: d.ty + 2 }); });
+      return true;
+    }
+    if (d.k === 'shock') {   // o choque sobe pelo tiro até o líder
+      const L0 = { x: LEADER.x + 6, y: LEADER.y - 12 };
+      for (let i = 0; i < 3; i++) tracers.push({ x1: d.x + rand(-3, 3), y1: d.y, x2: L0.x + rand(-2, 2), y2: L0.y + rand(-2, 2), life: 0.25, c: '255,240,120' });
+      flashes.push({ x: L0.x, y: L0.y, r: 22, c: '255,240,120', a: 0.6, life: 0.3, max: 0.3 });
+      texts.push({ x: L0.x + 10, y: L0.y - 12, t: '⚡ CHOQUE! (arma curta)', c: '#ffe066', life: 1.2 });
+      return true;
+    }
+    return false;
+  };
+  SEASON_FX.rainha = d => {
+    if (d.k === 'melt') { for (let i = 0; i < 10; i++) parts.push({ x: d.x + rand(-8, 8), y: d.y + rand(-10, 6), vx: rand(-8, 8), vy: rand(-26, -10), life: 0.8, max: 0.8, c: [230, 240, 250], s: 2, a: 0.5 }); say(d.x, d.y - 28, 'derretendo!', '#ffb060'); return true; }
+    return false;
+  };
+  SEASON_FX.saco = d => {
+    if (d.k === 'grabTell') { say(d.x, d.y - 30, 'vem pro saco...', '#c8a070'); return true; }
+    if (d.k === 'grab') { shake = Math.max(shake, 3); texts.push({ x: d.x, y: d.y - 34, t: `${d.name} foi agarrado!`, c: '#ff7060', life: 2 }); return true; }
+    if (d.k === 'rescue') { texts.push({ x: d.x, y: d.y - 30, t: `${d.name} está livre!`, c: '#9be35a', life: 2 }); for (let i = 0; i < 12; i++) parts.push({ x: d.x, y: d.y, vx: rand(-40, 40), vy: rand(-60, -20), g: 120, life: 0.7, max: 0.7, c: pick(['#9be35a', '#ffffff']), s: 1 }); return true; }
+    if (d.k === 'sackEscape') { texts.push({ x: W - 60, y: 120, t: `levou ${d.name}!`, c: '#ff7060', life: 2.2 }); return true; }
+    return false;
+  };
   // Dama de Branco: some numa névoa e reaparece mais perto com um grito
   SEASON_FX.dama = d => {
     if (d.k === 'fade') {
@@ -1230,9 +1424,11 @@ const Scene = (() => {
       case 'spit': {
         const tx = WALL_X + 9, ty = d.ty - 14;
         const look = d.proj === 'rock' ? { c: [120, 112, 100], s: 2 } : d.proj === 'molotov' ? { c: '#ff9a30', s: 2, glow: '255,140,40' }
+          : d.proj === 'gift' ? { c: '#d02a2a', s: 3, glow: '255,210,80' } : d.proj === 'giftbig' ? { c: '#2a8a3a', s: 4, glow: '255,210,80' }
           : d.proj === 'grenade' ? { c: [60, 70, 50], s: 3 } : { c: '#9be35a', s: 2, glow: '150,255,80' };
         parts.push({ x: d.x, y: d.y, vx: (tx - d.x) / 0.6, vy: (ty - d.y) / 0.6 - 60, g: 200, life: 0.6, max: 0.6, solid: true, ...look });
-        if (d.proj === 'grenade') after(0.6, () => { blastFx(tx + 2, ty, false); chips(d.ty); });
+        if (d.proj === 'grenade' || d.proj === 'giftbig') after(0.6, () => { blastFx(tx + 2, ty, false); chips(d.ty); });
+        if (d.proj === 'gift' || d.proj === 'giftbig') after(0.6, () => { for (let i = 0; i < 14; i++) parts.push({ x: tx, y: ty, vx: rand(-50, 30), vy: rand(-60, -10), g: 140, life: rand(0.5, 0.9), max: 0.9, c: pick(['#ff4a4a', '#ffd84a', '#5ad86a', '#ffffff']), s: 1, floor: d.ty + 2 }); });
         break;
       }
       case 'zbuff': {
@@ -1485,6 +1681,16 @@ const Scene = (() => {
         break;
       case 'whip': heroFx.push({ k: 'whip', x: d.x, y: d.y, t: 0, life: 0.7 }); break;
       case 'circus': heroFx.push({ k: 'circus', t: 0, life: d.dur || 8 }); break;
+      case 'xmGifts':   // Seu Noel: presentes caindo do céu no pátio
+        heroFx.push({ k: 'gifts', t: 0, life: 1.6 });
+        later.push({ t: 0.7, fn: () => texts.push({ x: 80, y: 120, t: `🎁 +${d.am} munição · +${d.sc} sucata`, c: '#ffd84a', life: 2 }) });
+        break;
+      case 'xmFeast':   // Dona Rosa: vapor de comida quente no muro
+        heroFx.push({ k: 'feast', t: 0, life: 1.4 });
+        texts.push({ x: WALL_X - 20, y: 118, t: `🍽️ muro +${d.wall}${d.heal ? ` · ${d.heal} curado(s)` : ''}`, c: '#ffd27a', life: 2 });
+        break;
+      case 'xmSleep': heroFx.push({ k: 'sleep', t: 0, life: d.dur || 8 }); break;   // Seu Noel: a horda dorme
+      case 'xmPanettone': shake = Math.max(shake, 3); break;
       case 'whisper': heroFx.push({ k: 'whisper', x: d.x, y: d.y, t: 0, life: 1.2 }); break;
       case 'hive': heroFx.push({ k: 'hive', t: 0, life: 1.6 }); break;
       case 'prayer': prayers.push({ x: d.x, y: d.y, ids: d.ids || [], dur: d.dur || 2, t: 0 }); break;
@@ -1606,7 +1812,7 @@ const Scene = (() => {
     }
     const g = ctx.createLinearGradient(0, 0, 0, GY);
     g.addColorStop(0, `rgb(${top2})`); if (mid) g.addColorStop(0.55, `rgb(${mid})`); g.addColorStop(1, `rgb(${bot})`);
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, GY);
+    ctx.fillStyle = g; ctx.fillRect(-EX, 0, W + EX, GY);
 
     if (night < 1) {
       ctx.globalAlpha = 1 - night;
@@ -1675,7 +1881,7 @@ const Scene = (() => {
     // colinas ao longe: ondas suaves e um morro alto e largo (as encostas aparecem acima das casas) com o castelo no topo
     const CX = 372, hill = x => GY - 12 - 6 * Math.sin(x / 38) - 4 * Math.sin(x / 17 + 1) - 58 * Math.exp(-(((x - CX) / 46) ** 2));
     ctx.fillStyle = `rgb(${far})`; ctx.beginPath(); ctx.moveTo(0, GY);
-    for (let x = 0; x <= W; x += 4) ctx.lineTo(x, hill(x));
+    ctx.lineTo(-EX, GY); for (let x = -Math.ceil(EX / 4) * 4; x <= W; x += 4) ctx.lineTo(x, hill(x));
     ctx.lineTo(W, GY); ctx.fill();
     // castelo em ruínas no alto do morro: muralha, torre central e duas torres de cone; janelas acesas à noite
     const cb = Math.round(hill(CX)) + 2;
@@ -1765,7 +1971,7 @@ const Scene = (() => {
     const amt = Math.max(night, look().fog || 0);
     if (amt < 0.05) return;
     for (const f of city.fog) {
-      const x = ((f.x + time * f.sp) % (W + f.w * 2)) - f.w;
+      const x = ((f.x + time * f.sp) % (W + EX + f.w * 2)) - f.w - EX;
       const g = ctx.createRadialGradient(x, f.y, 0, x, f.y, f.w / 2);
       const fc = seasonK === 'halloween' ? '170,120,210' : '170,180,200';   // Halloween: névoa roxa
       g.addColorStop(0, `rgba(${fc},${(S.horde.event === 'neblina' && S.horde.active ? 0.5 : 0.13) * amt})`); g.addColorStop(1, `rgba(${fc},0)`);
@@ -1796,7 +2002,7 @@ const Scene = (() => {
       g.addColorStop(0, 'rgba(255,200,120,0)'); g.addColorStop(1, 'rgba(255,200,120,0.12)');
       ctx.fillStyle = g; ctx.fillRect(WALL_X, H - 60, W - WALL_X, 60);
       for (let i = 0; i < 110; i++) {
-        const x = (i * 53.7 + time * 9 + Math.sin(time * 0.9 + i) * 6) % (W + 10) - 5, y = (i * 37.3 + time * (22 + (i % 5) * 4)) % H;
+        const x = (i * 53.7 + time * 9 + Math.sin(time * 0.9 + i) * 6) % (W + EX + 10) - 5 - EX, y = (i * 37.3 + time * (22 + (i % 5) * 4)) % H;
         ctx.fillStyle = `rgba(255,255,255,${0.5 + (i % 3) * 0.2})`; ctx.fillRect(x, y, i % 4 === 0 ? 2 : 1, i % 4 === 0 ? 2 : 1);
       }
     }
@@ -1804,7 +2010,7 @@ const Scene = (() => {
       ctx.strokeStyle = 'rgba(160,230,90,0.45)'; ctx.lineWidth = 0.6;
       ctx.beginPath();
       for (let i = 0; i < 90; i++) {
-        const x = (i * 53.7 + time * 70) % (W + 20) - 10, y = (i * 37.3 + time * 220) % H;
+        const x = (i * 53.7 + time * 70) % (W + EX + 20) - 10 - EX, y = (i * 37.3 + time * 220) % H;
         ctx.moveTo(x, y); ctx.lineTo(x - 2, y + 6);
       }
       ctx.stroke();
@@ -1942,9 +2148,9 @@ const Scene = (() => {
   }
 
   function drawGround() {
-    rect([86, 76, 60], 0, GY, W, H - GY);
-    rect([62, 60, 60], 0, 158, W, 37);
-    rect([74, 72, 70], 0, 158, W, 1);
+    rect([86, 76, 60], -EX, GY, W + EX, H - GY);
+    rect([62, 60, 60], -EX, 158, W + EX, 37);
+    rect([74, 72, 70], -EX, 158, W + EX, 1);
     if (seasonK === 'natal') snowField();
     const hw = seasonK === 'halloween';
     // Halloween: faixas pintadas de laranja e roxo, no lugar do amarelo
@@ -1952,10 +2158,10 @@ const Scene = (() => {
     if (hw) roadPaint();
     for (const c of city.cracks) if (c.x > WALL_X) rect([48, 46, 46], c.x, c.y, c.w, 1);
     // terra batida dentro do acampamento
-    rect([88, 74, 56], 0, 158, WALL_X, 37);
+    rect([88, 74, 56], -EX, 158, WALL_X + EX, 37);
     for (const g of camp.gravel) rect(g.c, g.x, g.y, g.w, 1);
-    rect([74, 62, 46], 0, 158, WALL_X, 1);
-    rect([70, 62, 48], 0, 195, W, 5);
+    rect([74, 62, 46], -EX, 158, WALL_X + EX, 1);
+    rect([70, 62, 48], -EX, 195, W + EX, 5);
     // carro queimado e poste (no Halloween, carroças no lugar dos carros)
     const cx = 300, cy = 157;
     if (hw) drawWagonPumpkins(cx, cy);
@@ -2014,22 +2220,24 @@ const Scene = (() => {
   // calçada coberta de neve atrás da rua
   function snowField() {
     const s = SNOWC(), s2 = shade(s, 0.9);
-    rect(s, 0, GY, W, 158 - GY);
-    for (let x = 0; x < W; x += 7) rect(s2, x + ((x * 13) % 5), GY + 2 + ((x * 7) % 5), 3, 1);
+    rect(s, -EX, GY, W + EX, 158 - GY);
+    for (let x = -Math.ceil(EX / 7) * 7; x < W; x += 7) rect(s2, x + ((x * 13) % 5), GY + 2 + ((x * 7) % 5), 3, 1);
   }
   // montinhos na beira da rua, manchas no acampamento e neve em cima do carro e do poste
   function snowTops() {
     const s = SNOWC();
-    for (let x = 0; x < W; x += 5) { const h = 1 + ((x * 31) % 3); rect(s, x, 158, 4, h); rect(s, x + 1, 195 - h, 4, h); }
+    for (let x = -Math.ceil(EX / 5) * 5; x < W; x += 5) { const h = 1 + ((x * 31) % 3); rect(s, x, 158, 4, h); rect(s, x + 1, 195 - h, 4, h); }
     for (let i = 0; i < 14; i++) rect(s, (i * 47) % (WALL_X - 8), 163 + ((i * 29) % 28), 4 + (i % 3) * 2, 1);
     rect(s, 307, 141, 18, 1); rect(s, 300, 147, 34, 1); rect(s, 425, 105, 11, 1);
   }
-  // neve no abrigo, guirlanda na porta, pisca-pisca do telhado ao muro e uma arvorezinha no telhado
+  // neve no abrigo, guirlanda na porta e pisca-pisca do telhado ao muro
   function drawXmasDeco(top) {
     const s = SNOWC();
-    rect(s, 0, 98, 68, 1); for (let x = 2; x < 66; x += 9) rect(s, x, 97, 4, 1);
-    rect(s, 34, 81, 14, 1); if (S.build.lab > 0) rect(s, 5, 83, 24, 1);
-    if (S.wallHp > 0) rect(s, WALL_X, top - 5, 10, 1);
+    if (seasonK === 'natal') {   // neve só durante o evento; a guirlanda e as luzes também ficam como prêmio
+      rect(s, 0, 98, 68, 1); for (let x = 2; x < 66; x += 9) rect(s, x, 97, 4, 1);
+      rect(s, 34, 81, 14, 1); if (S.build.lab > 0) rect(s, 5, 83, 24, 1);
+      if (S.wallHp > 0) rect(s, WALL_X, top - 5, 10, 1);
+    }
     const G = [40, 120, 60];
     for (let a = 0; a < 12; a++) { const t = a / 12 * Math.PI * 2; rect(G, Math.round(32 + Math.cos(t) * 4), Math.round(129 + Math.sin(t) * 4), 2, 2); }
     rect([255, 210, 80], 29, 127, 1, 1); rect([230, 50, 50], 36, 130, 1, 1); rect([230, 50, 50], 30, 132, 1, 1);
@@ -2040,20 +2248,43 @@ const Scene = (() => {
       if (x % 6 === 0) { const k = x / 6, c = XCOL[k % 4], lit = Math.floor(time * 2.5 + k * 0.7) % 3 !== 0;
         rect(lit ? c : shade(c, 0.4), x, y + 1, 1, 2); if (lit && night > 0.2 && k % 2 === 0) light(x, y + 2, 6, c.join(','), 0.25 * night); }
     }
-    const tx = 52;
-    rect([90, 60, 36], tx - 1, 95, 2, 3);
-    for (const [y, w] of [[93, 9], [90, 7], [87, 5], [85, 3]]) rect([40, 116, 62], tx - Math.floor(w / 2), y, w, 2);
-    rect([255, 214, 90], tx - 1, 83, 2, 2);
-    for (const [bx, by, k] of [[tx - 3, 94, 0], [tx + 2, 91, 1], [tx - 1, 88, 2]]) rect(Math.sin(time * 3 + k * 2) > -0.3 ? XCOL[k] : shade(XCOL[k], 0.5), bx, by, 1, 1);
-    if (night > 0.2) light(tx, 84, 8, '255,220,120', 0.3 * night);
+  }
+  // pets enfeite do prêmio do Natal: renazinha no telhado (entre o laboratório e a caixa d'água) e pinguim andando no pátio
+  function drawReindeerPet() {
+    const x = 27, y = 98, bob = Math.sin(time * 2) > 0.7 ? 1 : 0, B = [140, 96, 58], A = [200, 170, 120];
+    rect(B, x, y - 4, 6, 3); rect(B, x, y - 1, 1, 1); rect(B, x + 5, y - 1, 1, 1); rect([210, 180, 140], x + 1, y - 3, 3, 1);
+    rect(B, x + 5, y - 7 + bob, 3, 3); rect(A, x + 5, y - 9 + bob, 1, 2); rect(A, x + 7, y - 9 + bob, 1, 2); rect(A, x + 4, y - 10 + bob, 1, 1); rect(A, x + 8, y - 10 + bob, 1, 1);
+    rect([20, 20, 20], x + 6, y - 6 + bob, 1, 1);
+    const lit = Math.floor(time * 2) % 2 === 0; rect(lit ? [255, 50, 50] : [140, 20, 20], x + 8, y - 5 + bob, 1, 1);
+    if (lit && night > 0.2) light(x + 8, y - 5, 5, '255,60,60', 0.35 * night);
+  }
+  function drawPenguinPet() {
+    const span = 46, t = (time * 6) % (span * 2), dir = t < span ? 1 : -1, x = 120 + (t < span ? t : span * 2 - t), y = 192, step = Math.sin(time * 9) > 0 ? 1 : 0;
+    rect([24, 24, 30], x, y - 7, 5, 6); rect([240, 240, 240], x + (dir > 0 ? 2 : 0), y - 6, 3, 4);
+    rect([240, 150, 40], x + (dir > 0 ? 5 : -1), y - 6, 1, 1); rect([240, 150, 40], x + step, y - 1, 2, 1); rect([240, 150, 40], x + 3 - step, y - 1, 2, 1);
+    rect([20, 20, 20], x + (dir > 0 ? 3 : 1), y - 7, 1, 1);
+    rect([200, 30, 36], x, y - 9, 5, 2); rect([200, 30, 36], x + (dir > 0 ? -1 : 4), y - 10, 2, 1); rect([246, 246, 246], x - 0, y - 8, 5, 1); rect([246, 246, 246], x + (dir > 0 ? -2 : 5), y - 11, 2, 2);
   }
   // neve fina caindo o tempo todo (na Noite Feliz cai a neve mais forte, do drawWeather)
   function drawSeasonSnow() {
     if (seasonK !== 'natal' || (S.horde.active && (S.horde.event === 'feliz' || S.horde.event === 'acida'))) return;
     for (let i = 0; i < 45; i++) {
-      const x = (i * 71.3 + time * 6 + Math.sin(time * 0.7 + i) * 5) % (W + 10) - 5, y = (i * 43.7 + time * (14 + (i % 4) * 3)) % H;
+      const x = (i * 71.3 + time * 6 + Math.sin(time * 0.7 + i) * 5) % (W + EX + 10) - 5 - EX, y = (i * 43.7 + time * (14 + (i % 4) * 3)) % H;
       ctx.fillStyle = `rgba(255,255,255,${0.45 + (i % 3) * 0.15})`; ctx.fillRect(x, y, 1, 1);
     }
+  }
+
+  // Panetone Gigante (Dona Rosa): rola pela faixa escolhida, girando, com farelos e poeira atrás
+  function drawPanettone() {
+    const P = S.horde.panettone, x = P.x, y = P.y + 2, b = Math.round(Math.abs(Math.sin(time * 16)) * 1.5), sp = time * 12;
+    rect([20, 16, 12], x - 9, y, 18, 2);
+    rect([138, 90, 42], x - 8, y - 9 - b, 16, 9);                                  // forma de papel
+    for (let i = 0; i < 4; i++) rect([110, 70, 32], x - 8 + ((i * 4 + Math.floor(sp)) % 16), y - 9 - b, 1, 9);
+    ctx.fillStyle = 'rgb(232,184,96)'; ctx.beginPath(); ctx.ellipse(x, y - 9 - b, 9, 6, 0, Math.PI, 0); ctx.fill();   // a cúpula dourada
+    rect([200, 150, 70], x - 8, y - 10 - b, 16, 1);
+    for (let i = 0; i < 5; i++) { const a = sp + i * 1.3; rect([90, 40, 26], x + Math.cos(a) * 5, y - 12 - b + Math.sin(a) * 2, 1, 1); }   // uvas-passas girando
+    rect([255, 236, 180], x - 3, y - 14 - b, 3, 1);
+    if (Math.random() < 0.6) parts.push({ x: x - 9, y: y - rand(0, 6), vx: rand(-40, -15), vy: rand(-20, 0), g: 60, life: 0.5, max: 0.5, c: pick(['#e8b860', '#c8903a', '#8a7a6a']), s: 1 });
   }
 
   // ---------- Fogos da Virada (Natal: 31/12 e 01/01) ----------
@@ -2581,6 +2812,7 @@ const Scene = (() => {
     L.flash = time - (hitAt.get(z.id) ?? -9) < 0.08;
     const lift = z.lift || 0, top = z.y - lift - 19 * s;
     if (BOSSX[z.type]) L.extra = (R, dy, o) => BOSSX[z.type](R, dy, o, z);
+    if (L.rig) L.zref = z;   // corpos próprios (Boneco de Neve, Rena) leem a fase e o estado
     // boneco do campo de treino: preso num poste de madeira, com um alvo pintado
     if (z.dummy) {
       rect('#5a3c22', z.x - 1, z.y - 27 * s, 3, 27 * s);
@@ -2687,9 +2919,9 @@ const Scene = (() => {
     ctx.clearRect(0, 0, c.width, c.height);
     ctx.imageSmoothingEnabled = false;
     const Z = ZTYPES[type], s = Z.scale || 1;
-    const k = Math.min(c.height / (23 * s + 3), c.width / (16 * s + 3));
+    const k = Math.min(c.height / (23 * s + 3), c.width / ((Z.wide || 16) * s + 3));   // wide: chefes largos (Trenó Fantasma)
     ctx.setTransform(k, 0, 0, k, 0, 0);
-    const z = { id: 4242 + type.length * 31, type, x: c.width / k / 2, y: c.height / k - 2, state: 'walk', speed: 0, hp: 1, maxHp: 1, t: 0, portrait: true };
+    const z = { id: 4242 + type.length * 31, type, x: c.width / k / 2 - (Z.wideDx || 0) * s, y: c.height / k - 2, state: 'walk', speed: 0, hp: 1, maxHp: 1, t: 0, portrait: true };
     try { drawZombie(z); } catch (e) { /* algum chefe depende do estado da horda */ }
     lookCache.delete(z.id);
     if (sil) {
@@ -2717,6 +2949,14 @@ const Scene = (() => {
       if (Math.random() < 0.35) parts.push({ x: z.x - 7 * s + rand(-2, 2), y: z.y - (z.lift || 0) - 24 * s, vx: rand(-6, 10), vy: rand(-30, -14), life: 0.5, max: 0.5, c: pick(['#ffb030', '#ffe080', '#e0401a']), s: 1, glow: '255,150,50' });
     }
     if (z.type === 'bruxa' && !z.portrait) light(z.x - 10 * s, z.y - 6 * s, 14, '120,255,80', z.told ? 0.6 : 0.3);
+    if (z.type === 'treno' && !z.portrait) { light(z.x, z.y - (z.lift || 0) - 8 * s, 22, '160,230,255', 0.35); if (z.fly && Math.random() < 0.4) parts.push({ x: z.x + rand(-8, 8) * s, y: z.y - (z.lift || 0), vx: rand(5, 20), vy: rand(-4, 4), life: 0.6, max: 0.6, c: pick([[200, 245, 255], [255, 255, 255]]), s: 1, a: 0.7 }); }
+    if (z.type === 'pinheiro' && !z.portrait) light(z.x, z.y - 22 * s, 10, '255,214,90', 0.4);
+    if (z.type === 'rainha' && !z.portrait) {
+      const a = z.aura ?? 1;
+      if (a > 0.05) { light(z.x - 8 * s, z.y - 10 * s, 18 + 16 * a, '150,220,255', 0.1 + 0.16 * a); if (Math.random() < 0.5 * a) parts.push({ x: z.x + rand(-14, 14), y: z.y - rand(0, 26), vx: rand(-6, 6), vy: rand(-10, 4), life: 0.8, max: 0.8, c: pick([[220, 245, 255], [255, 255, 255]]), s: 1, a: 0.8 }); }
+      if (a > 0.3 && Math.random() < 0.25 * a) parts.push({ x: WALL_X + rand(-10, 14), y: rand(110, 190), vx: 0, vy: rand(4, 10), life: 1, max: 1, c: [210, 240, 255], s: 1, a: 0.7 });   // geada no muro
+    }
+    if (z.type === 'rena' && !z.portrait && (z.state === 'curl' ? Math.sin(time * 30) > 0 : Math.sin(time * 4) > 0)) light(z.x - 13 * s, z.y - 16 * s, z.state === 'curl' ? 18 : 9, '255,40,40', 0.6);
     switch (t.ai) {
       case 'leap':
         if (st === 'crouch') { L.sy = 0.72 + Math.sin(time * 40) * 0.03; L.pose = 'zattack'; }
@@ -2737,7 +2977,7 @@ const Scene = (() => {
         light(z.x - 2 * s, z.y - 19 * s, 14, '255,240,170', 0.35);   // lanterna
         break;
       case 'phases':
-        if (z.crawl) { L.rot = -1.25; L.pose = 'zattack'; L.phase = time * 9; }
+        if (z.crawl && z.type !== 'boneco') { L.rot = -1.25; L.pose = 'zattack'; L.phase = time * 9; }
         break;
       case 'bloat':
         if (st === 'fuse') {
@@ -2805,6 +3045,12 @@ const Scene = (() => {
 
   // Rolador enrolado: bola de placas girando
   function drawBall(z, L, s) {
+    if (z.type === 'rena') {   // a Rena não vira bola: dispara de cabeça baixa, levantando neve
+      L.charge = true; L.pose = 'zwalk'; L.phase = time * 9;
+      drawHuman(z.x, z.y - (z.lift || 0), L);
+      if (!z.portrait) { light(z.x - 13 * s, z.y - 15 * s, 14, '255,40,40', 0.6); if (Math.random() < 0.8) parts.push({ x: z.x + 6 * s, y: z.y - 1, vx: rand(10, 40), vy: rand(-18, -4), g: 60, life: 0.5, max: 0.5, c: pick([[236, 240, 248], [200, 210, 225]]), s: pick([1, 2]), a: 0.8 }); }
+      return;
+    }
     const r = 4.4 * s, cx = z.x, cy = z.y - r - (z.lift || 0);
     ctx.save(); ctx.translate(cx, cy); ctx.rotate(-(z.spin || 0));
     circle(L.flash ? '#ffffff' : shade(L.skin, 0.75), 0, 0, r);
@@ -3146,7 +3392,7 @@ const Scene = (() => {
     if (!S.horde.active || paused || typeof Mobile === 'undefined' || !Mobile.on()) return;
     const k = Weapons.current(), st = Weapons.stat(k), w = LWEAPONS[k], far = Weapons.reach(k), R_ = S.reload, a = Weapons.ammoOf(k);
     ctx.save();
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    worldT();
     ctx.fillStyle = 'rgba(0,0,0,0.13)'; ctx.fillRect(far, 138, W - far, 60);
     ctx.strokeStyle = 'rgba(255,255,255,0.38)'; ctx.lineWidth = 0.8; ctx.setLineDash([3, 3]);
     ctx.beginPath(); ctx.moveTo(far, 136); ctx.lineTo(far, 198); ctx.stroke(); ctx.setLineDash([]);
@@ -3186,7 +3432,7 @@ const Scene = (() => {
     const r = Math.max(4, st.spread * 1.2, w.radius ? st.radius * 0.6 : 0);
     const col = dry || out ? '255,90,80' : R_ ? '150,190,255' : S.clickCd > 0 ? '255,220,120' : '255,255,255';
     ctx.save();
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    worldT();
     // limite do alcance da arma: linha tracejada no chão
     ctx.strokeStyle = out ? 'rgba(255,90,80,0.55)' : 'rgba(255,255,255,0.22)'; ctx.lineWidth = 0.7;
     ctx.setLineDash([3, 3]);
@@ -3357,8 +3603,11 @@ const Scene = (() => {
     if (!r.width) return;
     const dpr = window.devicePixelRatio || 1;
     cv.width = Math.round(r.width * dpr);
-    cv.height = Math.round(r.width * dpr * H / W);
-    scale = cv.width / W;
+    cv.height = Math.round((r.height || r.width * H / W) * dpr);
+    // a altura manda na escala; a largura que passar de 480×200 vira cenário extra à esquerda (EX)
+    scale = cv.height / H;
+    if (cv.width / scale < W) { scale = cv.width / W; EX = 0; }
+    else EX = Math.floor(cv.width / scale - W);
   }
 
   // o que os pets (js/pets.js) usam da cena
@@ -3411,7 +3660,7 @@ const Scene = (() => {
 
     // Mira: de noite o clique atira no ponto mirado (segurar dispara as armas automáticas).
     // De dia o cenário não faz nada: vasculhar fica no botão.
-    const toLocal = e => { const r = cv.getBoundingClientRect(); ptr.x = (e.clientX - r.left) / r.width * W; ptr.y = (e.clientY - r.top) / r.height * H; };
+    const toLocal = e => { const r = cv.getBoundingClientRect(); ptr.x = (e.clientX - r.left) / r.width * (cv.width / scale) - EX; ptr.y = (e.clientY - r.top) / r.height * (cv.height / scale); };
     cv.addEventListener('pointermove', e => { toLocal(e); ptr.in = true; personTip(e); });
     cv.addEventListener('pointerleave', () => personTip(null));
     cv.addEventListener('pointerleave', () => { ptr.in = false; ptr.down = false; });
@@ -3573,13 +3822,17 @@ const Scene = (() => {
   }
   // prêmio do evento ligado (completou o evento e a opção está ligada nas Configurações)
   let hwDone = false;
-  const hwPrize = k => hwDone && Settings.get(k);
+  const hwPrize = k => hwDone && Settings.get(k) && (!seasonK || seasonK === 'halloween');
+  let xmDone = false;
+  const xmPrize = k => xmDone && Settings.get(k) && (!seasonK || seasonK === 'natal');   // prêmio do Natal (fora de outro evento)   // durante outro evento (Natal), a decoração de Halloween fica guardada
   // abóboras no muro, no telhado e na porta; teias nos cantos do abrigo; varal de luzes e morcegos de papel
   // (durante o evento, sempre; depois, como prêmio para quem completou)
   function drawSeasonDeco() {
     const on = seasonK === 'halloween';
     const lvl = Math.min(S.build.muro, 6), top = GY - 10 - lvl * 3;
-    if (seasonK === 'natal') drawXmasDeco(top);
+    if (seasonK === 'natal' || xmPrize('xmGarland')) drawXmasDeco(top);
+    if (xmPrize('xmReindeer')) drawReindeerPet();
+    if (xmPrize('xmPenguin')) drawPenguinPet();
     if (on || hwPrize('hwPumpkins')) {
       if (S.wallHp > 0) pumpkin(WALL_X + 2, top - 9, 0);
       pumpkin(3, 93, 1); pumpkin(24, 93, 2);
@@ -3703,6 +3956,8 @@ const Scene = (() => {
     ze: { fly: 0.2 },                        // palheta, notas musicais e ondas de som saindo da guitarra
     zica: { fly: 0.3, arc: 9 },              // ramo de arruda girando e soltando faíscas verdes
     sebastiao: { fly: 0.34, arc: 18 },       // torrão de terra de cemitério jogado com a pá
+    noel: { fly: 0.32, arc: 16 },            // presente embrulhado girando, que estoura em confete
+    rosa: { fly: 0.3, arc: 12 },             // forminha de panetone quente, soltando vapor
   };
   const hsEnd = k => (HSHOT[k].fly || 0) + (HSHOT[k].dur || 0) + 0.32;
   const hsDir = i => { const a = i * 2.39996; return { x: Math.cos(a), y: Math.sin(a) }; };
@@ -3780,6 +4035,8 @@ const Scene = (() => {
         else if (k === 'ze') rect('#ff8c3c', q.x, q.y, 1, 1);
         else if (k === 'sebastiao') rect('#6a4a2a', q.x, q.y + i * 1.5, 1, 1);   // farelos caindo
         else if (k === 'bilu') rect('#ffffff', q.x, q.y, 1, 1);
+        else if (k === 'noel') rect(i % 2 ? '#ffd84a' : '#ffffff', q.x, q.y, 1, 1);
+        else if (k === 'rosa') rect('#f4f0e8', q.x, q.y - i, 1, 1);   // vapor
         ctx.globalAlpha = 1;
       }
       ctx.save(); ctx.translate(p.x, p.y);
@@ -3800,6 +4057,12 @@ const Scene = (() => {
       } else if (k === 'sebastiao') {
         ctx.rotate(age * 5);
         rect([92, 64, 36], -2, -1.5, 4, 3); rect([120, 86, 50], -2, -1.5, 2, 1); rect([60, 40, 22], 0, 0.5, 2, 1);
+      } else if (k === 'noel') {
+        ctx.rotate(age * 10);
+        rect([200, 36, 44], -2, -2, 4, 4); rect([255, 216, 74], -0.5, -2, 1, 4); rect([255, 216, 74], -2, -0.5, 4, 1); rect([255, 216, 74], -1.5, -3, 1, 1); rect([255, 216, 74], 0.5, -3, 1, 1);
+      } else if (k === 'rosa') {
+        ctx.rotate(age * 8);
+        rect([138, 90, 42], -2, -1, 4, 3); rect([232, 184, 96], -2, -2, 4, 1); rect([90, 40, 26], -1, -2, 1, 1); rect([90, 40, 26], 1, -2, 1, 1);
       }
       ctx.restore();
       return;
@@ -3826,6 +4089,13 @@ const Scene = (() => {
       ctx.globalAlpha = 1;
     } else if (k === 'sebastiao') {
       hsBurst(b.x, b.y, v, 9, 9, ['#5c4026', '#7a5634', '#3c2a18'], 1.5, 14);
+    } else if (k === 'noel') {
+      hsBurst(b.x, b.y, v, 10, 9, ['#ff4a4a', '#ffd84a', '#5ad86a', '#ffffff'], 1, 8);
+    } else if (k === 'rosa') {
+      hsBurst(b.x, b.y, v, 8, 7, ['#e8b860', '#c8903a', '#8a5a2a'], 1, 10);
+      ctx.globalAlpha = 0.6 * (1 - v);
+      for (let i = 0; i < 3; i++) rect('#f4f0e8', b.x - 2 + i * 2, b.y - 4 - v * 10 - i * 2, 2, 2);
+      ctx.globalAlpha = 1;
     }
   }
   const hshots = [];
@@ -3902,6 +4172,32 @@ const Scene = (() => {
           ctx.font = 'bold 7px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#000'; ctx.fillText('ESTALO!', f.x + 1, f.y - 21); ctx.fillStyle = '#ffe066'; ctx.fillText('ESTALO!', f.x, f.y - 22);
           ctx.globalAlpha = 1;
         }
+      } else if (f.k === 'gifts') {
+        // cinco presentes caem no pátio, quicam e somem
+        for (let i = 0; i < 5; i++) {
+          const u = Math.max(0, Math.min(1, (t - i * 0.09) / 0.6)), x = 30 + i * 26, y = -8 + u * u * 190 - (u >= 1 ? Math.max(0, Math.sin((t - i * 0.09 - 0.6) * 14) * 3 * (1.2 - t)) : 0);
+          if (t - i * 0.09 < 0) continue;
+          ctx.globalAlpha = Math.min(1, (f.life - t) * 2);
+          const c = [[200, 36, 44], [40, 140, 70], [60, 110, 200], [200, 36, 44], [230, 190, 60]][i];
+          rect(c, x - 2, y - 4, 5, 4); rect([255, 216, 74], x, y - 4, 1, 4); rect([255, 216, 74], x - 2, y - 2, 5, 1); rect([255, 216, 74], x - 1, y - 5, 1, 1); rect([255, 216, 74], x + 1, y - 5, 1, 1);
+          ctx.globalAlpha = 1;
+        }
+      } else if (f.k === 'feast') {
+        // vapor subindo do muro e do pátio, com cheiro de comida
+        ctx.globalAlpha = Math.max(0, 1 - t / f.life) * 0.6;
+        for (let i = 0; i < 8; i++) rect('#f4f0e8', WALL_X - 30 + i * 6 + Math.sin(t * 4 + i) * 2, 160 - t * 30 - (i % 3) * 6, 2, 2);
+        ctx.globalAlpha = 1;
+      } else if (f.k === 'sleep') {
+        // noite azulada sobre o campo e "z" subindo de quem está dormindo
+        const a = Math.min(1, t * 2, (f.life - t) * 1.5);
+        ctx.fillStyle = `rgba(30,40,100,${0.22 * a})`; ctx.fillRect(WALL_X, 0, W - WALL_X, H);
+        ctx.font = 'bold 6px sans-serif'; ctx.textAlign = 'center';
+        for (const z of S.horde.zs || []) {
+          if (z.dead || !(z.sleep > 0)) continue;
+          const ph = (time * 0.8 + (z.id % 7) / 7) % 1;
+          ctx.globalAlpha = a * (1 - ph); ctx.fillStyle = '#dfe8ff'; ctx.fillText(ph < 0.5 ? 'z' : 'Z', z.x + 3 + ph * 4, z.y - 20 * zsc(z) - ph * 10);
+        }
+        ctx.globalAlpha = 1;
       } else if (f.k === 'circus') {
         // holofotes de circo varrendo o campo, confete caindo; some no último segundo
         const a = Math.min(1, t / 0.4) * Math.min(1, (f.life - t) / 0.8);
@@ -3958,8 +4254,9 @@ const Scene = (() => {
   // efeito de abate (prêmio): morcegos ou um fantasminha saindo do zumbi comum
   const killFx = [];
   function spawnKillFx(x, y) {
-    const k = hwDone && Settings.get('killFx');
-    if (!k || k === 'none' || Settings.get('reduceFx')) return;
+    const k = Settings.get('killFx'), K = typeof KILL_FX !== 'undefined' && KILL_FX[k];
+    if (!K || k === 'none' || Settings.get('reduceFx') || (K.season && !Season.completed(K.season))) return;
+    if (k === 'neve') { for (let i = 0; i < 9; i++) killFx.push({ k: 'flake', x: x + rand(-5, 5), y: y - rand(4, 16), vx: rand(-10, 10), vy: rand(-14, 6), life: rand(0.9, 1.6), ph: rand(0, 6) }); return; }
     if (k === 'morcegos') for (let i = 0; i < 5; i++) killFx.push({ k: 'bat', x: x + rand(-3, 3), y: y - rand(6, 14), vx: rand(-14, 14), vy: rand(-26, -14), life: rand(0.9, 1.4), ph: rand(0, 6) });
     else killFx.push({ k: 'ghost', x: x - 1, y: y - 16, vx: 0, vy: -10, life: 1.5, ph: rand(0, 6) });
   }
@@ -3967,11 +4264,12 @@ const Scene = (() => {
   function drawKillFx() {
     const dt = Math.max(0, Math.min(0.1, time - killFxT)); killFxT = time;
     if (!killFx.length) return;
-    for (const f of killFx) { f.life -= dt; f.x += (f.vx + Math.sin(time * 6 + f.ph) * (f.k === 'ghost' ? 10 : 6)) * dt; f.y += f.vy * dt; }
+    for (const f of killFx) { f.life -= dt; f.x += (f.vx + Math.sin(time * 6 + f.ph) * (f.k === 'ghost' ? 10 : 6)) * dt; f.y += f.vy * dt; if (f.k === 'flake') { f.vy += 18 * dt; f.vx *= 0.96; } }
     for (let i = killFx.length - 1; i >= 0; i--) if (killFx[i].life <= 0) killFx.splice(i, 1);
     for (const f of killFx) {
       ctx.globalAlpha = Math.min(1, f.life * 2);
-      if (f.k === 'bat') { const up = Math.sin(time * 28 + f.ph) > 0; rect([26, 18, 28], f.x - 1, f.y, 3, 1); rect([26, 18, 28], f.x - 2, f.y + (up ? -1 : 1), 1, 1); rect([26, 18, 28], f.x + 2, f.y + (up ? -1 : 1), 1, 1); }
+      if (f.k === 'flake') { rect([246, 250, 255], f.x, f.y, 1, 1); if (f.ph > 3) { rect([210, 226, 246], f.x - 1, f.y, 1, 1); rect([210, 226, 246], f.x + 1, f.y, 1, 1); rect([210, 226, 246], f.x, f.y - 1, 1, 1); rect([210, 226, 246], f.x, f.y + 1, 1, 1); } }
+      else if (f.k === 'bat') { const up = Math.sin(time * 28 + f.ph) > 0; rect([26, 18, 28], f.x - 1, f.y, 3, 1); rect([26, 18, 28], f.x - 2, f.y + (up ? -1 : 1), 1, 1); rect([26, 18, 28], f.x + 2, f.y + (up ? -1 : 1), 1, 1); }
       else { rect([240, 240, 246], f.x, f.y, 4, 4); rect([240, 240, 246], f.x, f.y + 4, 1, 1); rect([240, 240, 246], f.x + 2, f.y + 4, 1, 1); rect([20, 20, 24], f.x + 1, f.y + 1, 1, 1); rect([20, 20, 24], f.x + 3, f.y + 1, 1, 1); }
     }
     ctx.globalAlpha = 1;
@@ -3979,11 +4277,12 @@ const Scene = (() => {
 
   function draw() {
     if (!ctx) return;
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    worldT();
     ctx.save();
     if (shake > 0 && !Settings.get('noShake')) ctx.translate(rand(-shake, shake), rand(-shake, shake));
     seasonK = typeof Season !== 'undefined' ? Season.current() : null;
     hwDone = typeof Season !== 'undefined' && Season.completed('halloween');
+    xmDone = typeof Season !== 'undefined' && Season.completed('natal');
 
     drawSky();
     drawCity();
@@ -4017,6 +4316,7 @@ const Scene = (() => {
     ents.sort((a, b) => a[0] - b[0]);
     for (const e of ents) e[1]();
 
+    if (S.horde.panettone) drawPanettone();
     drawWeather();
     drawSeasonSnow();
     drawFog();
@@ -4041,7 +4341,7 @@ const Scene = (() => {
     drawToasts();
     drawBanner();
     drawAlert();
-    if (redFlash > 0) { ctx.fillStyle = `rgba(200,20,20,${redFlash * 0.35})`; ctx.fillRect(0, 0, W, H); }
+    if (redFlash > 0) { ctx.fillStyle = `rgba(200,20,20,${redFlash * 0.35})`; ctx.fillRect(-EX, 0, W + EX, H); }
     if (typeof VFilter !== 'undefined') VFilter.overlay(ctx, scale);   // filtro visual: linhas, vinheta, chuvisco
   }
 
@@ -4174,6 +4474,14 @@ const Scene = (() => {
       ev: [0, 1, 2].map(i => ({ t: 1.3 + i * 0.18, k: 'grave', z: [i], d: 999, cast: i === 0 }))
         .concat([{ t: 1.4, k: 'text', x: DWALL + 10, y: 40, text: '🪦 DESCANSE EM PAZ', c: '#c8aa6e' }, { t: 2.2, k: 'hypno', hold: true, z: [3, 4], dur: 1.4 }, ban(1.2, 'sebastiao', 'sup')]),
       note: 'enterra quem está no muro; lápides seguram o resto' });
+
+    add('noel', 'basic', { zs: [Z(160, 30, 80, 16)], ev: [0.8, 1.9, 3].map(t => ({ t, k: 'hshot', hero: 'noel', z: [0], d: 8, fly: HSHOT.noel.fly })), note: 'presentes que estouram em confete' });
+    add('noel', 'act', { zs: [Z(170, 25, 80, 16)], ev: [{ t: 1.2, k: 'text', x: 60, y: 40, text: '🎁 +munição +sucata', c: '#ffd84a', cast: true }, ban(1.2, 'noel', 'act')], note: 'presentes caem no abrigo' });
+    add('noel', 'sup', { dur: 3.8, zs: six(110, 20), ev: [{ t: 1.3, k: 'hypno', hold: true, z: all6, dur: 2.2, cast: true }, { t: 1.4, k: 'text', x: 150, y: 40, text: '💤 NOITE FELIZ', c: '#dfe8ff' }, ban(1.2, 'noel', 'sup')], note: 'a horda inteira dorme' });
+    add('rosa', 'basic', { zs: [Z(160, 30, 80, 16)], ev: [0.8, 1.8, 2.8].map(t => ({ t, k: 'hshot', hero: 'rosa', z: [0], d: 7, fly: HSHOT.rosa.fly })), note: 'forminhas quentes' });
+    add('rosa', 'act', { zs: [Z(170, 25, 80, 16)], ev: [{ t: 1.2, k: 'text', x: DWALL + 10, y: 40, text: '🍽️ muro + feridos curados', c: '#ffd27a', cast: true }, ban(1.2, 'rosa', 'act')], note: 'repara o muro e cura' });
+    add('rosa', 'sup', { dur: 3.6, zs: [Z(110, 30, 80, 16), Z(135, 30, 80, 16), Z(160, 30, 80, 30, 'tanque'), Z(185, 30, 80, 16), Z(150, 30, 70, 16)],
+      ev: [{ t: 1.3, k: 'beam', z: [0, 1, 2, 3], d: 999, c: '232,184,96', w: 7, far: true, dur: 0.5, cast: true }, ban(1.2, 'rosa', 'sup')], note: 'esmaga a faixa mais cheia' });
     return out;
   }
 
@@ -4576,5 +4884,7 @@ const Scene = (() => {
   const marks = () => ({ corpses: corpses.length, kept: corpses.filter(c => c.kept).length, blood: decals.filter(d => !d.c).length, keptBlood: decals.filter(d => d.kept).length, pieces: pieces.length });
   // debug: testar os Fogos da Virada fora da data
   const virada = { show: () => newYearShow(), boss: () => { for (let i = 0; i < 3; i++) firework(i * 0.35, 380 + rand(-30, 30)); }, force: v => { viradaForce = !!v; }, forced: () => viradaForce, count: () => fireworks.length };
-  return { init, update, draw, float, gunTip, portrait, zportrait, demo, hasDemo, marks, restyle, virada };
+  // ponto do mundo (x, y) → fração da largura e da altura do canvas (conta o cenário extra à esquerda)
+  const frac = (x, y) => { const vw = cv && scale ? cv.width / scale : W; return { fx: (x + EX) / vw, fy: y / H }; };
+  return { init, update, draw, float, gunTip, portrait, zportrait, demo, hasDemo, marks, restyle, virada, frac };
 })();
