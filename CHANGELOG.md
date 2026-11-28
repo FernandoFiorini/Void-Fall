@@ -39,6 +39,7 @@ As versões seguem o formato `MAIOR.MÉDIA.PEQUENA`:
   - **💰 Saco do Krampus:** agarra um guarda e foge. Derrube-o antes que ele saia da tela.
 - **🏆 7 conquistas de Natal**, que só contam durante o evento. Quem fizer todas vira **Guardião do Natal** e ganha uma roupa exclusiva.
 - **📅 Diário** com o visual de Natal durante o evento.
+- **📣 Aviso de evento chegando:** nas duas semanas antes de um evento, o menu principal avisa quanto falta (por exemplo, "Natal chega em 3 dias").
 - **🖥️ Cenário na largura toda:** no PC, o cenário agora ocupa a largura inteira da tela, mostrando mais cidade à esquerda do abrigo, sem as faixas escuras dos lados.
 - **Prêmios de eventos:** as decorações e os pets do Halloween ficam guardados durante outro evento, para não misturar com o Natal.
 - **Correção:** ao continuar depois de um tempo fora, a cena às vezes ficava escura e demorava para clarear. Agora ela já começa com a luz certa.

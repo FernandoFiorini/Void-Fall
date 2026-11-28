@@ -687,7 +687,8 @@ const Menu = (() => {
       const any = Slots.list().some(Boolean);
       return `
         <div class="mm-radio"><span class="mm-rec">● REC</span> Rádio do Abrigo · 87,3 FM</div>
-        ${typeof Season !== 'undefined' && Season.current() ? (k => `<div class="mm-season">${SEASONS[k].icon} Evento <b>${SEASONS[k].nome}</b> até ${Season.until(k)}</div>`)(Season.current()) : ''}
+        ${typeof Season !== 'undefined' && Season.current() ? (k => `<div class="mm-season">${SEASONS[k].icon} Evento <b>${SEASONS[k].nome}</b> até ${Season.until(k)}</div>`)(Season.current())
+          : typeof Season !== 'undefined' && Season.upcoming() ? (u => `<div class="mm-season soon" title="Evento ${SEASONS[u.k].nome}: de ${u.date} até ${Season.until(u.k)}">${SEASONS[u.k].icon} <b>${SEASONS[u.k].nome}</b> chega ${u.days === 1 ? 'amanhã!' : `em ${u.days} dias · ${u.date}`}</div>`)(Season.upcoming()) : ''}
         ${typeof Season !== 'undefined' ? Season.badgeHtml(L && !L.broken ? L.name : null) : ''}
         <h1 class="mm-logo"><canvas id="mm-logo" aria-label="Voidfall"></canvas></h1>
         <p class="mm-tx" id="mm-tx" aria-live="polite"></p>
