@@ -22,7 +22,7 @@ const Heli = (() => {
 
   // Marcos do resgate (só na primeira cidade, uma vez por save): no fim das ondas 3 e 7 o rádio da Aurora responde,
   // com um prêmio pequeno, para a pessoa ver que está avançando até o helicóptero
-  const MARKS = [{ n: 3, res: { sucata: 30, municao: 20 }, caps: 5 }, { n: 7, res: { sucata: 60, municao: 40 }, caps: 8 }];
+  const MARKS = [{ n: 3, res: { sucata: 30, municao: 20 }, caps: 8 }, { n: 7, res: { sucata: 60, municao: 40 }, caps: 13 }];
   const marksOn = () => S.meta.city === 1;
   const marksDone = () => (S.meta.marks || []).length;
   function mark(n) {

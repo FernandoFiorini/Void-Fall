@@ -1190,6 +1190,14 @@ const Sound = (() => {
       noise({ type: 'highpass', f: 2500, f2: 6000, a: 0.02, d: 0.8, vol: 0.08, t });
       tone({ type: 'square', f: 600, f2: 300, d: 0.06, vol: 0.05, t, filter: { f: 1500 } });
     },
+    // Fogos da Virada (Natal): o assobio subindo e o estouro com estalinhos que se espalham
+    firework(d) {
+      const t = ac.currentTime, pan = panOf(d.x);
+      if (d.k === 'up') { tone({ type: 'sine', f: 900, f2: 2600, a: 0.05, d: 0.8, vol: 0.02, t, pan, send: 0.4 }); noise({ type: 'highpass', f: 3000, d: 0.6, vol: 0.015, t, pan }); return; }
+      thump({ f: 120, f2: 40, drop: 0.08, d: 0.6, vol: 0.2, pan, t });
+      noise({ type: 'lowpass', f: 1400, f2: 300, d: 0.5, vol: 0.1, t, pan, send: 0.7 });
+      crackle({ n: 18, f: 4000, d: 0.9, vol: 0.045, pan, t: t + 0.25 });
+    },
     // nuvem de gás do Portador: um sopro grave e chiado
     gas(d) {
       const t = ac.currentTime, pan = panOf(d.x);
@@ -1777,6 +1785,27 @@ const Sound = (() => {
   const hwNightOrgan = organStep('night');
   const nightOverride = () => hwOn() && typeof S !== 'undefined' && S && S.horde && S.horde.active && S.horde.event === 'bruxas';
 
+  // ---------- Evento de Natal: Noite Feliz (season.js) ----------
+  // "Noite Feliz" (Franz Gruber, 1818, domínio público) numa caixinha de música, em 6/8, com sininhos de trenó e baixo suave.
+  // [nota, duração em semicolcheias]; cada compasso de 6/8 = 12 semicolcheias
+  const XM_MEL = [[67,3],[69,1],[67,2],[64,6], [67,3],[69,1],[67,2],[64,6], [74,4],[74,2],[71,6], [72,4],[72,2],[67,6],
+    [69,4],[69,2],[72,3],[71,1],[69,2], [67,3],[69,1],[67,2],[64,6], [69,4],[69,2],[72,3],[71,1],[69,2], [67,3],[69,1],[67,2],[64,6],
+    [74,4],[74,2],[77,3],[74,1],[71,2], [72,6],[76,6], [72,3],[67,1],[64,2],[67,3],[65,1],[62,2], [60,12], [null,12]];
+  const XM_BASS = [48, 48, 43, 48, 53, 48, 53, 48, 43, 48, 43, 48, null];
+  const XM = { bpm: 75, on: [], len: 0 };
+  for (const [n, d] of XM_MEL) { XM.on[XM.len] = n; XM.len += d; }
+  const xmNight = () => typeof Season !== 'undefined' && Season.current() === 'natal' && typeof S !== 'undefined' && S && S.horde && S.horde.active && S.horde.event === 'feliz';
+  function xmNightStep(s, t) {
+    const sd = stepDur(), v = mv('night', t), nz = mn('night', t), k = (bar * 16 + s) % XM.len, n = XM.on[k];
+    if (n != null) musicBox(v, mtof(n + 12), 0.036, rand(-4, 4), rand(-0.2, 0.2));
+    if (k % 12 === 0) {
+      const b = XM_BASS[k / 12];
+      if (b != null) { v({ type: 'sine', f: mtof(b - 12), a: 0.05, hold: sd * 8, d: 1.2, vol: 0.05, send: 0.6 }); v({ type: 'triangle', f: mtof(b + 7), a: 0.3, hold: sd * 6, d: 0.8, vol: 0.012, send: 0.8 }); }
+    }
+    if (k % 6 === 0 && XM_BASS[Math.floor(k / 12)] != null) nz({ type: 'highpass', f: 7500, a: 0.002, d: 0.08, vol: 0.016, pan: k % 12 ? 0.4 : -0.4, send: 0.5 });   // sininhos de trenó
+    if (bossOnScreen() && s % 4 === 0) v({ type: 'sine', f: 90, f2: 46, a: 0.003, d: 0.3, vol: 0.22 });
+  }
+
   // Tensão (últimos segundos antes da horda): relógio e coração que aceleram, drone subindo, acordes dissonantes
   function tensionStep(s, t) {
     const sd = stepDur(), barLen = sd * 16, v = mv('tension', t), nz = mn('tension', t), f = flavor();
@@ -1854,7 +1883,7 @@ const Sound = (() => {
     if (S.horde.active) return bossOnScreen() ? 'boss' : 'night';
     return S.waveTimer <= TENSION_TIME ? 'tension' : 'day';
   }
-  const BPM = { menu: () => (hwOn() ? HW_BOX.bpm : MN.bpm), day: () => style().day.bpm, tension: () => TN.bpm, night: () => (nightOverride() ? HW_ORGAN.bpm : style().night.bpm), boss: () => BS.bpm };
+  const BPM = { menu: () => (hwOn() ? HW_BOX.bpm : MN.bpm), day: () => style().day.bpm, tension: () => TN.bpm, night: () => (nightOverride() ? HW_ORGAN.bpm : xmNight() ? XM.bpm : style().night.bpm), boss: () => BS.bpm };
   const stepDur = () => 60 / BPM[mood]() / 4;
   const FADE = { menu: 2, day: 3, tension: 2, night: 1.2, boss: 0.8 };
 
@@ -1882,7 +1911,7 @@ const Sound = (() => {
     while (nextTime < ac.currentTime + 0.15) {
       const sx = step % 16;
       if (mood === 'day') st.dayStep(sx, nextTime);
-      else if (mood === 'night') (nightOverride() ? hwNightOrgan : st.nightStep)(sx, nextTime);   // Noite das Bruxas: Órgão do Conde
+      else if (mood === 'night') (nightOverride() ? hwNightOrgan : xmNight() ? xmNightStep : st.nightStep)(sx, nextTime);   // Noite das Bruxas: Órgão do Conde
       else if (mood === 'tension') tensionStep(sx, nextTime);
       else if (mood === 'boss') bossStep(sx, nextTime);
       else (hwOn() ? hwMenuStep : menuStep)(sx, nextTime);   // Halloween: Caixinha Assombrada com uivos e risadas

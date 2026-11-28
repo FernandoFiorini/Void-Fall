@@ -6,6 +6,17 @@ As versões seguem o formato `MAIOR.MÉDIA.PEQUENA`:
 - **Média** (`1.00.000` → `1.01.000`): novos recursos ou mudanças grandes.
 - **Maior** (`1.00.000` → `2.00.000`): as maiores atualizações, que mudam o jogo como um todo.
 
+## 2.04.000
+
+Skins para as armas novas e mais Tampinhas para comprá-las.
+
+- **🎨 17 skins novas para as armas da 2.03.000,** cada uma com visual, efeito de tiro e som próprios (Loja › Skins, com ▶ Testar):
+  - **🤠 Revólver:** Cano Curto, Estrela do Xerife, Cartas Marcadas, Pistoleiro Fantasma e Tambor do Sol.
+  - **📌 Pregadeira:** Canteiro de Obras, Caixa de Ferramentas, Neon Industrial e Forja do Ferreiro.
+  - **🏹 Besta:** Caçador, Mata Fechada, Sombra da Noite e Fúria do Dragão.
+  - **🪝 Arpão:** Barco de Pesca, Velho Baleeiro, Abismo e Senhor dos Mares.
+- **🏷️ Cerca de 65% mais Tampinhas:** as caixas trazem mais (★ 5, ★★ e ★★★ 17), cada fragmento repetido vale 8, o Diário e os marcos do resgate dão mais, e a moeda que sobra dos eventos vira Tampinhas a cada 3 (eram 5). Para dar conta do catálogo de skins, que cresceu.
+
 ## 2.03.000
 
 O arsenal do líder ficou bem maior: 8 armas novas, inimigos elite que pedem cada uma, sons novos para todas e um Pesadelo mais desafiador.

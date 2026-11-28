@@ -666,6 +666,16 @@ const Scene = (() => {
       if (c === 2) Object.assign(L, { shirt: [40, 60, 40], cap: null, longHair: false,
         head: (R, dy, o, hx) => { R([224, 120, 32], hx - 1, -17 + dy, 7, 6); R([180, 80, 20], hx + 1, -17 + dy, 1, 6); R([255, 220, 90], hx + 2, -15 + dy, 1, 1); R([255, 220, 90], hx + 4, -15 + dy, 1, 1); R([255, 220, 90], hx + 1, -13 + dy, 5, 1); R([60, 110, 50], hx + 2, -19 + dy, 2, 2); } });
     }
+    // Zumbi Natalino (evento de Natal): gorro de Papai Noel, suéter feio de Natal ou chifre de rena com nariz vermelho
+    if (t === 'natalino') {
+      const c = i % 3;
+      if (c === 0) Object.assign(L, { shirt: [160, 34, 40], cap: null,
+        head: (R, dy, o, hx) => { const G = [196, 30, 36], W = [240, 240, 244]; R(G, hx, -20 + dy, 5, 2); R(G, hx + 2, -21 + dy, 4, 1); R(G, hx + 5, -22 + dy, 2, 1); R(W, hx - 1, -18 + dy, 7, 1); R(W, hx + 6, -23 + dy, 2, 2); } });
+      if (c === 1) Object.assign(L, { shirt: [38, 104, 58], cap: null,
+        body: (R, dy) => { const W = [236, 236, 240], V = [200, 40, 44]; R(W, -3, -10 + dy, 6, 1); R(V, -2, -9 + dy, 1, 1); R(V, 0, -9 + dy, 1, 1); R(V, 2, -9 + dy, 1, 1); R(W, -3, -8 + dy, 6, 1); R(W, -1, -7 + dy, 2, 1); } });
+      if (c === 2) Object.assign(L, { shirt: [112, 78, 52], cap: null, longHair: false,
+        head: (R, dy, o, hx) => { const A = [150, 108, 66]; R(A, hx, -19 + dy, 1, 2); R(A, hx - 1, -21 + dy, 1, 2); R(A, hx + 1, -21 + dy, 1, 1); R(A, hx + 3, -19 + dy, 1, 2); R(A, hx + 4, -21 + dy, 1, 2); R(A, hx + 2, -21 + dy, 1, 1); R([235, 40, 40], hx + 5, -13 + dy, 1, 1); } });
+    }
     if (t === 'blindado') Object.assign(L, { shirt: [34, 44, 74], pants: [28, 32, 52], vest: [26, 30, 40], riot: true, cap: null, longHair: false, oneArm: false });
     // elite
     if (t === 'batedor') Object.assign(L, { shirt: [200, 84, 60], pants: [40, 40, 60], lean: 3, cap: [200, 40, 40], longHair: false });
@@ -1163,6 +1173,7 @@ const Scene = (() => {
 
   let heliT = 0;
   function on(type, d) {
+    if (type === 'zdeath' || type === 'waveEnd') viradaOnEvent(type, d);
     if (type === 'heli' && (d.k === 'arrive' || d.k === 'leave')) heliAnim = { k: d.k === 'arrive' ? 'in' : 'out', t: 0 };
     switch (type) {
       case 'weaponSwap': leaderSwap = 0.22; break;
@@ -1589,6 +1600,10 @@ const Scene = (() => {
     if (seasonK === 'halloween' && ev !== 'sangue' && ev !== 'acida') {
       top2 = mix([58, 30, 86], [12, 8, 26], night); mid = mix([150, 60, 90], [46, 20, 56], night); bot = mix([250, 140, 50], [120, 44, 40], night);
     }
+    // Natal: céu de inverno, azul-claro e frio de dia, azul fundo à noite
+    if (seasonK === 'natal' && ev !== 'sangue' && ev !== 'acida') {
+      top2 = mix([118, 150, 192], [8, 12, 30], night); mid = mix([170, 192, 218], [20, 30, 58], night); bot = mix([222, 228, 238], [44, 56, 88], night);
+    }
     const g = ctx.createLinearGradient(0, 0, 0, GY);
     g.addColorStop(0, `rgb(${top2})`); if (mid) g.addColorStop(0.55, `rgb(${mid})`); g.addColorStop(1, `rgb(${bot})`);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, GY);
@@ -1713,8 +1728,11 @@ const Scene = (() => {
     else for (const b of city.far) {
       building(b, GY, L.far, L.neon ? `rgba(90,200,255,${0.25 + night * 0.35})` : null);
     }
+    const xmas = seasonK === 'natal';
+    if (xmas) { for (const b of city.far) snowCap(b, 1); drawBigTree(); }
     if (seasonK !== 'halloween') for (const b of city.near) {
       building(b, GY, L.near, neon);
+      if (xmas) snowCap(b, 2);
       for (const w of b.win) {
         const wx = b.x + w.x, wy = GY - b.h + w.y;
         if (wy < GY - b.h + Math.max(...b.jag) + 2) continue;
@@ -1724,6 +1742,7 @@ const Scene = (() => {
           ctx.fillStyle = `rgba(${L.lit[Math.floor(w.f) % L.lit.length]},${glow * 0.9})`; ctx.fillRect(wx, wy, 2, 3);
         } else rect(L.win, wx, wy, 2, 3);
       }
+      if (xmas && Math.round(b.x) % 2 === 0) roofLights(b);
     }
     // a horda no horizonte
     if (hordeVis > 0.01) {
@@ -1770,6 +1789,16 @@ const Scene = (() => {
       const g = ctx.createLinearGradient(0, H - 70, 0, H);
       g.addColorStop(0, 'rgba(140,70,190,0)'); g.addColorStop(1, `rgba(140,70,190,${0.28 + 0.06 * Math.sin(time * 0.8)})`);
       ctx.fillStyle = g; ctx.fillRect(WALL_X, H - 70, W - WALL_X, 70);
+    }
+    // Noite Feliz (evento de Natal): neve caindo devagar sobre o campo, balançando, e um brilho quente rasteiro
+    if (S.horde.event === 'feliz') {
+      const g = ctx.createLinearGradient(0, H - 60, 0, H);
+      g.addColorStop(0, 'rgba(255,200,120,0)'); g.addColorStop(1, 'rgba(255,200,120,0.12)');
+      ctx.fillStyle = g; ctx.fillRect(WALL_X, H - 60, W - WALL_X, 60);
+      for (let i = 0; i < 110; i++) {
+        const x = (i * 53.7 + time * 9 + Math.sin(time * 0.9 + i) * 6) % (W + 10) - 5, y = (i * 37.3 + time * (22 + (i % 5) * 4)) % H;
+        ctx.fillStyle = `rgba(255,255,255,${0.5 + (i % 3) * 0.2})`; ctx.fillRect(x, y, i % 4 === 0 ? 2 : 1, i % 4 === 0 ? 2 : 1);
+      }
     }
     if (S.horde.event === 'acida') {
       ctx.strokeStyle = 'rgba(160,230,90,0.45)'; ctx.lineWidth = 0.6;
@@ -1916,6 +1945,7 @@ const Scene = (() => {
     rect([86, 76, 60], 0, GY, W, H - GY);
     rect([62, 60, 60], 0, 158, W, 37);
     rect([74, 72, 70], 0, 158, W, 1);
+    if (seasonK === 'natal') snowField();
     const hw = seasonK === 'halloween';
     // Halloween: faixas pintadas de laranja e roxo, no lugar do amarelo
     for (let x = WALL_X + 18, i = 0; x < W; x += 22, i++) rect(hw ? (i % 2 ? [150, 90, 170] : [220, 120, 40]) : [150, 140, 96], x, 176, 10, 1);
@@ -1937,6 +1967,141 @@ const Scene = (() => {
     }
     rect([56, 56, 62], 425, 106, 2, 51); rect([56, 56, 62], 425, 106, 11, 2); rect([80, 80, 70], 433, 108, 4, 2);
     if (hw) drawWagonHay(372, 186); else drawWreck(372, 186);
+    if (seasonK === 'natal') snowTops();
+  }
+
+  // ---------- Natal (evento): neve na cidade, pisca-pisca e a árvore gigante ----------
+  const SNOWC = () => mix([236, 240, 248], [150, 164, 200], night * 0.6);
+  const XCOL = [[255, 64, 64], [80, 220, 100], [255, 210, 80], [90, 160, 255]];
+  // camada de neve seguindo o topo recortado do prédio
+  function snowCap(b, th) {
+    const y0 = GY - b.h + th / 2;
+    ctx.strokeStyle = `rgb(${SNOWC()})`; ctx.lineWidth = th; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(b.x, y0 + b.jag[0]); ctx.lineTo(b.x + b.w * 0.35, y0 + b.jag[1]); ctx.lineTo(b.x + b.w * 0.6, y0 + b.jag[2]); ctx.lineTo(b.x + b.w, y0 + b.jag[3]); ctx.stroke();
+  }
+  // pisca-pisca pendurado logo abaixo do telhado
+  function roofLights(b) {
+    const y0 = GY - b.h, P = [[0, b.jag[0]], [0.35, b.jag[1]], [0.6, b.jag[2]], [1, b.jag[3]]];
+    for (let x = b.x + 1, k = 0; x < b.x + b.w - 1; x += 3, k++) {
+      const f = (x - b.x) / b.w; let j = 0; while (j < 2 && f > P[j + 1][0]) j++;
+      const u = (f - P[j][0]) / (P[j + 1][0] - P[j][0]), y = Math.round(y0 + P[j][1] + (P[j + 1][1] - P[j][1]) * u) + 3;
+      const c = XCOL[k % 4], on = Math.floor(time * 2 + k * 0.5) % 3 !== 0;
+      rect(on ? c : shade(c, 0.4), x, y, 1, 1);
+      if (on && night > 0.3 && k % 4 === 0) light(x, y, 4, c.join(','), 0.2 * night);
+    }
+  }
+  // a árvore de Natal enorme no meio da cidade, com bolas, luzes e a estrela no topo
+  function drawBigTree() {
+    const x = 268, base = GY, tiers = [[base - 8, 30, 26], [base - 27, 24, 24], [base - 45, 18, 22], [base - 61, 11, 18]];
+    const G = mix([44, 110, 64], [20, 52, 38], night * 0.7), G2 = mix([30, 84, 48], [12, 36, 26], night * 0.7);
+    rect([70, 48, 30], x - 3, base - 10, 6, 10);
+    for (const [by, hw, h] of tiers) {
+      ctx.fillStyle = `rgb(${G})`; ctx.beginPath(); ctx.moveTo(x - hw, by); ctx.lineTo(x, by - h); ctx.lineTo(x + hw, by); ctx.fill();
+      ctx.fillStyle = `rgb(${G2})`; ctx.beginPath(); ctx.moveTo(x, by - h); ctx.lineTo(x + hw, by); ctx.lineTo(x + hw * 0.3, by); ctx.fill();   // lado na sombra
+      rect(SNOWC(), x - hw + 3, by - 1, hw * 2 - 6, 1);   // neve na ponta dos galhos
+    }
+    for (let k = 0; k < 28; k++) {
+      const [by, hw, h] = tiers[k % 4], v = ((k * 53) % 11) / 11, f = ((k * 37) % 17) / 17;
+      const yy = by - 3 - v * (h - 9), half = hw * (1 - (by - yy) / h), ox = Math.round(x + (f * 2 - 1) * half * 0.8), oy = Math.round(yy);
+      const c = XCOL[k % 4], big = k % 3 === 0, on = night < 0.2 || Math.sin(time * 2.4 + k * 1.3) > -0.4;
+      rect(on ? c : shade(c, 0.5), ox, oy, big ? 2 : 1, big ? 2 : 1);
+      if (on && big && night > 0.3) light(ox + 1, oy + 1, 5, c.join(','), 0.25 * night);
+    }
+    const top = base - 81, gold = [255, 214, 90];   // estrela
+    rect(gold, x - 1, top - 1, 3, 3); rect(gold, x, top - 3, 1, 7); rect(gold, x - 3, top, 7, 1); rect([255, 250, 220], x, top, 1, 1);
+    light(x, top, 14 + Math.sin(time * 2) * 1.5, '255,220,120', 0.25 + 0.4 * night);
+  }
+  // calçada coberta de neve atrás da rua
+  function snowField() {
+    const s = SNOWC(), s2 = shade(s, 0.9);
+    rect(s, 0, GY, W, 158 - GY);
+    for (let x = 0; x < W; x += 7) rect(s2, x + ((x * 13) % 5), GY + 2 + ((x * 7) % 5), 3, 1);
+  }
+  // montinhos na beira da rua, manchas no acampamento e neve em cima do carro e do poste
+  function snowTops() {
+    const s = SNOWC();
+    for (let x = 0; x < W; x += 5) { const h = 1 + ((x * 31) % 3); rect(s, x, 158, 4, h); rect(s, x + 1, 195 - h, 4, h); }
+    for (let i = 0; i < 14; i++) rect(s, (i * 47) % (WALL_X - 8), 163 + ((i * 29) % 28), 4 + (i % 3) * 2, 1);
+    rect(s, 307, 141, 18, 1); rect(s, 300, 147, 34, 1); rect(s, 425, 105, 11, 1);
+  }
+  // neve no abrigo, guirlanda na porta, pisca-pisca do telhado ao muro e uma arvorezinha no telhado
+  function drawXmasDeco(top) {
+    const s = SNOWC();
+    rect(s, 0, 98, 68, 1); for (let x = 2; x < 66; x += 9) rect(s, x, 97, 4, 1);
+    rect(s, 34, 81, 14, 1); if (S.build.lab > 0) rect(s, 5, 83, 24, 1);
+    if (S.wallHp > 0) rect(s, WALL_X, top - 5, 10, 1);
+    const G = [40, 120, 60];
+    for (let a = 0; a < 12; a++) { const t = a / 12 * Math.PI * 2; rect(G, Math.round(32 + Math.cos(t) * 4), Math.round(129 + Math.sin(t) * 4), 2, 2); }
+    rect([255, 210, 80], 29, 127, 1, 1); rect([230, 50, 50], 36, 130, 1, 1); rect([230, 50, 50], 30, 132, 1, 1);
+    rect([210, 40, 40], 32, 133, 3, 2); rect([210, 40, 40], 31, 134, 1, 2); rect([210, 40, 40], 35, 134, 1, 2);   // laço
+    for (let x = 66; x < WALL_X; x += 2) {
+      const y = 100 + Math.round(Math.sin((x - 66) / (WALL_X - 66) * Math.PI) * 10) + Math.round((top - 104) * (x - 66) / (WALL_X - 66));
+      rect([30, 50, 34], x, y, 2, 1);
+      if (x % 6 === 0) { const k = x / 6, c = XCOL[k % 4], lit = Math.floor(time * 2.5 + k * 0.7) % 3 !== 0;
+        rect(lit ? c : shade(c, 0.4), x, y + 1, 1, 2); if (lit && night > 0.2 && k % 2 === 0) light(x, y + 2, 6, c.join(','), 0.25 * night); }
+    }
+    const tx = 52;
+    rect([90, 60, 36], tx - 1, 95, 2, 3);
+    for (const [y, w] of [[93, 9], [90, 7], [87, 5], [85, 3]]) rect([40, 116, 62], tx - Math.floor(w / 2), y, w, 2);
+    rect([255, 214, 90], tx - 1, 83, 2, 2);
+    for (const [bx, by, k] of [[tx - 3, 94, 0], [tx + 2, 91, 1], [tx - 1, 88, 2]]) rect(Math.sin(time * 3 + k * 2) > -0.3 ? XCOL[k] : shade(XCOL[k], 0.5), bx, by, 1, 1);
+    if (night > 0.2) light(tx, 84, 8, '255,220,120', 0.3 * night);
+  }
+  // neve fina caindo o tempo todo (na Noite Feliz cai a neve mais forte, do drawWeather)
+  function drawSeasonSnow() {
+    if (seasonK !== 'natal' || (S.horde.active && (S.horde.event === 'feliz' || S.horde.event === 'acida'))) return;
+    for (let i = 0; i < 45; i++) {
+      const x = (i * 71.3 + time * 6 + Math.sin(time * 0.7 + i) * 5) % (W + 10) - 5, y = (i * 43.7 + time * (14 + (i % 4) * 3)) % H;
+      ctx.fillStyle = `rgba(255,255,255,${0.45 + (i % 3) * 0.15})`; ctx.fillRect(x, y, 1, 1);
+    }
+  }
+
+  // ---------- Fogos da Virada (Natal: 31/12 e 01/01) ----------
+  // chefes derrotados soltam fogos; a primeira horda vencida no dia 01/01 termina com uma queima de fogos sobre o abrigo
+  const fireworks = []; let fwT = 0, viradaForce = false;
+  const viradaOn = () => {
+    if (typeof Season === 'undefined' || Season.current() !== 'natal') return false;
+    const d = new Date(), m = d.getMonth() + 1, dd = d.getDate();
+    return viradaForce || (m === 12 && dd === 31) || (m === 1 && dd === 1);
+  };
+  const isNewYear = () => { const d = new Date(); return viradaForce || (d.getMonth() === 0 && d.getDate() === 1); };
+  function firework(delay = 0, x) {
+    fireworks.push({ x: x ?? rand(WALL_X - 120, W - 30), y: GY, ty: rand(22, 70), vy: -rand(120, 150), t: -delay, c: XCOL[ri(0, 3)], c2: XCOL[ri(0, 3)] });
+  }
+  function fwBurst(f) {
+    const n = 36, ring = Math.random() < 0.4;
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2, sp = ring ? rand(28, 34) : rand(8, 38);
+      parts.push({ x: f.x, y: f.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: 18, life: rand(1, 1.6), max: 1.6, c: i % 2 ? f.c : f.c2, s: i % 3 ? 1 : 2, glow: i % 12 === 0 ? f.c.join(',') : null });
+    }
+    flashes.push({ x: f.x, y: f.y, r: 40, c: f.c.join(','), a: 0.5, life: 0.4, max: 0.4 });
+    emit('firework', { k: 'boom', x: f.x });
+  }
+  function drawFireworks() {
+    const dt = Math.max(0, Math.min(0.1, time - fwT)); fwT = time;
+    for (const f of fireworks) {
+      f.t += dt;
+      if (f.t < 0) continue;
+      if (!f.up) { f.up = true; emit('firework', { k: 'up', x: f.x }); }
+      f.y += f.vy * dt;
+      if (Math.random() < 0.7) parts.push({ x: f.x, y: f.y + 2, vx: rand(-4, 4), vy: rand(4, 12), life: 0.5, max: 0.5, c: [255, 210, 150], s: 1, a: 0.7 });
+      rect([255, 240, 200], f.x, f.y, 1, 2);
+      if (f.y <= f.ty) { f.done = true; fwBurst(f); }
+    }
+    prune(fireworks, f => !f.done);
+  }
+  // a queima de fogos do Ano Novo, com o letreiro
+  function newYearShow(n = 14) {
+    for (let i = 0; i < n; i++) firework(i * 0.3 + rand(0, 0.15));
+    banner = { t: 'FELIZ ANO NOVO!', sub: `O abrigo atravessou a virada para ${new Date().getFullYear() + (new Date().getMonth() === 11 ? 1 : 0)}`, c: '#ffd860', life: 5, max: 5 };
+  }
+  function viradaOnEvent(type, d) {
+    if (!viradaOn()) return;
+    if (type === 'zdeath' && ZTYPES[d.type] && ZTYPES[d.type].boss) for (let i = 0; i < 3; i++) firework(0.2 + i * 0.35, d.x + rand(-30, 30));
+    if (type === 'waveEnd' && isNewYear() && S.meta.season) {
+      const id = Season.idOf('natal');
+      if (S.meta.season.ny !== id) { S.meta.season.ny = id; later.push({ t: 2.6, fn: () => newYearShow() }); }
+    }
   }
 
   // ---------- Halloween: carroças e a estrada pintada ----------
@@ -2668,6 +2833,7 @@ const Scene = (() => {
     ctx.beginPath(); ctx.rect(z.x - 30, ground - 80, 60, 80); ctx.clip();
     L.pose = 'zattack';
     drawHuman(z.x, z.y + sink * 21 * s, L);
+    if (seasonK === 'natal') { rect(SNOWC(), 0, -12, 40, 1); rect(SNOWC(), 8, -19, 22, 1); }   // Natal: neve no capô e no teto
     ctx.restore();
   }
 
@@ -3413,6 +3579,7 @@ const Scene = (() => {
   function drawSeasonDeco() {
     const on = seasonK === 'halloween';
     const lvl = Math.min(S.build.muro, 6), top = GY - 10 - lvl * 3;
+    if (seasonK === 'natal') drawXmasDeco(top);
     if (on || hwPrize('hwPumpkins')) {
       if (S.wallHp > 0) pumpkin(WALL_X + 2, top - 9, 0);
       pumpkin(3, 93, 1); pumpkin(24, 93, 2);
@@ -3851,9 +4018,11 @@ const Scene = (() => {
     for (const e of ents) e[1]();
 
     drawWeather();
+    drawSeasonSnow();
     drawFog();
     drawPlanes();
     drawProjectiles();
+    if (fireworks.length) drawFireworks();
     drawEffects();
     drawKillFx();
     { const dt = Math.max(0, Math.min(0.1, time - prayersT)); prayersT = time; if (prayers.length) drawPrayers(dt); }
@@ -4405,5 +4574,7 @@ const Scene = (() => {
 
   // contagem das marcas no chão (usada nos testes e no debug)
   const marks = () => ({ corpses: corpses.length, kept: corpses.filter(c => c.kept).length, blood: decals.filter(d => !d.c).length, keptBlood: decals.filter(d => d.kept).length, pieces: pieces.length });
-  return { init, update, draw, float, gunTip, portrait, zportrait, demo, hasDemo, marks, restyle };
+  // debug: testar os Fogos da Virada fora da data
+  const virada = { show: () => newYearShow(), boss: () => { for (let i = 0; i < 3; i++) firework(i * 0.35, 380 + rand(-30, 30)); }, force: v => { viradaForce = !!v; }, forced: () => viradaForce, count: () => fireworks.length };
+  return { init, update, draw, float, gunTip, portrait, zportrait, demo, hasDemo, marks, restyle, virada };
 })();

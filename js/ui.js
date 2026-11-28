@@ -196,7 +196,7 @@ function buildUI() {
     if (t === 'seasonGoal') {
       const k = Season.current(), Sx = k && SEASONS[k];
       if (Sx) toast({ icon: Sx.icon, label: d.all ? 'Todas as metas do evento!' : 'Meta do evento cumprida', name: `${d.icon} ${d.txt}`,
-        desc: `+${d.coin} ${Sx.coin.icon} ${Sx.coin.nome}.${d.all ? ' Escolha o seu prêmio final na 🎃 Barraca!' : ''}`, btn: 'Ver na Barraca', onBtn: () => openShop('evento') });
+        desc: `+${d.coin} ${Sx.coin.icon} ${Sx.coin.nome}.${d.all ? ` Escolha o seu prêmio final na ${Sx.shop.icon} ${Sx.shop.nome}!` : ''}`, btn: `Ver na ${Sx.shop.nome}`, onBtn: () => openShop('evento') });
     }
     if (t === 'goalDone' && !simulating) toast({ icon: '🎯', label: 'Objetivo da cidade cumprido', name: `${d.icon} ${d.txt}`,
       desc: `+${Math.round(HOPE_GOAL * 100)}% de ✨ Esperança quando você evacuar desta cidade.`, btn: 'Ver objetivos', onBtn: () => openTab('evacuacao') });
@@ -562,6 +562,7 @@ function render() {
     $('shop-season').hidden = !sk;
     if (sk) {
       const coin = Season.coin(), Sx = SEASONS[sk];
+      if (sTab.firstChild && sTab.firstChild.nodeType === 3) sTab.firstChild.nodeValue = `${Sx.shop.icon} ${Sx.shop.nome}`;
       $('shop-season').innerHTML = `${Sx.coin.icon} <b>${fmt(coin)}</b> <small>${Sx.coin.nome}</small>`;
       // selo: quantas coisas do evento dá para comprar agora
       const can = [...WSkins.DEFS.filter(d => d.season === sk && !WSkins.owned(d.id) && coin >= WSkins.PRICE[d.rar]),

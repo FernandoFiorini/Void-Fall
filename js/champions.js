@@ -21,10 +21,11 @@ const CHAMP_NEAR_WALL = 70;              // "perto do muro": até essa distânci
 // pity: no máximo isso de caixas seguidas sem fragmento de herói que você ainda não tem · caps: 🏷️ por fragmento repetido
 // caps: Tampinhas por fragmento repetido · capsBy: Tampinhas fixas de cada caixa, por estrela (★ pouco, ★★ e ★★★ médio)
 // Herói repetido na ★★★ (todos já liberados) vira frags × caps Tampinhas.
-const BOX = { up2: 0.20, up3: 0.10, frags: 6, pity: 10, caps: 5, capsBy: [0, 3, 10, 10] };
+// (Tampinhas ~65% maiores desde a 2.03.000, para o catálogo de skins maior: eram caps 5 e capsBy [0, 3, 10, 10])
+const BOX = { up2: 0.20, up3: 0.10, frags: 6, pity: 10, caps: 8, capsBy: [0, 5, 17, 17] };
 // Limite de caixas guardadas: com BOX_MAX na fila, as caixas comuns que chegarem viram 🏷️ Tampinhas na hora
 // (BOX_OVER, por tipo). As caixas garantidas (Aurora, evacuação) e as resgatadas no Diário (extra.keep) sempre entram.
-const BOX_MAX = 20, BOX_OVER = { chefe: 5, airdrop: 10, diario: 10, abobora: 10 };
+const BOX_MAX = 20, BOX_OVER = { chefe: 8, airdrop: 17, diario: 17, abobora: 17 };
 // Loja: fragmento escolhido (conteúdo garantido, sem sorte) e pacote de Tampinhas
 // (os preços em cash ficam no SHOP, em config.js)
 const FRAG_COST = SHOP.fragmento.cost, FRAG_DAY = 1, CAPS_PACK = 15;
@@ -734,7 +735,7 @@ const Champions = (() => {
     // Tampinhas fixas da caixa
     if (r.caps) card('caps', 'Tampinhas', '🏷️', `+${r.caps} 🏷️`, 'Tampinhas', '<small>para skins na Loja</small>');
     // caixa do evento: moeda do evento e, às vezes, uma skin do evento
-    if (out.coin) card('new', 'Evento', SEASONS[r.season].coin.icon, `+${out.coin}`, SEASONS[r.season].coin.nome, '<small>para a 🎃 Barraca</small>');
+    if (out.coin) card('new', 'Evento', SEASONS[r.season].coin.icon, `+${out.coin}`, SEASONS[r.season].coin.nome, `<small>para a ${SEASONS[r.season].shop.icon} ${SEASONS[r.season].shop.nome}</small>`);
     if (out.skin) { const sd = WSkins.byId[out.skin] || OSkins.byId[out.skin]; card('hero', 'Skin do evento!', '🎁', sd.nome, WSkins.byId[out.skin] ? LWEAPONS[sd.w].nome : 'Roupa', '<small>já está nas suas skins</small>'); }
     const frags = [...out.items].sort((a, b) => (a.caps ? 1 : 0) - (b.caps ? 1 : 0));
     for (const i of frags) {

@@ -625,6 +625,14 @@ const Debug = (() => {
           note(`evento ligado: ${SEASONS.halloween.nome} (até ${Season.until('halloween')}). Selo no topo; fantasiados nas hordas.`);
           return true;
         }, 'liga o evento mesmo fora de 20/10 a 03/11 (fecha o menu para você ver o selo no topo)'],
+        evNatal: ['🎄 Forçar Natal', () => {
+          Season.setForce('natal'); render();
+          if (S.horde.active && !S.horde.train) for (let i = 0; i < 4; i++) S.horde.queue.unshift('natalino');
+          toast({ icon: '🎄', label: 'Evento ligado (debug)', name: `${SEASONS.natal.nome} até ${Season.until('natal')}`,
+            desc: S.horde.active ? 'Selo no topo e 4 Zumbis Natalinos entrando agora. Cada um solta 🍪.' : 'Selo no topo da tela. Os Zumbis Natalinos aparecem na próxima horda (use "Próxima noite especial" para ver vários).' });
+          note(`evento ligado: ${SEASONS.natal.nome} (até ${Season.until('natal')}). Selo no topo; natalinos nas hordas.`);
+          return true;
+        }, 'liga o evento mesmo fora de 01/12 a 06/01 (fecha o menu para você ver o selo no topo)'],
         evOff: ['🌑 Encerrar evento agora', () => { Season.endNow(); note('evento desligado: a moeda que sobrou virou Tampinhas (veja o registro).'); }, 'como se o evento tivesse acabado: converte os Doces em 🏷️'],
         evDate: ['📅 Seguir a data real', () => { Season.setForce(null); note(`seguindo a data do computador: ${Season.current() ? 'evento ativo' : 'nenhum evento agora'}.`); }, 'tira o forçado: liga e desliga pelo calendário'],
       }],
@@ -635,13 +643,15 @@ const Debug = (() => {
           note('metas cumpridas (com os Doces de cada uma). Escolha o prêmio final na Loja › 🎃 Barraca.');
         }, 'completa as 5 metas na hora, para testar o prêmio final'],
         evBox: ['🎃 +1 Caixa de Abóbora', () => { Champions.addBox('abobora', 'Debug', null, { season: 'halloween' }); note('clique na caixa em cima do abrigo (fora da horda).'); }, 'a caixa do evento: fragmentos da Dona Zica e do Sebastião, Doces e às vezes uma skin'],
-        evCoin: ['🍬 +50 Doces', () => { if (!Season.current()) { note('ligue o evento primeiro.'); return; } Season.gain(50, 200, 120); note(`agora: ${Season.coin()} Doces.`); }, 'moeda do evento'],
-        evNight: ['🌙 Próxima noite: Noite das Bruxas', () => { if (!Season.current()) { note('ligue o evento primeiro.'); return; } S.pending = 'bruxas'; S.waveTimer = Math.min(S.waveTimer, 5); note('a próxima horda é a Noite das Bruxas (em 5s).'); }, 'muitos Zumbis Fantasiados, névoa roxa e Doces em dobro'],
+        evCoin: ['🪙 +50 da moeda do evento', () => { const k = Season.current(); if (!k) { note('ligue o evento primeiro.'); return; } Season.gain(50, 200, 120); note(`agora: ${Season.coin()} ${SEASONS[k].coin.nome}.`); }, 'Doces no Halloween, Biscoitos no Natal'],
+        evNight: ['🌙 Próxima noite especial', () => { const k = Season.current(); if (!k) { note('ligue o evento primeiro.'); return; } S.pending = SEASONS[k].night; S.waveTimer = Math.min(S.waveTimer, 5); note(`a próxima horda é a ${Endgame.EVENTS[SEASONS[k].night].nome} (em 5s).`); }, 'Noite das Bruxas no Halloween, Noite Feliz no Natal: muitos zumbis do evento e moeda em dobro'],
         dailyOpen: ['📅 Abrir o Diário', () => Daily.open(), 'a janela do login diário'],
         dailyNext: ['⏭️ Diário: passar para amanhã', () => { Daily.dbgShift(1); Daily.open(); note(`relógio do Diário +${Daily.offset()} dia(s).`); }, 'avança 1 dia no relógio do Diário e abre a janela'],
         dailyMiss: ['💤 Diário: ficar 3 dias fora', () => { Daily.dbgShift(3); Daily.open(); note('3 dias depois: a sequência espera no mesmo dia.'); }, 'testa a pausa (não zera)'],
         dailyReset: ['↺ Diário: zerar', () => { Daily.dbgReset(); note('Diário de volta ao dia 1 e relógio real.'); }, 'volta ao dia 1 e tira o avanço de relógio'],
-        evRich: ['🧟 Horda cheia de fantasiados', () => { if (!Season.current()) { note('ligue o evento primeiro.'); return; } S.pending = 'bruxas'; S.meta.season.night = null; S.waveTimer = Math.min(S.waveTimer, 5); note('Noite das Bruxas forçada de novo nesta cidade (ignora o limite de uma por cidade).'); }, 'para ver vários fantasiados de uma vez'],
+        evFw: ['🎆 Ver a queima de fogos do Ano Novo', () => { Scene.virada.show(); return true; }, 'a queima de fogos com o letreiro, como no fim da primeira horda de 01/01 (fecha o menu)'],
+        evFwOn: ['🎆 Ligar a Virada agora', () => { Scene.virada.force(!Scene.virada.forced()); note(Scene.virada.forced() ? 'Virada ligada: com o Natal ativo, chefes soltam fogos e a próxima horda vencida tem a queima do Ano Novo (uma vez por evento).' : 'Virada desligada: segue a data (31/12 e 01/01).'); }, 'liga ou desliga: faz de conta que é 31/12–01/01'],
+        evRich: ['🧟 Horda cheia do zumbi do evento', () => { const k = Season.current(); if (!k) { note('ligue o evento primeiro.'); return; } S.pending = SEASONS[k].night; S.meta.season.night = null; S.waveTimer = Math.min(S.waveTimer, 5); note(`${Endgame.EVENTS[SEASONS[k].night].nome} forçada de novo nesta cidade (ignora o limite de uma por cidade).`); }, 'para ver vários zumbis do evento de uma vez'],
       }],
     ]],
     ['equilibrio', '📊 Equilíbrio', [

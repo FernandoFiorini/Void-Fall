@@ -9,6 +9,7 @@ const Codex = (() => {
   // desc: o que é (1º nível) · fact: curiosidade (último nível)
   const BEAST = {
     fantasiado: { desc: 'Saiu para pedir doces na primeira noite e nunca mais voltou para casa. Ainda veste a fantasia: lençol de fantasma, chapéu de bruxa ou máscara de abóbora.', fact: 'Só aparece no evento de Halloween. Tem a vida de um zumbi comum e solta 🍬 Doces ao cair.' },
+    natalino: { desc: 'Estava na fila da ceia quando a cidade caiu. Ainda usa o gorro de Papai Noel, o suéter feio de renas ou o chifre de pelúcia da festa da firma.', fact: 'Só aparece no evento de Natal. Tem a vida de um zumbi comum e solta 🍪 Biscoitos ao cair.' },
     mula: { desc: 'Assombração do folclore: uma mula com fogo no lugar da cabeça, que galopa pela estrada e salta por cima da horda direto no muro.', fact: 'Só aparece no evento de Halloween, no lugar do Saltador: mesma vida e o mesmo salto. Acertá-la enquanto se agacha interrompe o pulo.' },
     bruxa: { desc: 'Fica longe da defesa mexendo um caldeirão e arremessa poções em arco que corroem o muro.', fact: 'Só aparece no evento de Halloween, no lugar da Mãe-Cuspideira: mesma vida e os mesmos arremessos. Use armas de longo alcance.' },
     lobisomem: { desc: 'Um lobisomem enorme com uma coroa velha e torta. O uivo dele para a lua cura e acelera a horda inteira.', fact: 'Só aparece no evento de Halloween, no lugar do Rei Uivador. Ao morrer, o último uivo atordoa todos os zumbis da tela.' },
@@ -63,9 +64,9 @@ const Codex = (() => {
     ['Elite', ['batedor', 'saltinho', 'rastejante', 'escudeiro', 'carniceiro', 'gasoso', 'regenerador', 'colete']],
   ];
   // inimigos de evento: o grupo só aparece durante o evento ou depois de abater um deles
-  const EVENT_TYPES = ['fantasiado', 'mula', 'bruxa', 'lobisomem', 'dama', 'saci', 'boitata', 'ilusionista', 'necromante', 'breu'];
+  const EVENT_TYPES = ['fantasiado', 'natalino', 'mula', 'bruxa', 'lobisomem', 'dama', 'saci', 'boitata', 'ilusionista', 'necromante', 'breu'];
   const groups = () => { const ev = EVENT_TYPES.filter(t => (typeof Season !== 'undefined' && Season.current() === ZTYPES[t].season) || ((S && S.meta && S.meta.stats && S.meta.stats.zk && S.meta.stats.zk[t]) || 0) > 0);
-    return ev.length ? [...BASE_GROUPS, ['🎃 Eventos', ev]] : BASE_GROUPS; };
+    return ev.length ? [...BASE_GROUPS, ['🎉 Eventos', ev]] : BASE_GROUPS; };
   const TIERS = { common: [1, 10, 50, 100], boss: [1, 3, 10, 10] };
 
   // glossário: o que dá para descobrir (a ordem é a da lista)

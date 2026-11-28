@@ -16,10 +16,11 @@ const Season = (() => {
     if (force === 'off') return null;
     if (force && SEASONS[force]) return force;
     const now = new Date();
-    return Object.keys(SEASONS).find(k => inRange(k, now)) || null;
+    return Object.keys(SEASONS).find(k => !SEASONS[k].off && inRange(k, now)) || null;   // off: evento ainda em construção
   }
   // id do evento deste ano (um evento que cruza o ano novo conta pelo ano em que começou)
-  function idOf(k) { const d = new Date(), s = SEASONS[k]; const y = d.getMonth() + 1 < s.de[0] ? d.getFullYear() - 1 : d.getFullYear(); return `${k}-${y}`; }
+  // (só o pedaço depois da virada volta um ano: Natal em 03/01/2027 é natal-2026; forçado pelo debug em novembro, natal-2026 também)
+  function idOf(k) { const d = new Date(), s = SEASONS[k], m = d.getMonth() + 1; const y = s.de[0] > s.ate[0] && m <= s.ate[0] ? d.getFullYear() - 1 : d.getFullYear(); return `${k}-${y}`; }
   const two = n => String(n).padStart(2, '0');
   const until = k => `${two(SEASONS[k].ate[1])}/${two(SEASONS[k].ate[0])}`;
   const fresh = id => ({ id, coin: 0, night: null, prog: {}, done: [], prize: null });
@@ -219,7 +220,7 @@ const Season = (() => {
     const k = current();
     if (!k) return '';
     const s = SEASONS[k];
-    return `<span title="Evento ${s.nome} até ${until(k)}. ${s.coin.nome} saem dos zumbis fantasiados e dos chefes, só jogando ao vivo; no fim do evento, cada ${SEASON_CAPS} viram 1 🏷️ Tampinha.">${s.icon} <span class="sp-name">${s.nome}</span> até ${until(k)} · ${s.coin.icon} <b>${Math.floor(M().coin || 0)}</b></span>`;
+    return `<span title="Evento ${s.nome} até ${until(k)}. ${s.coin.nome} saem dos ${(s.costumePl || 'zumbis do evento').toLowerCase()} e dos chefes, só jogando ao vivo; no fim do evento, cada ${SEASON_CAPS} viram 1 🏷️ Tampinha.">${s.icon} <span class="sp-name">${s.nome}</span> até ${until(k)} · ${s.coin.icon} <b>${Math.floor(M().coin || 0)}</b></span>`;
   }
 
   return { current, idOf, until, sync, gain, spend, onKill, count, checkGoals, completed, titles, badgeHtml, goalsHtml, openPrize, claimPrize, prizeOptions, goalsDone, modifyQueue, rollNight, onWaveStart, setForce, endNow, pill, coin: () => Math.floor(M().coin || 0), forced: () => force };

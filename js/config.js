@@ -1,6 +1,6 @@
 'use strict';
 
-const VERSION = '2.03.000';
+const VERSION = '2.04.000';
 const SAVE_KEY = 'ultimoAbrigo.v1';   // save único das versões até a 1.06 (migrado para o espaço 1)
 const SLOT_COUNT = 3;                 // espaços de salvamento
 const REPO_URL = 'https://github.com/FernandoFiorini/Void-Fall';
@@ -34,6 +34,7 @@ const HOPE_EXP = 1.5, HOPE_SURV = 0.02, HOPE_SURV_MAX = 0.5, HOPE_BOSS = 0.05, H
 const SEASONS = {
   halloween: {
     nome: 'Noite das Bruxas', icon: '🎃', de: [10, 20], ate: [11, 3], coin: { icon: '🍬', nome: 'Doces' },
+    shop: { icon: '🎃', nome: 'Barraca', full: 'Barraca de Doces' }, costumePl: 'Zumbis Fantasiados',
     costume: 'fantasiado', costumeRate: 0.05, night: 'bruxas', nightRate: 0.35, nightWave: 8, nightChance: 0.3, drop: { costume: 1, boss: 10 },
     bosses: { saltador: 'mula', cuspideira: 'bruxa', reiuivador: 'lobisomem' }, bossRate: 0.5, newBossRate: 0.3,
     // metas do evento (contam só jogando ao vivo): cada uma dá moeda; as 5 juntas dão uma skin lendária do evento à escolha
@@ -46,8 +47,16 @@ const SEASONS = {
       { k: 'onda', icon: '🌊', n: 25, coin: 50, txt: n => `Chegue à onda ${n}` },
     ],
   },
+  // Natal (NATAL.md): cruza o ano novo; conta pelo ano em que começou (natal-2026 vai de 01/12/2026 a 06/01/2027)
+  // off: true = ainda em construção; a data não liga o evento sozinho (só o debug, em 🎃 Evento › Forçar Natal). Tirar ao terminar.
+  natal: {
+    off: true,
+    nome: 'Natal', icon: '🎄', de: [12, 1], ate: [1, 6], coin: { icon: '🍪', nome: 'Biscoitos' },
+    shop: { icon: '🎄', nome: 'Oficina', full: 'Oficina do Noel' }, costumePl: 'Zumbis Natalinos',
+    costume: 'natalino', costumeRate: 0.05, night: 'feliz', nightRate: 0.35, nightWave: 8, nightChance: 0.3, drop: { costume: 1, boss: 10 },
+  },
 };
-const SEASON_CAPS = 5;
+const SEASON_CAPS = 3;   // moeda do evento que sobra: cada 3 viram 1 🏷️ (eram 5 antes da 2.03.000)
 // Objetivos da cidade (goals.js): quantos são sorteados em cada cidade e quanto cada um cumprido soma na Esperança
 const GOAL_COUNT = 3, HOPE_GOAL = 0.15;
 // Teto de zumbis numa onda (~1 min de horda). Acima disso, a onda fica com WAVE_CAP zumbis mais fortes (ver crowd, em state.js)
@@ -144,6 +153,8 @@ const ZTYPES = {
   corredor: { nome: 'Corredor', hp: 1, speed: 24, scale: 0.95, dmg: 2.5, hits: 2, loot: 1 },
   // evento de Halloween (season.js): igual ao comum, só fantasiado (lençol, chapéu de bruxa ou abóbora); solta 🍬 Doces
   fantasiado: { nome: 'Zumbi Fantasiado', hp: 1, speed: 13, scale: 1, dmg: 2.5, hits: 2, loot: 1, season: 'halloween' },
+  // evento de Natal: igual ao comum, de gorro de Papai Noel, suéter feio ou chifre de rena; solta 🍪 Biscoitos
+  natalino: { nome: 'Zumbi Natalino', hp: 1, speed: 13, scale: 1, dmg: 2.5, hits: 2, loot: 1, season: 'natal' },
   tanque: { nome: 'Brutamontes', hp: 4, speed: 8, scale: 1.4, dmg: 5, hits: 2, loot: 4 },
   cuspidor: {
     nome: 'Cuspidor', hp: 2, speed: 11, scale: 1, dmg: 2.5, hits: 2, loot: 3, acidBurst: true,

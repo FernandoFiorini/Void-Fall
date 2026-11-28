@@ -3,7 +3,7 @@
 // Diário do Abrigo (login diário): um prêmio pequeno no primeiro acesso de cada dia, numa sequência de 7 dias.
 // Dias 1–6: Tampinhas · dia 7: caixa ★★ (no evento, a caixa do evento) · durante o evento, os dias 3 e 5 dão também a moeda dele.
 // Faltar só pausa: a sequência espera no mesmo dia, nunca zera. O dia é o do relógio do aparelho (data local).
-const DAILY = { caps: [3, 3, 5, 5, 8, 8], evCoin: { 3: 10, 5: 10 } };
+const DAILY = { caps: [5, 5, 8, 8, 13, 13], evCoin: { 3: 10, 5: 10 } };
 
 const Daily = (() => {
   const OFF_KEY = 'ultimoAbrigo.dayOffset';   // debug: dias somados ao relógio (para testar "amanhã")

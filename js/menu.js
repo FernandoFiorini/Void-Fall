@@ -445,7 +445,9 @@ const MenuScene = (() => {
     const gy = GY(), sx = SX();
     // céu: noite com o horizonte vermelho da cidade queimando
     const g = ctx.createLinearGradient(0, 0, 0, gy);
-    g.addColorStop(0, '#07070d'); g.addColorStop(0.55, '#141020'); g.addColorStop(1, '#3a1420');
+    const xm = typeof Season !== 'undefined' && Season.current() === 'natal';   // evento de Natal: noite azul de inverno, neve, pisca-pisca e árvore
+    if (xm) { g.addColorStop(0, '#060a16'); g.addColorStop(0.55, '#0e1830'); g.addColorStop(1, '#22324e'); }
+    else { g.addColorStop(0, '#07070d'); g.addColorStop(0.55, '#141020'); g.addColorStop(1, '#3a1420'); }
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, gy);
     for (const [x, y, p] of stars) if (Math.sin(t * 1.3 + p) > -0.3) R(Math.sin(t * 2 + p) > 0.7 ? '#e8e4d0' : '#7a768a', x, y);
     // lua com halo
@@ -497,6 +499,19 @@ const MenuScene = (() => {
       }
       for (let i = 0; i < 5; i++) { R('rgba(220,220,235,0.5)', ax + i, ay + 2 + i); R('rgba(220,220,235,0.5)', ax + aw - 1 - i, ay + 2 + i); }   // teias nos cantos
     }
+    if (xm) {
+      const SN = '#dfe6f0', XC = ['#ff4a4a', '#50dc64', '#ffd250', '#5aa0ff'];
+      for (const b of near) R(SN, b.x, gy - b.h, b.w, 1);
+      R(SN, 0, gy, W, 1); R(SN, ax - 2, ay - 3, aw + 4, 1); R(SN, ax + aw + 14, gy - 17, 4, 1);
+      for (let x = ax, k = 0; x < ax + aw; x += 4, k++) R(Math.floor(t * 2 + k * 0.6) % 3 ? XC[k % 4] : '#2a2a30', x + 1, ay, 1, 1);   // pisca-pisca na beira do telhado
+      const tx = ax - 30;   // arvorezinha ao lado do abrigo
+      R('#5a3a20', tx - 1, gy - 3, 2, 3);
+      for (const [yy, w] of [[gy - 6, 11], [gy - 10, 9], [gy - 14, 7], [gy - 17, 4]]) R('#1e5a34', tx - Math.floor(w / 2), yy, w, 3);
+      R('#ffd250', tx - 1, gy - 20, 2, 2);
+      for (let k = 0; k < 6; k++) R(Math.sin(t * 3 + k * 1.7) > -0.3 ? XC[k % 4] : '#20402a', tx - 4 + (k * 5) % 9, gy - 15 + (k * 7) % 11, 1, 1);
+      const gl = ctx.createRadialGradient(tx, gy - 19, 0, tx, gy - 19, 10); gl.addColorStop(0, 'rgba(255,220,120,0.3)'); gl.addColorStop(1, 'rgba(255,220,120,0)');
+      ctx.fillStyle = gl; ctx.fillRect(tx - 10, gy - 29, 20, 20);
+    }
     // o seu personagem no telhado
     if (leader) ctx.drawImage(leader, ax + aw / 2 - 8 | 0, ay - 2 - 23);
     // fogueira na frente do abrigo
@@ -519,7 +534,7 @@ const MenuScene = (() => {
       R(Math.sin(t * 2 + z.ph) > -0.8 ? '#ff3a2a' : '#5a1410', x, top + 1);
     }
     // cinzas caindo
-    for (const a of ash) { if (!reduce()) { a.y += a.v * dt; a.x += (a.d + Math.sin(t + a.y * 0.1) * 2) * dt; } if (a.y > H) { a.y = -2; a.x = rnd(0, W); } R('rgba(200,190,180,0.35)', a.x, a.y); }
+    for (const a of ash) { if (!reduce()) { a.y += a.v * dt; a.x += (a.d + Math.sin(t + a.y * 0.1) * 2) * dt; } if (a.y > H) { a.y = -2; a.x = rnd(0, W); } R(xm ? 'rgba(240,244,255,0.8)' : 'rgba(200,190,180,0.35)', a.x, a.y); }   // no Natal, as cinzas viram neve
     if (typeof VFilter !== 'undefined') VFilter.overlay(ctx, 1);
   }
 

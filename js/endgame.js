@@ -102,6 +102,8 @@ const Endgame = (() => {
     // season: só existe durante aquele evento sazonal e é sorteada por Season.rollNight (uma vez por cidade), nunca no sorteio comum
     bruxas:   { nome: 'Noite das Bruxas',     icon: '🎃', desc: 'Os mortos saíram fantasiados: muitos Zumbis Fantasiados e uma névoa roxa no campo. 🍬 Doces em dobro.',
                 short: 'Os mortos saíram fantasiados!', season: 'halloween' },
+    feliz:    { nome: 'Noite Feliz',          icon: '🎄', desc: 'Os mortos vieram para a ceia: muitos Zumbis Natalinos, neve caindo no campo e uma caixinha de música tocando. 🍪 Biscoitos em dobro.',
+                short: 'Os mortos vieram para a ceia!', season: 'natal' },
   };
   const EVENT_CHANCE = 0.25, EVENT_MIN_WAVE = 5;
 
