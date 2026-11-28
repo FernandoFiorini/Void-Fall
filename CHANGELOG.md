@@ -26,8 +26,8 @@ As versões seguem o formato `MAIOR.MÉDIA.PEQUENA`:
   - a guirlanda e o pisca-pisca no abrigo;
   - o efeito de abate Explosão de neve;
   - o título e a moldura de azevinho;
-  - o estilo de música Natal no Abrigo.
-- **🎵 Músicas de Natal:** Sinos do Abrigo no menu e Caixinha de Natal de dia, durante o evento.
+  - o estilo de música Sinos de Natal.
+- **🎵 Música:** a música sempre segue o estilo escolhido nas Configurações, inclusive durante os eventos. A Noite Feliz tem uma caixinha de música própria.
 - **🎁 Presente de Natal:** a caixa do evento, que sai dos chefes e no 7º dia do Diário. É a única fonte de dois heróis novos:
   - **🎅 Seu Noel, o do shopping:** arremessa presentes. A ativa, Saco de Presentes, dá munição e sucata. A suprema, Noite Feliz, faz a horda inteira dormir.
   - **🍞 Dona Rosa do Panetone:** arremessa forminhas quentes. A ativa, Ceia Farta, repara o muro e cura feridos. A suprema, Panetone Gigante, esmaga uma faixa da pista.
@@ -41,6 +41,8 @@ As versões seguem o formato `MAIOR.MÉDIA.PEQUENA`:
 - **📅 Diário** com o visual de Natal durante o evento.
 - **🖥️ Cenário na largura toda:** no PC, o cenário agora ocupa a largura inteira da tela, mostrando mais cidade à esquerda do abrigo, sem as faixas escuras dos lados.
 - **Prêmios de eventos:** as decorações e os pets do Halloween ficam guardados durante outro evento, para não misturar com o Natal.
+- **Correção:** ao continuar depois de um tempo fora, a cena às vezes ficava escura e demorava para clarear. Agora ela já começa com a luz certa.
+- **Estilo musical do Halloween** (prêmio do evento) agora se chama 🎃 Caixinha Assombrada, para não parecer que o evento está ativo.
 
 ## 2.04.000
 

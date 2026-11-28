@@ -68,7 +68,7 @@ Marque `[x]` quando um item estiver pronto e testado.
   - [x] **R5 Guirlanda e pisca-pisca no abrigo:** guirlanda na porta, pisca-pisca no muro e uma árvore no telhado.
   - [x] **R6 Efeito de abate Explosão de neve:** pode ser escolhido depois de completar o evento.
   - [x] **R7 Título "Sobrevivente do Natal 2026" e moldura de azevinho**
-  - [x] **R8 Músicas Sinos do Abrigo e Caixinha de Natal:** tocam no menu e no dia, e a versão de caixinha toca na Noite Feliz.
+  - [x] **R8 Músicas Sinos do Abrigo e Caixinha de Natal:** tocam no menu e no dia, e a versão de caixinha toca na Noite Feliz. Revisão de 28/11: o evento não troca mais a música do menu nem a do dia, que segue sempre as Configurações. A Caixinha de Natal saiu; os Sinos ficaram como o estilo prêmio Sinos de Natal.
 
 ## Fase 5: Caixa e heróis ✔ pronta em 28/11
 - [x] **H1 Caixa Presente de Natal:**
@@ -131,7 +131,7 @@ Entram um por vez, e cada um é testado antes do próximo.
 - Fase 4: as metas estão em `SEASONS.natal.goals` (200 natalinos, 2 Noites Felizes, 3 chefes, 3 objetivos e onda 25). O título e as opções vêm de `titulo` e `prefs` no config.js.
 - Configurações: xmGarland, xmReindeer, xmPenguin, xmTitle e xmFrame. O efeito de abate `neve` e o estilo de música `natal` só aparecem para quem completou o evento.
 - Filtros: `xm_cartao` (borda de papel) e `xm_neve` (matriz `vf-neve` e flocos por cima), no vfilter.js.
-- Músicas no audio.js: Sinos do Abrigo (`bellsStep`) toca no menu durante o evento e, com bumbo, na noite do estilo prêmio. A Caixinha de Natal (`caixaStep`) toca de dia durante o evento e no dia do estilo prêmio.
+- Músicas no audio.js: Sinos do Abrigo (`bellsStep`) é o estilo prêmio Sinos de Natal, no menu e de dia, e com bumbo à noite. A música segue sempre as Configurações; só as noites especiais (Noite das Bruxas e Noite Feliz) têm música própria.
 - Pets do prêmio: `drawReindeerPet` (telhado, x 27) e `drawPenguinPet` (pátio).
 - Fase 5: a caixa de cada evento está em `SEASONS[k].box` e `EVENT_BOX` (champions.js). O Presente de Natal (`natal` no boxart.js) é papel vermelho com bolinhas e fita dourada.
 - O Diário já dá o Presente no dia 7 e 🍪 nos dias 3 e 5. Na fase 8 fica só o visual de Natal do Diário.

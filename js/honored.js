@@ -90,7 +90,8 @@ const Honored = (() => {
   // últimas palavras (vão para o memorial)
   function lastWords(name) { const h = byName(name); return h && h.adeus && h.adeus.length ? pickOf(h.adeus) : null; }
 
-  function setup() { listeners.push(t => { if (t === 'waveStart') onWaveStart(); }); }
+  let armed = false;   // Continuar de novo (sem recarregar) não duplica o ouvinte
+  function setup() { if (armed) return; armed = true; listeners.push(t => { if (t === 'waveStart') onWaveStart(); }); }
 
   // ---------- história curta de cada sobrevivente (sempre a mesma para o mesmo nome no mesmo save) ----------
   const PROF = [['professor', 'professora'], ['motorista de ônibus', 'motorista de ônibus'], ['enfermeiro', 'enfermeira'], ['pedreiro', 'pedreira'], ['cozinheiro', 'cozinheira'],

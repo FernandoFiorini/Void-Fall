@@ -80,7 +80,10 @@ const Demos = (() => {
     if (el) el.classList.add('hidden');
   }
 
+  let armed = false;
   function init() {
+    if (armed) return;   // Continuar de novo não duplica os ouvintes
+    armed = true;
     document.addEventListener('mouseover', e => {
       const t = e.target.closest && e.target.closest('[data-demo]');
       if (t) show(t); else if (cur) hide();

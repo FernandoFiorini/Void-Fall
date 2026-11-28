@@ -3651,10 +3651,26 @@ const Scene = (() => {
     tipEl.classList.remove('hidden');
   }
 
+  // quanto de noite deve estar agora: horda ativa = noite; escurece nos últimos 25s antes dela e amanhece nos 10s depois
+  // (o relógio pode passar do intervalo: hordas resolvidas offline somam o tempo que sobrou; aí é dia claro, nunca "mais que noite")
+  function nightTarget() {
+    const wt = S.waveTimer, wi = waveInterval();
+    const t = S.horde.active ? 1
+      : wt < 25 ? (25 - wt) / 25
+      : S.wave > 1 && wt > wi - 10 && wt <= wi ? (wt - (wi - 10)) / 10
+      : 0;
+    return Math.max(0, Math.min(1, t));
+  }
+  let inited = false;
   function init(canvas) {
     cv = canvas;
     ctx = cv.getContext('2d');
     resize();
+    // Continuar (de novo, sem recarregar a página): a cena começa já na luz certa, sem a noite e os efeitos da partida anterior
+    { const t0 = nightTarget(); night = Number.isFinite(t0) ? t0 : 0; } breuK = 0; shake = 0; redFlash = 0; banner = null;
+    heroFx.length = 0; fireworks.length = 0; parts.length = 0; flashes.length = 0; texts.length = 0; tracers.length = 0; later.length = 0;
+    if (inited) return;   // o observador e o ouvinte de eventos só uma vez (antes, cada Continuar duplicava)
+    inited = true;
     new ResizeObserver(resize).observe(cv);
     listeners.push(on);
 
@@ -3713,11 +3729,7 @@ const Scene = (() => {
     if (S.horde.zs) for (const z of S.horde.zs) if (z.burn > 0 && Math.random() < dt * 14)
       parts.push({ x: z.x + rand(-3, 3), y: z.y - rand(4, 16), vx: rand(-4, 4), vy: rand(-22, -10), life: 0.4, max: 0.4, c: pick(['#ffd040', '#ff8a20']), s: 1, glow: '255,140,40' });
     const Hd = S.horde;
-    const target = Hd.active ? 1
-      : S.waveTimer < 25 ? (25 - S.waveTimer) / 25
-      : S.wave > 1 && S.waveTimer > waveInterval() - 10 ? (S.waveTimer - (waveInterval() - 10)) / 10
-      : 0;
-    night += (target - night) * Math.min(1, dt * 1.5);
+    { const t0 = nightTarget(); if (Number.isFinite(t0)) night += (t0 - night) * Math.min(1, dt * 1.5); if (!Number.isFinite(night)) night = 0; }
 
     shake = Math.max(0, shake - dt * 12);
     redFlash = Math.max(0, redFlash - dt);

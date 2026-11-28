@@ -49,9 +49,9 @@ const MUSIC_STYLES = {
   synth:   { nome: 'Synthwave', desc: 'Sintetizadores dos anos 80: calmo de dia, darksynth à noite' },
   terror:  { nome: 'Terror', desc: 'Caixinha de música e drones de dia, batidas industriais e coração acelerado à noite' },
   // prêmio do evento de Halloween: só aparece para quem completou as metas do evento (Season.completed)
-  bruxas:  { nome: '🎃 Noite das Bruxas', desc: 'Caixinha Assombrada de dia e Órgão do Conde à noite (prêmio do evento de Halloween)', season: 'halloween' },
+  bruxas:  { nome: '🎃 Caixinha Assombrada', desc: 'Caixinha Assombrada no menu e de dia, e o Órgão do Conde à noite (prêmio de quem completou o evento de Halloween; toca o ano todo)', season: 'halloween' },
   // prêmio do evento de Natal
-  natal:   { nome: '🎄 Natal no Abrigo', desc: 'Caixinha de Natal de dia e Sinos do Abrigo à noite (prêmio do evento de Natal)', season: 'natal' },
+  natal:   { nome: '🎄 Sinos de Natal', desc: 'Sinos do Abrigo no menu e de dia, e a versão com bumbo à noite (prêmio de quem completou o evento de Natal; toca o ano todo)', season: 'natal' },
 };
 // efeito de abate (prêmio do evento de Halloween): o que sai do zumbi comum quando ele morre
 const KILL_FX = {
@@ -85,7 +85,9 @@ function applyBodyPrefs() {
 function openSettings() {
   const inGame = typeof S !== 'undefined' && S && Slots.ready;   // também abre pelo menu principal, sem jogo carregado
   // opções de evento (season) só aparecem para quem completou aquele evento (ou se já estiverem escolhidas)
-  const seg = (key, opts) => `<div class="segs">${Object.entries(opts).filter(([k, o]) => !o.season || Settings.get(key) === k || (typeof Season !== 'undefined' && Season.completed(o.season))).map(([k, o]) => `
+  // debug (🎃 Evento › Liberar músicas dos eventos): os estilos de música de prêmio aparecem sem completar o evento
+  const dbgMusic = () => { try { return localStorage.getItem('ultimoAbrigo.dbgMusic') === '1'; } catch (e) { return false; } };
+  const seg = (key, opts) => `<div class="segs">${Object.entries(opts).filter(([k, o]) => !o.season || Settings.get(key) === k || (typeof Season !== 'undefined' && Season.completed(o.season)) || (key === 'musicStyle' && dbgMusic())).map(([k, o]) => `
     <label class="seg" title="${o.desc}"><input type="radio" name="${key}" value="${k}" data-set="${key}" ${Settings.get(key) === k ? 'checked' : ''}><span>${o.nome}</span></label>`).join('')}</div>`;
   const check = (key, label, hint) => `
     <label class="opt"><input type="checkbox" data-set="${key}" ${Settings.get(key) ? 'checked' : ''}>

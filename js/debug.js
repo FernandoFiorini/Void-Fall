@@ -649,6 +649,11 @@ const Debug = (() => {
         dailyNext: ['⏭️ Diário: passar para amanhã', () => { Daily.dbgShift(1); Daily.open(); note(`relógio do Diário +${Daily.offset()} dia(s).`); }, 'avança 1 dia no relógio do Diário e abre a janela'],
         dailyMiss: ['💤 Diário: ficar 3 dias fora', () => { Daily.dbgShift(3); Daily.open(); note('3 dias depois: a sequência espera no mesmo dia.'); }, 'testa a pausa (não zera)'],
         dailyReset: ['↺ Diário: zerar', () => { Daily.dbgReset(); note('Diário de volta ao dia 1 e relógio real.'); }, 'volta ao dia 1 e tira o avanço de relógio'],
+        evMusic: ['🎵 Liberar músicas dos eventos', () => {
+          let on = false; try { on = localStorage.getItem('ultimoAbrigo.dbgMusic') !== '1'; if (on) localStorage.setItem('ultimoAbrigo.dbgMusic', '1'); else localStorage.removeItem('ultimoAbrigo.dbgMusic'); } catch (e) { /* sem armazenamento */ }
+          if (!on && ['bruxas', 'natal'].includes(Settings.get('musicStyle')) && !Season.completed(MUSIC_STYLES[Settings.get('musicStyle')].season)) Settings.set('musicStyle', 'synth');
+          note(on ? 'liberadas: 🎃 Caixinha Assombrada e 🎄 Sinos de Natal aparecem em Configurações › Áudio › Estilo musical (fica salvo neste navegador).' : 'músicas dos eventos travadas de novo (só para quem completou o evento).');
+        }, 'liga ou desliga: mostra os estilos de música de prêmio dos eventos nas Configurações, sem completar o evento'],
         evFw: ['🎆 Ver a queima de fogos do Ano Novo', () => { Scene.virada.show(); return true; }, 'a queima de fogos com o letreiro, como no fim da primeira horda de 01/01 (fecha o menu)'],
         evFwOn: ['🎆 Ligar a Virada agora', () => { Scene.virada.force(!Scene.virada.forced()); note(Scene.virada.forced() ? 'Virada ligada: com o Natal ativo, chefes soltam fogos e a próxima horda vencida tem a queima do Ano Novo (uma vez por evento).' : 'Virada desligada: segue a data (31/12 e 01/01).'); }, 'liga ou desliga: faz de conta que é 31/12–01/01'],
         evRich: ['🧟 Horda cheia do zumbi do evento', () => { const k = Season.current(); if (!k) { note('ligue o evento primeiro.'); return; } S.pending = SEASONS[k].night; S.meta.season.night = null; S.waveTimer = Math.min(S.waveTimer, 5); note(`${Endgame.EVENTS[SEASONS[k].night].nome} forçada de novo nesta cidade (ignora o limite de uma por cidade).`); }, 'para ver vários zumbis do evento de uma vez'],
@@ -785,8 +790,10 @@ const Debug = (() => {
     if (s) s.focus();
   }
 
+  let armed = false;
   function init() {
-    if (!enabled) return;
+    if (!enabled || armed) return;   // Continuar de novo não duplica os atalhos e o ouvinte
+    armed = true;
     listeners.push(trainEvent);
     document.addEventListener('keydown', e => {
       if (e.key !== 'F9' && e.key !== '`') return;

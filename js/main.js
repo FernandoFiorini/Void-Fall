@@ -38,7 +38,7 @@ function startGame(slot) {
   if (typeof Honored !== 'undefined') Honored.setup();
   Debug.init();
   Demos.init();
-  listeners.push((t, d) => { if (t === 'achievement') achToast(d.a); });
+  if (!startGame.hooked) { startGame.hooked = true; listeners.push((t, d) => { if (t === 'achievement') achToast(d.a); }); }   // uma vez só, mesmo continuando de novo
   render();
 
   if (firstRun) startFirstRun();

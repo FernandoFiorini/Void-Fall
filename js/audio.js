@@ -49,13 +49,9 @@ const Sound = (() => {
     const nd = noiseBuf.getChannelData(0);
     for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
 
-    for (const m of MOODS) {
-      moodGain[m] = ac.createGain();
-      moodGain[m].gain.value = 0;
-      moodGain[m].connect(musicBus);
-    }
+    for (const m of MOODS) moodGain[m] = moodBus(0);
     mood = currentMood();
-    moodGain[mood].gain.value = 1;
+    moodGain[mood].gain.value = 1; moodGain[mood]._verb.gain.value = 1;
     nextTime = ac.currentTime + 0.1;
     setInterval(scheduler, 25);
 
@@ -68,7 +64,19 @@ const Sound = (() => {
     let n = node;
     if (pan) { const p = ac.createStereoPanner(); p.pan.value = pan; n.connect(p); n = p; }
     n.connect(bus);
-    if (send) { const s = ac.createGain(); s.gain.value = send; n.connect(s); s.connect(verb); }
+    // música: o eco passa pela "porta" do canal do momento, para sumir junto com ele (troca de momento ou de estilo)
+    if (send) { const s = ac.createGain(); s.gain.value = send; n.connect(s); s.connect(bus && bus._verb ? bus._verb : verb); }
+  }
+  // canal de um momento da música (menu, dia, noite...): volume próprio e a porta do eco, que andam juntos
+  function moodBus(v) {
+    const g = ac.createGain(), gv = ac.createGain();
+    g.gain.value = v; gv.gain.value = v;
+    g.connect(musicBus); gv.connect(musicVerb);
+    g._verb = gv;
+    return g;
+  }
+  function rampBus(g, to, t, dur) {
+    for (const p of [g.gain, g._verb.gain]) { p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(to, t + dur); }
   }
 
   function tone(o) {
@@ -1915,10 +1923,6 @@ const Sound = (() => {
   const XM_BELLS = { bpm: 96, mel: [76, null, 79, 81, 79, null, 76, 74, 72, null, 74, 76, 77, 76, 74, null, 74, null, 77, 79, 77, null, 74, 72, 71, 72, 74, 79, 76, null, 72, null],
     bass: [48, 53, 55, 48], chord: [[60, 64, 67], [60, 65, 69], [59, 62, 67], [60, 64, 67]] };
   const XM_BELLS_N = { ...XM_BELLS, bpm: 112 };
-  // Caixinha de Natal (original): valsinha de caixinha de música em sol maior, com guizos de vez em quando
-  const XM_CAIXA = { bpm: 88, mel: [79, null, 83, null, 86, null, 83, null, 84, null, 81, null, 78, 79, 81, null, 79, null, 76, null, 74, null, 76, 78, 79, null, null, null, 74, null, null, null],
-    bass: [43, 48, 40, 38] };
-  const xmOn = () => typeof Season !== 'undefined' && Season.current() === 'natal';
   // sino: parciais de sino (fundamental, terça menor alta, quinta, oitava e meia) com caudas diferentes
   function bell(v, f, vol, pan = 0) {
     v({ type: 'sine', f, a: 0.003, d: 1.8, vol, send: 0.8, pan });
@@ -1944,16 +1948,7 @@ const Sound = (() => {
       if (s === 0 && bar % 8 === 7 && mood === 'menu') for (let k = 0; k < 4; k++) bell(v, mtof([84, 79, 76, 72][k]), 0.02, -0.5 + k * 0.3);   // badaladas no fim da frase
     };
   }
-  function caixaStep(mood) {
-    return (s, t) => {
-      const sd = stepDur(), v = mv(mood, t), nz = mn(mood, t), i = bar % 4;
-      if (s === 0) v({ type: 'sine', f: mtof(XM_CAIXA.bass[i] - 12), a: 0.4, hold: sd * 12, d: 1.4, vol: 0.05, send: 0.6 });
-      if (s === 8) v({ type: 'sine', f: mtof(XM_CAIXA.bass[i] + 7 - 12), a: 0.3, hold: sd * 4, d: 0.8, vol: 0.02, send: 0.6 });
-      if (s % 2 === 0) { const n = XM_CAIXA.mel[i * 8 + s / 2]; if (n != null) musicBox(v, mtof(n), 0.032, rand(-3, 3), rand(-0.2, 0.2)); }
-      if (bar % 4 === 3 && s >= 8 && s % 2 === 0) nz({ type: 'highpass', f: 7000, a: 0.002, d: 0.07, vol: 0.012, pan: rand(-0.5, 0.5), send: 0.5 });   // guizos no fim da frase
-    };
-  }
-  const xmMenuStep = bellsStep('menu', false), xmDayStep = caixaStep('day');
+  const xmMenuStep = bellsStep('menu', false);
   const xmNight = () => typeof Season !== 'undefined' && Season.current() === 'natal' && typeof S !== 'undefined' && S && S.horde && S.horde.active && S.horde.event === 'feliz';
   function xmNightStep(s, t) {
     const sd = stepDur(), v = mv('night', t), nz = mn('night', t), k = (bar * 16 + s) % XM.len, n = XM.on[k];
@@ -2030,8 +2025,8 @@ const Sound = (() => {
     terror:  { day: TR_DAY, night: TR_NIGHT, dayStep: terrorDay, nightStep: terrorNight },
     // prêmio do evento de Halloween (liberado ao completar as metas): Caixinha Assombrada de dia, Órgão do Conde à noite
     bruxas:  { day: HW_BOX, night: HW_ORGAN, dayStep: boxStep('day'), nightStep: organStep('night') },
-    // prêmio do evento de Natal: Caixinha de Natal de dia, Sinos do Abrigo (com bumbo) à noite
-    natal:   { day: XM_CAIXA, night: XM_BELLS_N, dayStep: caixaStep('day'), nightStep: bellsStep('night', true) },
+    // prêmio do evento de Natal: Sinos do Abrigo de dia e a versão com bumbo à noite (só sinos, bem diferente da caixinha do Halloween)
+    natal:   { day: XM_BELLS, night: XM_BELLS_N, dayStep: bellsStep('day', false), nightStep: bellsStep('night', true) },
   };
   let styleKey = null;
   const style = () => STYLES[P('musicStyle')] || STYLES.synth;
@@ -2045,19 +2040,16 @@ const Sound = (() => {
     if (S.horde.active) return bossOnScreen() ? 'boss' : 'night';
     return S.waveTimer <= TENSION_TIME ? 'tension' : 'day';
   }
-  const BPM = { menu: () => (hwOn() ? HW_BOX.bpm : xmOn() ? XM_BELLS.bpm : MN.bpm), day: () => (xmOn() ? XM_CAIXA.bpm : style().day.bpm), tension: () => TN.bpm, night: () => (nightOverride() ? HW_ORGAN.bpm : xmNight() ? XM.bpm : style().night.bpm), boss: () => BS.bpm };
+  // tema do menu: o do estilo escolhido nas Configurações (os estilos de prêmio têm tema próprio; os outros, o tema de sempre)
+  const menuKind = () => { const m = P('musicStyle'); return m === 'bruxas' || m === 'natal' ? m : null; };
+  const BPM = { menu: () => (menuKind() === 'bruxas' ? HW_BOX.bpm : menuKind() === 'natal' ? XM_BELLS.bpm : MN.bpm), day: () => style().day.bpm, tension: () => TN.bpm, night: () => (nightOverride() ? HW_ORGAN.bpm : xmNight() ? XM.bpm : style().night.bpm), boss: () => BS.bpm };
   const stepDur = () => 60 / BPM[mood]() / 4;
   const FADE = { menu: 2, day: 3, tension: 2, night: 1.2, boss: 0.8 };
 
   function setMood(m) {
     if (m === mood) return;
     const t = ac.currentTime;
-    for (const k in moodGain) {
-      const g = moodGain[k].gain;
-      g.cancelScheduledValues(t);
-      g.setValueAtTime(g.value, t);
-      g.linearRampToValueAtTime(k === m ? 1 : 0, t + FADE[m]);
-    }
+    for (const k in moodGain) rampBus(moodGain[k], k === m ? 1 : 0, t, FADE[m]);
     mood = m; step = 0; bar = 0;
     nextTime = t + 0.05;
   }
@@ -2066,17 +2058,29 @@ const Sound = (() => {
     if (!ac || ac.state !== 'running') return;
     setMood(currentMood());
     // trocar de estilo recomeça a trilha do começo
-    if (styleKey !== P('musicStyle')) { styleKey = P('musicStyle'); step = 0; bar = 0; nextTime = ac.currentTime + 0.3; }
+    if (styleKey !== P('musicStyle')) {
+      // a música do estilo anterior some rápido (notas já agendadas e caudas de sino) antes de a nova entrar: nunca as duas juntas
+      const first = styleKey == null, t = ac.currentTime;
+      styleKey = P('musicStyle'); step = 0; bar = 0; nextTime = t + (first ? 0.3 : 0.35);
+      // canais novos: as notas do estilo anterior ficam nos canais velhos, que somem em 0,25s e são desligados
+      if (!first) for (const k in moodGain) {
+        const old = moodGain[k], fresh = moodBus(0);
+        if (k === mood) for (const p of [fresh.gain, fresh._verb.gain]) { p.setValueAtTime(0, t + 0.3); p.linearRampToValueAtTime(1, t + 0.4); }
+        rampBus(old, 0, t, 0.25);
+        setTimeout(() => { try { old.disconnect(); old._verb.disconnect(); } catch (e) { /* já desligado */ } }, 600);
+        moodGain[k] = fresh;
+      }
+    }
     ambient(0.025);
     if (nextTime < ac.currentTime - 0.5) nextTime = ac.currentTime + 0.05;
     const st = style();
     while (nextTime < ac.currentTime + 0.15) {
       const sx = step % 16;
-      if (mood === 'day') (xmOn() ? xmDayStep : st.dayStep)(sx, nextTime);   // Natal: Caixinha de Natal durante o evento
+      if (mood === 'day') st.dayStep(sx, nextTime);   // o estilo das Configurações (o evento não troca a música)
       else if (mood === 'night') (nightOverride() ? hwNightOrgan : xmNight() ? xmNightStep : st.nightStep)(sx, nextTime);   // Noite das Bruxas: Órgão do Conde
       else if (mood === 'tension') tensionStep(sx, nextTime);
       else if (mood === 'boss') bossStep(sx, nextTime);
-      else (hwOn() ? hwMenuStep : xmOn() ? xmMenuStep : menuStep)(sx, nextTime);   // Natal: Sinos do Abrigo   // Halloween: Caixinha Assombrada com uivos e risadas
+      else (menuKind() === 'bruxas' ? hwMenuStep : menuKind() === 'natal' ? xmMenuStep : menuStep)(sx, nextTime);   // Natal: Sinos do Abrigo   // Halloween: Caixinha Assombrada com uivos e risadas
       nextTime += stepDur();
       step++;
       if (step % 16 === 0) bar++;

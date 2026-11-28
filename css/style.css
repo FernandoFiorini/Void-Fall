@@ -2256,8 +2256,9 @@ button:not(.tab):not(.sk-node):not(:disabled):active { transform: scale(0.97); }
 .modal .modal-box { animation: modalIn var(--t-slow) var(--ease-spring); }
 .modal.closing { animation: modalBgOut 0.16s ease-in forwards; pointer-events: none; }
 .modal.closing .modal-box { animation: modalOut 0.16s var(--ease-in) forwards; }
-@keyframes modalBg { from { background-color: rgba(0, 0, 0, 0); backdrop-filter: blur(0); } }
-@keyframes modalBgOut { to { background-color: rgba(0, 0, 0, 0); backdrop-filter: blur(0); } }
+/* só a cor do fundo anima: animar o desfoque (backdrop-filter) pesa na placa de vídeo e trava a janela quando o jogo está ocupado */
+@keyframes modalBg { from { background-color: rgba(0, 0, 0, 0); } }
+@keyframes modalBgOut { to { background-color: rgba(0, 0, 0, 0); } }
 @keyframes modalIn { from { opacity: 0; transform: translateY(14px) scale(0.96); } }
 @keyframes modalOut { to { opacity: 0; transform: translateY(10px) scale(0.97); } }
 /* sub-abas: o mesmo deslizar das abas */
