@@ -654,6 +654,148 @@ const WSkins = (() => {
       shot: { kind: 'tracer', cols: ['#ffffff', '#c8fff4', '#4a8880'], flash: ['#ffffff', '#c8fff4'], extra: { n: 4, sp: [4, 14], life: [0.8, 1.4], cols: ['#c8fff4', '#6aa8a0'], spread: 0.8, g: -20, shape: 'ring', r0: 1 } },
       snd: [['t', 'sine', 660, 440, 0.8, 0.03, 0.05], ['t', 'sine', 990, 660, 0.8, 0.02, 0.1], ['n', 'bandpass', 800, 400, 0.8, 0.03, 0.05, 2]],
       fx: ['Translúcido, verde-água e pálido, com uma caveira no tambor e fumaça saindo do cano', 'Traçante de luz fria que solta almas subindo', 'Um uivo de vento e um lamento distante'] },
+
+    // ===== armas novas (2.03.000) · leva 2 =====
+
+    // ---------- Escopeta de tambor ----------
+    { id: 'javali', w: 'escopeta', nome: 'Caça ao Javali', tema: 'Caça', rar: 'comum',
+      pal: { body: '#c86a20', bodyHi: '#e88a3a', bodyLo: '#5a4a2a', metal: '#3a3a34', metalHi: '#6a6a60', metalLo: '#22221e', accent: '#ff8a1a', glow: '#ffd080' },
+      deco(P) { P('#5a4a2a', 3, 10, 3, 2); P('#7a5a2a', 8, 11, 3, 1); P('#5a4a2a', 40, 11, 4, 1); P('#5a4a2a', 47, 12, 3, 1); P('#ff8a1a', 23, 17, 11, 1); },
+      mini(R) { R('#ff8a1a', 4, -11, 1, 1); },
+      shot: { kind: 'pellets', tracer: '255,176,80', cols: ['#fff0c0', '#ffb050', '#8a4a1a'], flash: ['#fff0c0', '#ffb050'], extra: { n: 6, sp: [6, 18], life: [0.6, 1.2], cols: ['#6a5a3a', '#8a7a5a', '#5a7a2a'], spread: 0.9, g: 30 } },
+      snd: [['n', 'bandpass', 600, 0, 0.05, 0.12, 0.02, 4], ['t', 'triangle', 1800, 1500, 0.04, 0.05, 0.35], ['t', 'triangle', 1700, 1400, 0.03, 0.04, 0.48], ['t', 'triangle', 1600, 1300, 0.03, 0.03, 0.58],
+        ['n', 'bandpass', 2000, 1500, 0.05, 0.03, 0.25, 3], ['n', 'bandpass', 2200, 1600, 0.05, 0.03, 0.32, 3], ['n', 'bandpass', 2100, 1500, 0.05, 0.025, 0.39, 3]],
+      fx: ['Camuflagem de mato com uma faixa laranja de caçador no tambor', 'Chumbo amarelado que levanta terra e folhas', 'O estrondo, o cartucho quicando três vezes no chão e passarinhos fugindo do mato'] },
+    { id: 'esc_fliperama', w: 'escopeta', nome: 'Fliperama', tema: 'Arcade', rar: 'rara',
+      pal: { body: '#1a1a40', bodyHi: '#3a3a80', bodyLo: '#ff3aa0', metal: '#2a2a3a', metalHi: '#5af0ff', metalLo: '#141420', accent: '#ffe03a', glow: '#5af0ff' },
+      deco(P, t) { for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; P((Math.floor(t * 6) + i) % 2 ? '#ffe03a' : '#7a2a5a', 28 + Math.round(Math.cos(a) * 4), 17 + Math.round(Math.sin(a) * 4), 1, 1); }
+        P('#ffe03a', 4, 10, 1, 1); P('#ffe03a', 7, 10, 1, 1); P('#ffe03a', 10, 10, 1, 1); P('#ff3aa0', 40, 11, 12, 1); },
+      mini(R, t) { R(Math.floor(t * 6) % 2 ? '#ffe03a' : '#ff3aa0', 4, -11, 1, 1); },
+      shot: { kind: 'pellets', tracer: '90,240,255', cols: ['#ffffff', '#5af0ff', '#ff3aa0'], flash: ['#ffffff', '#ffe03a'], extra: { n: 8, sp: [20, 50], life: [0.3, 0.6], cols: ['#ffe03a', '#5af0ff', '#ff3aa0'], spread: 1.2 } },
+      snd: [['t', 'square', 1046, 0, 0.05, 0.04, 0.02], ['t', 'square', 1318, 0, 0.05, 0.04, 0.07], ['t', 'square', 1568, 0, 0.05, 0.04, 0.12], ['t', 'square', 2093, 0, 0.1, 0.035, 0.17],
+        ['t', 'sine', 300, 900, 0.12, 0.06, 0.25], ['t', 'sine', 900, 300, 0.15, 0.05, 0.37], ['n', 'highpass', 3000, 0, 0.02, 0.08, 0.3, 1]],
+      fx: ['Azul-noite com neon, e o tambor vira um bumper de fliperama com luzes piscando em volta', 'Chumbo neon que espalha faíscas coloridas', 'Um arpejo de pontos de fliperama, o "boing" do bumper e o estalo da palheta'] },
+    { id: 'esc_vapor', w: 'escopeta', nome: 'Caldeira a Vapor', tema: 'Steampunk', rar: 'epica',
+      pal: { body: '#6a3a1a', bodyHi: '#8a5a2a', bodyLo: '#b08a3a', metal: '#8a6a3a', metalHi: '#e8c070', metalLo: '#4a3418', accent: '#3a8a7a', glow: '#e8f8ff' },
+      deco(P, t) { for (let i = 0; i < 8; i++) { const a = t * 2 + i / 8 * Math.PI * 2; P('#e8c070', 28 + Math.round(Math.cos(a) * 6), 17 + Math.round(Math.sin(a) * 6), 1, 1); }
+        P('#f0e8d0', 18, 8, 3, 3); P('#c82a2a', 19 + Math.round(Math.cos(t * 3)), 9, 1, 1); P('#c87a3a', 36, 10, 24, 1);
+        if (Math.sin(t * 4) > 0.3) P('rgba(240,240,240,0.7)', 33, 4 - Math.round((t * 6) % 3), 2, 2); },
+      mini(R) { R('#e8c070', 4, -11, 1, 1); },
+      shot: { kind: 'pellets', tracer: '232,192,112', cols: ['#fffaf0', '#e8c070', '#8a6a3a'], flash: ['#ffffff', '#e8f8ff'], extra: { n: 8, sp: [6, 16], life: [0.8, 1.4], cols: ['#f0f0f0', '#c8c8c8', '#a0a0a0'], spread: 0.9, g: -14, s: 2, drag: 0.96 } },
+      snd: [['n', 'highpass', 3000, 5000, 0.6, 0.08, 0.05, 1], ['t', 'sine', 1800, 2000, 0.35, 0.03, 0.1], ['n', 'bandpass', 2500, 0, 0.02, 0.1, 0.3, 6], ['n', 'bandpass', 2200, 0, 0.02, 0.1, 0.38, 6],
+        ['n', 'bandpass', 2600, 0, 0.02, 0.09, 0.46, 6], ['t', 'square', 600, 500, 0.04, 0.03, 0.33], ['t', 'sine', 160, 90, 0.1, 0.12, 0.55]],
+      fx: ['Latão e cobre, engrenagens girando em volta do tambor, um manômetro com o ponteiro tremendo e um cano soltando vapor', 'Chumbo dourado envolto numa nuvem de vapor', 'O chiado do vapor, um apito curto, as engrenagens estalando ao girar o tambor e o baque da válvula'] },
+    { id: 'esc_trovao', w: 'escopeta', nome: 'Tambor de Trovão', tema: 'Tempestade', rar: 'lendaria',
+      pal: { body: '#2a2e40', bodyHi: '#4a5070', bodyLo: '#3a4060', metal: '#5a6070', metalHi: '#cfe8ff', metalLo: '#20242e', accent: '#ffe85a', glow: '#cfe8ff' },
+      deco(P, t) { P('#5a6080', 24, 14, 4, 2); P('#5a6080', 29, 13, 4, 2); P('#6a7090', 26, 15, 6, 2);
+        if (Math.sin(t * 7) > 0.6) { P('#ffe85a', 28, 18, 1, 1); P('#ffe85a', 27, 19, 1, 1); P('#ffe85a', 28, 20, 1, 1); P('#ffe85a', 27, 21, 1, 1); }
+        const k = Math.floor(t * 10) % 28; P('#cfe8ff', 35 + k, 7, 1, 1); P('#ffe85a', 35 + (k + 14) % 28, 10, 1, 1); },
+      mini(R, t) { R(Math.sin(t * 7) > 0.4 ? '#ffe85a' : '#cfe8ff', 4, -11, 1, 1); },
+      shot: { kind: 'pellets', tracer: '207,232,255', cols: ['#ffffff', '#cfe8ff', '#5a8aff'], flash: ['#ffffff', '#ffe85a'], extra: { n: 3, sp: [40, 80], life: [0.15, 0.3], cols: ['#ffffff', '#ffe85a'], spread: 0.5, shape: 'bolt' } },
+      snd: [['n', 'highpass', 2500, 0, 0.06, 0.25, 0], ['n', 'lowpass', 800, 80, 1.4, 0.25, 0.05], ['n', 'highpass', 5000, 0, 0.015, 0.08, 0.02], ['n', 'highpass', 6000, 0, 0.015, 0.08, 0.06],
+        ['n', 'highpass', 4500, 0, 0.015, 0.07, 0.1], ['t', 'sawtooth', 120, 90, 0.3, 0.03, 0.05], ['n', 'lowpass', 500, 100, 0.8, 0.1, 0.7]],
+      fx: ['Tambor em forma de nuvem de tempestade, com raios piscando dentro e eletricidade correndo pelo cano', 'Cada disparo chama raios do céu sobre o alvo', 'Um trovão que estala e rola longe, com chiados elétricos no ar e o eco voltando'] },
+
+    // ---------- Fuzil de assalto ----------
+    { id: 'areia', w: 'fuzil', nome: 'Tempestade de Areia', tema: 'Deserto', rar: 'comum',
+      pal: { body: '#c8a46a', bodyHi: '#e0c48a', bodyLo: '#8a6a3a', metal: '#5a4e3a', metalHi: '#8a7a5a', metalLo: '#3a3224', accent: '#a8843a', glow: '#fff0c0' },
+      deco(P) { P('#a8843a', 4, 9, 2, 1); P('#8a6a3a', 7, 10, 2, 1); P('#a8843a', 38, 8, 2, 1); P('#8a6a3a', 44, 7, 2, 1); P('#d8c8a0', 52, 7, 3, 2); P('#b8a070', 53, 9, 1, 2); },
+      mini(R) { R('#e0c48a', 4, -11, 1, 1); },
+      shot: { kind: 'tracer', len: 5, tracer: '224,196,138', cols: ['#fff4d0', '#e0c48a', '#8a6a3a'], flash: ['#fff4d0', '#e0c48a'], extra: { n: 4, sp: [6, 20], life: [0.5, 1], cols: ['#d8c8a0', '#b8a070'], spread: 0.6, g: 10, drag: 0.97 } },
+      snd: [['n', 'bandpass', 900, 0, 0.03, 0.05, 0.05, 3], ['n', 'highpass', 4000, 2500, 0.4, 0.04, 0.25, 1], ['n', 'bandpass', 600, 1200, 0.6, 0.04, 0.3, 1.5]],
+      fx: ['Bege de deserto com manchas de areia e um pano amarrado no cano', 'Traçante amarelado que solta poeira', 'A rajada, o pano batendo e um vento de areia assobiando'] },
+    { id: 'artico', w: 'fuzil', nome: 'Ártico', tema: 'Inverno', rar: 'rara',
+      pal: { body: '#e8eef4', bodyHi: '#ffffff', bodyLo: '#9ab0c8', metal: '#c8d4e0', metalHi: '#ffffff', metalLo: '#7a8ea4', accent: '#5ab4ff', glow: '#d8f4ff' },
+      deco(P, t) { P('#9ab0c8', 8, 10, 3, 1); P('#9ab0c8', 40, 7, 3, 1); for (let x = 36; x <= 48; x += 4) P('#d8f4ff', x, 11, 1, 1 + (x % 8 === 0 ? 1 : 0)); if (Math.sin(t * 3) > 0.6) P('#ffffff', 20, 6, 1, 1); },
+      mini(R) { R('#5ab4ff', 4, -11, 1, 1); },
+      shot: { kind: 'tracer', len: 5, tracer: '216,244,255', cols: ['#ffffff', '#d8f4ff', '#5ab4ff'], flash: ['#ffffff', '#d8f4ff'], extra: { n: 4, sp: [10, 30], life: [0.4, 0.8], cols: ['#ffffff', '#d8f4ff'], spread: 0.7, g: 15 } },
+      snd: [['t', 'sine', 3520, 0, 0.12, 0.03, 0], ['t', 'sine', 4186, 0, 0.12, 0.03, 0.075], ['t', 'sine', 3951, 0, 0.12, 0.03, 0.15], ['n', 'highpass', 6000, 0, 0.04, 0.06, 0.25, 1], ['n', 'bandpass', 1500, 2500, 0.5, 0.025, 0.3, 2]],
+      fx: ['Camuflagem branca de neve com geada e pingentes de gelo embaixo da telha', 'Traçante azul-gelo que solta cristais', 'Cada tiro da rajada com um tilintar de cristal, o gelo trincando e um vento gelado'] },
+    { id: 'circuito', w: 'fuzil', nome: 'Circuito Neon', tema: 'Cyberpunk', rar: 'epica',
+      pal: { body: '#121218', bodyHi: '#2a2a38', bodyLo: '#0a0a10', metal: '#1a1a24', metalHi: '#ff3ad8', metalLo: '#0a0a12', accent: '#3afff0', glow: '#3afff0' },
+      deco(P, t) { P('#3afff0', 2, 10, 6, 1); P('#3afff0', 7, 9, 1, 1); P('#3afff0', 36, 9, 5, 1); P('#3afff0', 41, 8, 5, 1); P('#ffffff', 35 + Math.floor(t * 12) % 11, 9 - (Math.floor(t * 12) % 11 > 5 ? 1 : 0), 1, 1);
+        for (let i = 0; i < 3; i++) P(i <= Math.floor(t * 3) % 3 ? '#ff3ad8' : '#3a1a34', 26, 13 + i * 2, 3, 1); P('#3afff0', 15, 1, 2, 1); },
+      mini(R, t) { R(Math.floor(t * 4) % 2 ? '#3afff0' : '#ff3ad8', 4, -11, 1, 1); },
+      shot: { kind: 'tracer', len: 6, tracer: '58,255,240', cols: ['#ffffff', '#3afff0', '#ff3ad8'], flash: ['#ffffff', '#ff3ad8'], extra: { n: 4, sp: [20, 50], life: [0.2, 0.4], cols: ['#3afff0', '#ff3ad8'], spread: 0.4 } },
+      snd: [['t', 'square', 1800, 600, 0.05, 0.035, 0], ['t', 'square', 1800, 600, 0.05, 0.035, 0.075], ['t', 'square', 1800, 600, 0.05, 0.035, 0.15], ['n', 'bandpass', 3000, 0, 0.03, 0.06, 0, 8],
+        ['t', 'sawtooth', 220, 110, 0.3, 0.03, 0.2], ['t', 'sine', 4000, 6000, 0.05, 0.02, 0.32], ['t', 'sine', 5000, 7000, 0.04, 0.02, 0.36]],
+      fx: ['Preto fosco com trilhas de circuito ciano, um visor holográfico e o pente com luzes de munição', 'Traçante ciano e magenta com faíscas digitais', 'Cada tiro com um "zap" de sintetizador, ruído digital e um chiado de dados no fim'] },
+    { id: 'shogun', w: 'fuzil', nome: 'Lâmina do Shogun', tema: 'Japão feudal', rar: 'lendaria',
+      pal: { body: '#1a0e0e', bodyHi: '#3a1e1e', bodyLo: '#0e0606', metal: '#2a1a1a', metalHi: '#d8a830', metalLo: '#140a0a', accent: '#c8202a', glow: '#ffd8e0' },
+      deco(P, t) { P('#c8202a', 3, 9, 8, 1); P('#d8a830', 5, 10, 2, 2); P('#c8202a', 17, 14, 3, 1); P('#c8202a', 16, 17, 3, 1); P('#d8a830', 37, 8, 10, 1);
+        P('#ffb8d0', 56 + Math.round(Math.sin(t * 3) * 2), 3 + Math.round((t * 5) % 8), 1, 1); },
+      mini(R) { R('#d8a830', 4, -11, 1, 1); },
+      shot: { kind: 'tracer', len: 6, tracer: '255,216,224', cols: ['#ffffff', '#ffd8e0', '#c8202a'], flash: ['#ffffff', '#ffd8e0'], extra: { n: 5, sp: [8, 24], life: [0.8, 1.4], cols: ['#ffb8d0', '#ffd8e0', '#ffffff'], spread: 0.7, g: 12, wob: 10, shape: 'petal' } },
+      snd: [['t', 'sine', 110, 60, 0.25, 0.2, 0], ['n', 'lowpass', 400, 0, 0.1, 0.1, 0, 1], ['t', 'triangle', 1175, 0, 0.4, 0.04, 0.05], ['t', 'triangle', 1397, 0, 0.4, 0.035, 0.13], ['t', 'triangle', 1760, 0, 0.5, 0.03, 0.21], ['t', 'sine', 3200, 3100, 0.6, 0.025, 0.25]],
+      fx: ['Laca preta e vermelha com um brasão dourado, cordão de seda no cabo e pétalas de cerejeira caindo do cano', 'Traçante rosa que deixa pétalas de cerejeira no ar', 'Um tambor taiko, três notas de koto e o eco de uma lâmina'] },
+
+    // ---------- Metralhadora pesada ----------
+    { id: 'ferrovelho', w: 'metralhadora', nome: 'Ferro-Velho', tema: 'Sucata', rar: 'comum',
+      pal: { body: '#6a4a2a', bodyHi: '#8a6a3a', bodyLo: '#4a3218', metal: '#7a4a2a', metalHi: '#b07040', metalLo: '#4a2a14', accent: '#a85a2a', glow: '#ffd080' },
+      deco(P) { P('#a85a2a', 12, 6, 2, 1); P('#c87a3a', 20, 9, 2, 1); P('#a85a2a', 36, 7, 2, 1); P('#9a9a9a', 27, 7, 3, 3); P('#d8d8d8', 10, 6, 1, 1); P('#d8d8d8', 29, 6, 1, 1); P('#8a8a8a', 44, 6, 3, 5); },
+      mini(R) { R('#c87a3a', 6, -12, 1, 1); },
+      shot: { kind: 'tracer', len: 5, tracer: '255,176,80', cols: ['#fff0d0', '#ffb050', '#a85a2a'], flash: ['#fff0d0', '#ffb050'], extra: { n: 2, sp: [20, 40], life: [0.2, 0.4], cols: ['#ffb050', '#ff7a2a'], spread: 0.8 } },
+      snd: [['n', 'bandpass', 2200, 0, 0.03, 0.05, 0.02, 5], ['n', 'bandpass', 1800, 0, 0.03, 0.04, 0.05, 5], ['t', 'sawtooth', 300, 260, 0.06, 0.015, 0.03]],
+      fx: ['Metal enferrujado cheio de remendos soldados, parafusos e fita adesiva', 'Traçante alaranjado com fagulhas', 'Cada tiro com o chocalhar de peças soltas e um rangido de metal velho'] },
+    { id: 'batalhao', w: 'metralhadora', nome: 'Batalhão Blindado', tema: 'Militar', rar: 'rara',
+      pal: { body: '#4a5a30', bodyHi: '#6a7a44', bodyLo: '#2e3a1e', metal: '#3e4a2a', metalHi: '#7a8a5a', metalLo: '#262e1a', accent: '#e8e0c0', glow: '#fff0c0' },
+      deco(P) { P('#e8e0c0', 18, 7, 3, 1); P('#e8e0c0', 19, 6, 1, 3); P('#e8e0c0', 34, 7, 1, 3); P('#e8e0c0', 36, 7, 2, 1); P('#e8e0c0', 37, 8, 1, 2); P('#2e3a1e', 2, 9, 4, 1); P('#2e3a1e', 40, 7, 3, 1); },
+      mini(R) { R('#e8e0c0', 6, -12, 1, 1); },
+      shot: { kind: 'tracer', len: 6, tracer: '255,208,112', cols: ['#ffffff', '#ffd070', '#ff7a2a'], flash: ['#ffffff', '#ffd070'], extra: { n: 1, sp: [20, 40], life: [0.6, 0.9], cols: ['#d4aa40'], spread: 0.5, g: 220, dir: -1.6 } },
+      snd: [['n', 'bandpass', 1200, 0, 0.03, 0.07, 0.01, 4], ['n', 'bandpass', 500, 0, 0.04, 0.05, 0.04, 3], ['t', 'triangle', 2600, 2400, 0.05, 0.025, 0.3], ['t', 'triangle', 2900, 2700, 0.04, 0.02, 0.4]],
+      fx: ['Verde-oliva militar com a estrela branca e números de estêncil', 'Traçante laranja e cápsulas douradas pulando para fora', 'O "clanc" pesado do ferrolho e as cápsulas tilintando no chão'] },
+    { id: 'vulcanica', w: 'metralhadora', nome: 'Forja Vulcânica', tema: 'Lava', rar: 'epica',
+      pal: { body: '#2a1a14', bodyHi: '#4a2a1a', bodyLo: '#140a08', metal: '#2a1e1a', metalHi: '#ff7a2a', metalLo: '#1a100c', accent: '#ffb02a', glow: '#ffd06a' },
+      deco(P, t) { const a = 0.5 + 0.5 * Math.sin(t * 3), c = `rgb(255,${120 + Math.round(a * 80)},40)`;
+        for (const [x, y, w, h] of [[12, 8, 3, 1], [14, 9, 1, 2], [22, 7, 1, 3], [23, 10, 2, 1], [35, 7, 4, 1], [38, 8, 1, 2], [3, 9, 2, 1], [6, 10, 1, 2]]) P(c, x, y, w, h);
+        P('#ffb02a', 60, 2 + Math.round(5 - (t * 8) % 5), 1, 1); },
+      mini(R, t) { R(Math.sin(t * 3) > 0 ? '#ff7a2a' : '#ffb02a', 6, -12, 1, 1); },
+      shot: { kind: 'tracer', len: 6, tracer: '255,176,42', cols: ['#ffffff', '#ffb02a', '#ff4a1a'], flash: ['#ffffff', '#ff7a2a'], extra: { n: 3, sp: [10, 30], life: [0.4, 0.8], cols: ['#ffb02a', '#ff4a1a', '#4a2a1a'], spread: 0.7, g: -20 } },
+      snd: [['t', 'sine', 55, 40, 0.2, 0.08, 0], ['n', 'highpass', 3500, 2000, 0.15, 0.04, 0.02, 1], ['n', 'highpass', 5000, 0, 0.01, 0.05, 0.06], ['n', 'highpass', 5500, 0, 0.01, 0.04, 0.1]],
+      fx: ['Rocha vulcânica escura com rachaduras de lava que pulsam e brasas subindo do cano', 'Traçante de fogo que solta brasas subindo', 'Cada tiro com um ronco grave de vulcão, o chiado de magma e estalos de brasa'] },
+    { id: 'fanfarra', w: 'metralhadora', nome: 'Banda Marcial', tema: 'Fanfarra', rar: 'lendaria',
+      pal: { body: '#7a1a2a', bodyHi: '#a82a3a', bodyLo: '#4a0e18', metal: '#d8a830', metalHi: '#fff0a0', metalLo: '#8a6a18', accent: '#ffffff', glow: '#fff0a0' },
+      deco(P, t) { for (const x of [2, 5]) P('#fff0a0', x, 9, 1, 1); P('#fff0a0', 2, 11, 1, 1); P('#fff0a0', 5, 11, 1, 1);
+        P('#d8a830', 62, 3, 4, 10); P('#fff0a0', 63, 3, 1, 10); P('#8a6a18', 65, 5, 1, 6);
+        for (let i = 0; i < 3; i++) P('#fff0a0', 15 + i * 4, 2 + (Math.floor(t * 4) % 3 === i ? 1 : 0), 2, 2);
+        P('#ffffff', 27, 4, 1, 3); P('#c8202a', 27, 7, 1, 1); },
+      mini(R) { R('#fff0a0', 6, -12, 1, 1); },
+      shot: { kind: 'tracer', len: 5, tracer: '255,240,160', cols: ['#ffffff', '#fff0a0', '#d8a830'], flash: ['#fff0a0', '#d8a830'], extra: { n: 2, sp: [20, 30], life: [0.4, 0.6], cols: ['#fff0a0', '#d8a830'], spread: 0.3, shape: 'ring', r0: 1 } },
+      snd: [['t', 'sawtooth', 110, 108, 0.12, 0.06, 0], ['t', 'sawtooth', 220, 218, 0.12, 0.03, 0], ['t', 'sine', 90, 50, 0.08, 0.08, 0], ['n', 'highpass', 6000, 0, 0.08, 0.02, 0.02, 1]],
+      fx: ['Vermelho de farda com botões dourados, pistões de tuba que sobem e descem e uma campana de tuba dourada na ponta', 'Traçante dourado que solta ondas de som', 'Cada tiro é um "pom" de tuba com bumbo e um pratinho'] },
+
+    // ---------- Rifle .50 ----------
+    { id: 'ghillie', w: 'rifle50', nome: 'Atirador de Elite', tema: 'Camuflagem', rar: 'comum',
+      pal: { body: '#4a5a2a', bodyHi: '#6a7a3a', bodyLo: '#2e3a1a', metal: '#3a3e2e', metalHi: '#6a6e5a', metalLo: '#22261a', accent: '#7a8a3a', glow: '#c8ff90' },
+      deco(P) { for (let x = 2; x <= 30; x += 4) P('#5a6a2a', x, 13 + (x % 3), 1, 2); P('#7a8a3a', 40, 6, 2, 1); P('#5a6a2a', 50, 6, 2, 1); P('#8a7a4a', 20, 1, 4, 1); P('#8a7a4a', 26, 1, 2, 1); },
+      mini(R) { R('#7a8a3a', 6, -14, 1, 1); },
+      shot: { kind: 'tracer', len: 10, tracer: '232,255,208', cols: ['#ffffff', '#e8ffd0', '#7a8a3a'], flash: ['#ffffff', '#e8ffd0'], extra: { n: 4, sp: [6, 16], life: [0.6, 1.1], cols: ['#5a6a2a', '#7a8a3a', '#8a7a4a'], spread: 0.8, g: 20, wob: 6 } },
+      snd: [['n', 'bandpass', 3000, 2000, 0.35, 0.04, 0.5, 1.5], ['n', 'bandpass', 800, 500, 0.4, 0.03, 0.9, 1], ['n', 'highpass', 3000, 0, 0.02, 0.06, 1.1, 1]],
+      fx: ['Verde-musgo coberto de tiras de juta e folhas, com a luneta enrolada em pano', 'Traçante esverdeado que derruba folhas', 'O disparo, o farfalhar do mato, um suspiro do atirador e um graveto estalando'] },
+    { id: 'carbono', w: 'rifle50', nome: 'Fibra de Carbono', tema: 'Alta tecnologia', rar: 'rara',
+      pal: { body: '#1e2024', bodyHi: '#3a3e46', bodyLo: '#121316', metal: '#2a2c32', metalHi: '#9aa4b4', metalLo: '#16171a', accent: '#ff4a3a', glow: '#ff6a5a' },
+      deco(P, t) { for (let x = 1; x <= 9; x += 1) for (let y = 7; y <= 11; y++) if ((x + y) % 2) P('#2e3238', x, y, 1, 1); P('#ff4a3a', 10, 11, 26, 1); P('#ff4a3a', 30, 1, 1, 3); if (Math.sin(t * 5) > 0) P('#ff4a3a', 75, 8, 1, 1); },
+      mini(R) { R('#ff4a3a', 6, -14, 1, 1); },
+      shot: { kind: 'tracer', len: 12, tracer: '255,208,200', cols: ['#ffffff', '#ffd0c8', '#ff4a3a'], flash: ['#ffffff', '#ff6a5a'], extra: { n: 3, sp: [30, 60], life: [0.2, 0.4], cols: ['#ff6a5a', '#ffffff'], spread: 0.2 } },
+      snd: [['n', 'highpass', 4000, 2000, 0.25, 0.03, 0.6, 1], ['t', 'sawtooth', 400, 900, 0.2, 0.015, 0.9], ['n', 'highpass', 6000, 0, 0.01, 0.08, 1.0, 1], ['t', 'sine', 3000, 0, 0.06, 0.03, 1.05]],
+      fx: ['Fibra de carbono trançada com detalhes vermelhos, um anel vermelho na luneta e um laser piscando na ponta', 'Traçante branco e vermelho, reto como um laser', 'O disparo, o chiado do amortecedor hidráulico, um servo girando e um clique de precisão'] },
+    { id: 'meteoro', w: 'rifle50', nome: 'Chuva de Meteoros', tema: 'Espaço', rar: 'epica',
+      pal: { body: '#2a2234', bodyHi: '#4a3e5a', bodyLo: '#16121e', metal: '#3a3444', metalHi: '#ff9a4a', metalLo: '#1e1a24', accent: '#ff5a2a', glow: '#ffd08a' },
+      deco(P, t) { for (const [x, y] of [[4, 8], [7, 10], [14, 7], [26, 9], [44, 8], [52, 8]]) P('#ff9a4a', x, y, 2, 1);
+        for (const [x, y, k] of [[3, 10, 0], [6, 7, 1], [9, 11, 2]]) P(Math.sin(t * 4 + k * 2) > 0 ? '#ffffff' : '#6a5a7a', x, y, 1, 1); P('#ff5a2a', 66, 8, 4, 1); },
+      mini(R) { R('#ff9a4a', 6, -14, 1, 1); },
+      shot: { kind: 'tracer', len: 14, tracer: '255,208,138', cols: ['#ffffff', '#ffd08a', '#ff5a2a'], flash: ['#ffffff', '#ff9a4a'], extra: { n: 8, sp: [10, 30], life: [0.5, 1], cols: ['#ffd08a', '#ff5a2a', '#6a4a5a'], spread: 0.4, g: 5, s: 2, drag: 0.95 } },
+      snd: [['n', 'bandpass', 300, 3000, 0.5, 0.08, 0, 1.5], ['t', 'sine', 70, 30, 0.6, 0.15, 0.4], ['n', 'highpass', 3000, 0, 0.02, 0.06, 0.5], ['n', 'highpass', 3500, 0, 0.02, 0.05, 0.6], ['t', 'sine', 220, 110, 1.2, 0.02, 0.1]],
+      fx: ['Rocha espacial roxa com rachaduras em brasa e estrelas piscando na coronha', 'O projétil vira um meteoro com cauda de fogo e pedaços em brasa', 'Um rasgo de meteoro cruzando o céu, o estrondo sônico, destroços estalando e um zumbido do espaço'] },
+    { id: 'bucaneiro', w: 'rifle50', nome: 'Canhão Bucaneiro', tema: 'Piratas', rar: 'lendaria',
+      pal: { body: '#6a4424', bodyHi: '#8a5e34', bodyLo: '#3e2814', metal: '#3a3a3e', metalHi: '#d8a830', metalLo: '#1e1e22', accent: '#f0e8d8', glow: '#fff0c0' },
+      deco(P, t) { for (const x of [44, 54, 64]) P('#d8a830', x, 7, 1, 3); P('#f0e8d8', 3, 8, 3, 3); P('#1e1e22', 3, 9, 1, 1); P('#1e1e22', 5, 9, 1, 1); P('#f0e8d8', 3, 11, 1, 1); P('#f0e8d8', 5, 11, 1, 1);
+        P('#c8b48a', 12, 13, 4, 2); P('#d8a830', 14, 1, 18, 1); if (Math.sin(t * 2) > 0.7) P('#ffffff', 33, 1, 1, 1); },
+      mini(R) { R('#d8a830', 6, -14, 1, 1); },
+      shot: { kind: 'tracer', len: 8, tracer: '200,200,200', cols: ['#ffffff', '#c8c8c8', '#4a4a4a'], flash: ['#ffffff', '#ffd070'], extra: { n: 8, sp: [4, 14], life: [0.8, 1.5], cols: ['#d8d8d8', '#a8a8a8', '#7a7a7a'], spread: 0.8, g: -6, s: 2, drag: 0.96 } },
+      snd: [['t', 'sine', 60, 30, 0.9, 0.2, 0], ['n', 'lowpass', 600, 80, 1.2, 0.25, 0.02], ['n', 'lowpass', 800, 300, 1.2, 0.04, 0.9, 1], ['t', 'sawtooth', 180, 140, 0.4, 0.02, 0.8],
+        ['t', 'sawtooth', 140, 170, 0.35, 0.02, 1.2], ['t', 'sine', 1800, 1200, 0.25, 0.03, 1.4], ['t', 'sine', 1900, 1300, 0.2, 0.025, 1.65]],
+      fx: ['Madeira de navio com faixas de latão no cano, uma caveira na coronha e a luneta de latão de capitão', 'O tiro sai como uma bala de canhão numa nuvem de fumaça', 'Um canhão de navio trovejando, o madeirame rangendo, ondas e gaivotas ao longe'] },
   ];
   const byId = Object.fromEntries(DEFS.map(d => [d.id, d]));
 
@@ -802,7 +944,7 @@ const WSkins = (() => {
   // ======================= vitrine da loja =======================
   const SW = 116, SH = 26, OY = 1;
   // deslocamento horizontal de cada arma para ela ficar no centro da vitrine (largura real do desenho, com os detalhes das skins)
-  const SPAN = { pistola: [15, 47], espingarda: [0, 67], rifle: [0, 70], smg: [2, 55], granadas: [2, 61], chamas: [0, 62], bazuca: [0, 70], revolver: [14, 52], pregadeira: [8, 57], besta: [0, 60], arpao: [2, 68] };
+  const SPAN = { pistola: [15, 47], espingarda: [0, 67], rifle: [0, 70], smg: [2, 55], granadas: [2, 61], chamas: [0, 62], bazuca: [0, 70], revolver: [14, 52], pregadeira: [8, 57], besta: [0, 60], arpao: [2, 68], escopeta: [0, 64], fuzil: [0, 65], metralhadora: [0, 66], rifle50: [0, 75] };
   const OXW = Object.fromEntries(Object.entries(SPAN).map(([w, [a, b]]) => [w, Math.round((SW - (b - a + 1)) / 2 - a)]));
   function rows(P, list, k, pat) {
     for (const [y, a, b] of list) for (let x = a; x <= b; x++) {
@@ -913,6 +1055,53 @@ const WSkins = (() => {
     P(k.bodyLo, 46, 7, 2, 6);                                                // elásticos
     return { x: 68, y: 6.5 };
   },
+    // armas novas (2.03.000) · leva 2
+
+  escopeta(P, k, pat) {
+    rows(P, [[9, 2, 14], [10, 1, 14], [11, 0, 13], [12, 0, 11], [13, 0, 9]], k, pat);   // coronha
+    P(k.metal, 14, 7, 20, 6); P(k.metalHi, 14, 7, 20, 1); P(k.metalLo, 14, 12, 20, 1);  // caixa
+    for (let y = 12; y <= 22; y++) { const w = Math.round(Math.sqrt(Math.max(0, 30 - (y - 17) ** 2))); P(k.bodyLo, 28 - w, y, w * 2 + 1, 1); }   // tambor
+    P(k.body, 25, 13, 6, 1); P(k.metalLo, 27, 16, 3, 3);
+    for (let y = 13; y <= 20; y++) { const x = 19 - Math.floor((y - 13) / 3); P(k.body, x, y, 4, 1); P(k.bodyHi, x, y, 1, 1); }   // empunhadura
+    P(k.metalHi, 22, 13, 1, 2);                                              // gatilho
+    P(k.metal, 34, 8, 30, 2); P(k.metalHi, 34, 8, 30, 1); P(k.metalLo, 34, 10, 4, 2);   // cano
+    rows(P, [[11, 38, 52], [12, 38, 52]], k, pat);                           // telha
+    P(k.metalHi, 62, 6, 1, 2);                                               // mira
+    return { x: 64, y: 8.5 };
+  },
+  fuzil(P, k, pat) {
+    rows(P, [[8, 0, 11], [9, 0, 11], [10, 1, 11], [11, 2, 11], [12, 3, 11]], k, pat);   // coronha
+    P(k.metal, 11, 6, 24, 6); P(k.metalHi, 11, 6, 24, 1); P(k.metalLo, 11, 11, 24, 1);  // corpo
+    P(k.metal, 13, 4, 18, 1); P(k.metal, 14, 2, 3, 2); P(k.metal, 29, 2, 2, 2);         // trilho e miras
+    for (let i = 0; i < 9; i++) P(k.bodyLo, 25 + Math.floor(i / 3), 12 + i, 4, 1);    // pente curvo
+    for (let y = 12; y <= 19; y++) { const x = 17 - Math.floor((y - 12) / 3); P(k.body, x, y, 4, 1); P(k.bodyHi, x, y, 1, 1); }
+    P(k.metalHi, 22, 12, 1, 2);
+    P(k.body, 35, 6, 14, 5); P(k.bodyHi, 35, 6, 14, 1); for (let x = 37; x <= 46; x += 3) P(k.bodyLo, x, 8, 1, 2);   // guarda-mão
+    P(k.metal, 49, 7, 13, 2); P(k.metalHi, 49, 7, 13, 1); P(k.metalLo, 62, 6, 3, 4);  // cano e quebra-chamas
+    return { x: 65, y: 8 };
+  },
+  metralhadora(P, k) {
+    P(k.body, 0, 7, 9, 6); P(k.bodyHi, 0, 7, 9, 1); P(k.bodyLo, 0, 12, 9, 1);         // coronha
+    P(k.metal, 9, 5, 22, 8); P(k.metalHi, 9, 5, 22, 1); P(k.metalLo, 11, 4, 18, 1);   // caixa
+    P(k.metal, 24, 2, 8, 1); P(k.metal, 24, 3, 1, 2); P(k.metal, 31, 3, 1, 2);         // alça
+    for (let y = 13; y <= 20; y++) { const x = 14 - Math.floor((y - 13) / 3); P(k.body, x, y, 4, 1); P(k.bodyHi, x, y, 1, 1); }
+    for (let i = 0; i < 6; i++) { P('#d4aa40', 20 + (i % 2), 13 + i * 2, 4, 1); P('#8a6a20', 20 + (i % 2), 14 + i * 2, 4, 1); }   // fita de balas
+    P(k.metal, 31, 6, 18, 5); P(k.metalHi, 31, 6, 18, 1); for (let x = 33; x <= 46; x += 3) P(k.metalLo, x, 8, 2, 2);   // protetor do cano
+    P(k.metalHi, 49, 7, 15, 2); P(k.metal, 49, 9, 15, 1); P(k.metalLo, 64, 6, 2, 4);  // cano
+    for (let i = 0; i < 8; i++) { P(k.metal, 53 - Math.floor(i / 2), 11 + i, 1, 1); P(k.metal, 56 + Math.floor(i / 2), 11 + i, 1, 1); }   // bipé
+    return { x: 66, y: 8 };
+  },
+  rifle50(P, k, pat) {
+    rows(P, [[6, 0, 10], [7, 0, 10], [8, 0, 10], [9, 1, 10], [10, 1, 10], [11, 2, 10], [12, 2, 10]], k, pat); P(k.metalLo, 0, 6, 1, 7);   // coronha
+    P(k.metal, 10, 5, 26, 7); P(k.metalHi, 10, 5, 26, 1); P(k.metalLo, 10, 11, 26, 1);   // corpo
+    P(k.bodyLo, 22, 12, 6, 6); P(k.body, 22, 12, 6, 1);                                    // carregador
+    for (let y = 12; y <= 19; y++) { const x = 16 - Math.floor((y - 12) / 3); P(k.body, x, y, 4, 1); P(k.bodyHi, x, y, 1, 1); }
+    P(k.metal, 36, 7, 34, 3); P(k.metalHi, 36, 7, 34, 1);                                  // cano longo
+    P(k.metal, 70, 5, 5, 7); P(k.metalLo, 71, 6, 1, 5); P(k.metalLo, 73, 6, 1, 5);          // freio de boca
+    P(k.metal, 14, 1, 18, 3); P(k.metalHi, 14, 1, 18, 1); P(k.glow, 32, 1, 1, 3); P(k.metal, 12, 1, 2, 3); P(k.metal, 18, 4, 2, 1); P(k.metal, 28, 4, 2, 1);   // luneta
+    for (let i = 0; i < 8; i++) { P(k.metal, 58 - Math.floor(i / 2), 10 + i, 1, 1); P(k.metal, 61 + Math.floor(i / 2), 10 + i, 1, 1); }   // bipé
+    return { x: 75, y: 8.5 };
+  },
   };
   // desenha a vitrine de uma skin (ou da arma padrão) num canvas SW×SH; devolve a boca do cano
   function showcase(c, id, w, t, parts, dt) {
@@ -960,6 +1149,10 @@ const WSkins = (() => {
   pregadeira: [['n', 'highpass', 4000, 0, 0.03, 0.2], ['t', 'square', 520, 240, 0.05, 0.1]],
   besta: [['t', 'triangle', 180, 90, 0.25, 0.25], ['n', 'bandpass', 3000, 1500, 0.25, 0.1, 0, 3]],
   arpao: [['n', 'lowpass', 1500, 300, 0.18, 0.35], ['t', 'sine', 120, 50, 0.2, 0.35]],
+  escopeta: [['n', 'lowpass', 2500, 200, 0.45, 0.45], ['t', 'sine', 200, 35, 0.5, 0.6]],
+  fuzil: [['t', 'sine', 600, 90, 0.07, 0.3], ['n', 'bandpass', 2200, 0, 0.05, 0.2], ['t', 'sine', 600, 90, 0.07, 0.3, 0.075], ['n', 'bandpass', 2200, 0, 0.05, 0.2, 0.075], ['t', 'sine', 600, 90, 0.07, 0.3, 0.15], ['n', 'bandpass', 2200, 0, 0.05, 0.2, 0.15]],
+  metralhadora: [['t', 'sine', 180, 45, 0.12, 0.42], ['n', 'bandpass', 900, 0, 0.06, 0.2]],
+  rifle50: [['n', 'highpass', 2000, 0, 0.03, 0.5], ['t', 'sine', 120, 22, 1.4, 0.7], ['n', 'lowpass', 1500, 60, 2, 0.4]],
   };
   const BOOM_BASE = [['t', 'sine', 70, 28, 0.6, 0.6, 0.85], ['n', 'lowpass', 1800, 120, 0.7, 0.5, 0.85]];
   const shopCards = {};

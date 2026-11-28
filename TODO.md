@@ -11,7 +11,6 @@ Ideias aprovadas para versões futuras, ainda não implementadas.
 - [ ] **Compartilhar a partida:** ao evacuar ou vencer, gerar uma imagem com o resumo (cidade, ondas, abates, heróis, quem sobreviveu) para mandar no WhatsApp, Discord e redes. Divulgação de graça, combinando com o Hall da Fama.
 - [ ] **Acessibilidade:** além do modo daltônico, tamanho de texto ajustável (bom para o celular), legendas para os avisos sonoros importantes (chefe surgindo, muro caindo) e um modo de alto contraste.
 - [ ] **Fim de jogo com mais variedade:** depois da Cura, um modo infinito com modificadores semanais (como os desafios da semana, mas mais pesados), para quem já venceu ter motivo para voltar.
-- [ ] **Skins das armas novas (leva 2):** a leva 1 já está no jogo (Revólver, Pregadeira, Besta e Arpão, 17 skins). Faltam Escopeta de tambor, Fuzil de assalto, Metralhadora pesada e Rifle .50: 4 por arma (comum, rara, épica e lendária), com vitrine, tiro e som próprios, aprovadas num briefing como a leva 1.
 - [ ] **Versão em inglês:** separar todos os textos em um arquivo por idioma e adicionar o seletor de idioma nas Configurações.
 
 ## Eventos (depois do lançamento: precisam de jogadores voltando para valer a pena)

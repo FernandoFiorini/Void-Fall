@@ -1,6 +1,6 @@
 'use strict';
 
-const VERSION = '2.05.000';
+const VERSION = '2.06.000';
 const SAVE_KEY = 'ultimoAbrigo.v1';   // save único das versões até a 1.06 (migrado para o espaço 1)
 const SLOT_COUNT = 3;                 // espaços de salvamento
 const REPO_URL = 'https://github.com/FernandoFiorini/Void-Fall';

@@ -6,6 +6,16 @@ As versões seguem o formato `MAIOR.MÉDIA.PEQUENA`:
 - **Média** (`1.00.000` → `1.01.000`): novos recursos ou mudanças grandes.
 - **Maior** (`1.00.000` → `2.00.000`): as maiores atualizações, que mudam o jogo como um todo.
 
+## 2.06.000
+
+As últimas armas sem skin ganharam as suas.
+
+- **🎨 16 skins novas** para a Escopeta de tambor, o Fuzil de assalto, a Metralhadora pesada e o Rifle .50 (Loja › Skins). Agora todas as armas têm skins.
+  - **🧨 Escopeta de tambor:** Caça ao Javali, Fliperama, Caldeira a Vapor e Tambor de Trovão.
+  - **🎖️ Fuzil de assalto:** Tempestade de Areia, Ártico, Circuito Neon e Lâmina do Shogun.
+  - **💢 Metralhadora pesada:** Ferro-Velho, Batalhão Blindado, Forja Vulcânica e Banda Marcial.
+  - **🔭 Rifle .50:** Atirador de Elite, Fibra de Carbono, Chuva de Meteoros e Canhão Bucaneiro.
+
 ## 2.05.000
 
 🎄 Chegou o Natal no Abrigo! De 01/12 a 06/01, o segundo evento do Voidfall, que volta todo ano.
