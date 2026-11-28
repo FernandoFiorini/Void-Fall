@@ -6,6 +6,12 @@ Ideias aprovadas para versões futuras, ainda não implementadas.
 - [ ] **Proteger o save (principalmente no celular):** o progresso fica só no navegador, e no celular limpar dados, aba anônima ou a limpeza automática do iPhone (sites não abertos há alguns dias) podem apagar tudo. Lembrar o jogador de exportar de tempos em tempos, pedir ao navegador armazenamento persistente e, a longo prazo, save na nuvem (junto com o Firebase do ranking).
 - [ ] **Saber onde os jogadores param:** um registro anônimo (sem nome nem e-mail) de marcos como "chegou à onda X", "evacuou", "parou de jogar", para ver onde as pessoas desistem e se o helicóptero resolveu a falta de extração. Pode usar o Firebase do ranking.
 - [ ] **Notificações do navegador:** avisar quando a horda chega com a aba em segundo plano (com permissão do jogador).
+- [ ] **Estudo: versão executável e Steam:** avaliar empacotar o jogo como programa de computador (Electron, Tauri ou NW.js, que rodam o mesmo HTML/JS) e publicar na Steam (e talvez itch.io). O estudo deve responder:
+  - **Desempenho:** o executável roda num Chromium próprio, igual em todo PC; comparar com o navegador e medir memória e tamanho do instalador (Electron é pesado; Tauri é leve, mas usa o navegador do sistema).
+  - **Save:** passaria a ser um arquivo no computador, sem o risco de o navegador apagar.
+  - **O que a Steam abre:** conquistas e Steam Cloud (save na nuvem) ligados às conquistas e ao save que já existem, página na loja e lista de desejos, cartas e Workshop.
+  - **O que precisa mudar:** sem a data falsificável e sem o Hall da Fama por e-mail, os eventos e o ranking poderiam usar a Steam; o jogo não poderia depender de internet.
+  - **Custos e regras:** taxa da Steam (US$ 100 por jogo), parte da Steam nas vendas, classificação indicativa, versão grátis ou paga, e se a versão web continua de graça.
 
 ## Conteúdo e interface
 - [ ] **Compartilhar a partida:** ao evacuar ou vencer, gerar uma imagem com o resumo (cidade, ondas, abates, heróis, quem sobreviveu) para mandar no WhatsApp, Discord e redes. Divulgação de graça, combinando com o Hall da Fama.
