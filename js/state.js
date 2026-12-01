@@ -246,7 +246,27 @@ let autoDecide = null;
 const listeners = [];
 function emit(type, data = {}) { if (!simulating) for (const f of listeners) f(type, data); }
 
+// Ícones só onde dizem algo sozinhos (briefing "Onde usar ícones", 01/12/2026). Num texto, o emoji fica quando está
+// colado num número (+9 🥫, 💵 5, −1 💊), porque ali ele é a palavra; os outros saem, porque a palavra já está escrita
+// ao lado ou o emoji é só enfeite. keepFirst: o emoji do começo fica, como marcador do tipo de mensagem (registro).
+// Símbolos de texto (★ ✔ ✕ ☰ ⏸ ▶ ✦ ✚...) nunca saem.
+const EMOJI_RX = /(?:\p{Extended_Pictographic}|[☀-➿⬀-⯿])(?:️|‍(?:\p{Extended_Pictographic}|[☀-➿])️?)*/gu;
+const TEXT_SYMBOLS = new Set([...'★☆✔✓✕✗☰⏸▶◀✦✚✖❯❮⬆⬇']);
+function plainIcons(text, keepFirst = false) {
+  if (typeof text !== 'string' || !text) return text;
+  const bare = s => s.replace(/<[^>]*>/g, '');
+  const out = text.replace(EMOJI_RX, (m, off, all) => {
+    if (TEXT_SYMBOLS.has(m.replace(/️/g, ''))) return m;
+    const before = bare(all.slice(0, off));
+    if (keepFirst && !before.trim()) return m;   // marcador no começo
+    if (/[\d%]\s*$/.test(before) || /^\s*[+\-−]?\s*\d/.test(bare(all.slice(off + m.length)))) return m;   // colado num número
+    return '';
+  });
+  return out === text ? text : out.replace(/ {2,}/g, ' ').trim().replace(/ +([.,!?:;)])/g, '$1');
+}
+
 function addLog(text, type = '') {
+  text = plainIcons(text, true);
   S.log.unshift({ text, type });
   if (S.log.length > 3) S.log.length = 3;
   logDirty = true;

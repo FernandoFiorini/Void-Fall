@@ -1789,7 +1789,7 @@ const Scene = (() => {
       case 'built':
         {
           const info = d.perk ? PERKS[d.k] : BUILD[d.k];
-          const t = d.lv === 1 && !d.perk ? `${info.icon} ${info.nome} construído!` : `${info.icon} ${info.nome}: nv. ${d.lv - 1} → ${d.lv}`;
+          const t = d.lv === 1 && !d.perk ? `${info.cvIcon || info.icon} ${info.nome} construído!` : `${info.cvIcon || info.icon} ${info.nome}: nv. ${d.lv - 1} → ${d.lv}`;
           texts.push({ x: W / 2, y: 60, t, c: d.perk ? '#f3d36a' : '#e8e0c0', life: 2.2 });
         }
         break;
@@ -3536,8 +3536,10 @@ const Scene = (() => {
     for (const t of texts) {
       ctx.font = t.big ? 'bold 11px sans-serif' : 'bold 8px sans-serif';
       ctx.globalAlpha = Math.min(1, t.life / 0.4);
-      ctx.fillStyle = '#000'; ctx.fillText(t.t, t.x + 0.6, t.y + 0.6);
-      ctx.fillStyle = t.c; ctx.fillText(t.t, t.x, t.y);
+      // números e avisos que sobem: o emoji sai quando a palavra já está escrita (fica colado em número)
+      const tt = t.pt ?? (t.pt = plainIcons(t.t));
+      ctx.fillStyle = '#000'; ctx.fillText(tt, t.x + 0.6, t.y + 0.6);
+      ctx.fillStyle = t.c; ctx.fillText(tt, t.x, t.y);
     }
     ctx.globalAlpha = 1;
   }
@@ -3591,11 +3593,13 @@ const Scene = (() => {
     const a = Math.max(0, Math.min(1, (banner.max - banner.life) / 0.3, banner.life / 0.6));
     ctx.globalAlpha = a; ctx.textAlign = 'center';
     ctx.font = 'bold 26px sans-serif';
-    ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillText(banner.t, W / 2 + 1.5, 72 + 1.5);
-    ctx.fillStyle = banner.c; ctx.fillText(banner.t, W / 2, 72);
+    // faixas: sem emoji (no cenário apareceria o do sistema, que destoa do pixel), o texto grande já diz tudo
+    const bt = banner.pt ?? (banner.pt = plainIcons(banner.t)), bs = banner.ps ?? (banner.ps = plainIcons(banner.sub));
+    ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillText(bt, W / 2 + 1.5, 72 + 1.5);
+    ctx.fillStyle = banner.c; ctx.fillText(bt, W / 2, 72);
     ctx.font = 'bold 10px sans-serif';
-    ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillText(banner.sub, W / 2 + 1, 89);
-    ctx.fillStyle = '#f2eee0'; ctx.fillText(banner.sub, W / 2, 88);
+    ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillText(bs, W / 2 + 1, 89);
+    ctx.fillStyle = '#f2eee0'; ctx.fillText(bs, W / 2, 88);
     ctx.globalAlpha = 1;
   }
 

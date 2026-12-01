@@ -6,6 +6,130 @@ As versões seguem o formato `MAIOR.MÉDIA.PEQUENA`:
 - **Média** (`1.00.000` → `1.01.000`): novos recursos ou mudanças grandes.
 - **Maior** (`1.00.000` → `2.00.000`): as maiores atualizações, que mudam o jogo como um todo.
 
+## 2.06.039
+
+- **🧩 Últimos ícones refeitos:** a neblina mostra um zumbi entre faixas de névoa, a briga por comida virou a comida com um sinal de raiva, e o gato está sentado de perfil.
+
+## 2.06.038
+
+- **🔫 Ícones das armas:** o revólver, a escopeta de tambor e a metralhadora pesada agora mostram a própria arma.
+- **🪂 Airdrops:** a munição militar virou uma caixa de munição, e a carga rara um caixote roxo com estrela.
+- **🧩 Outros ícones refeitos:** árvore de habilidades, tesoura em chamas, rena, muro de papel, pólvora molhada, curativo, força bruta, cerca elétrica, neblina, luva de boxe, bandeira de chegada, gato e cartão de Natal. A família do evento ficou alinhada.
+
+## 2.06.037
+
+- **🧩 Todos os ícones de item em pixel:** os 66 que ainda usavam o emoji do sistema ganharam ícone de pixel, entre eles as habilidades dos heróis, pesquisas, talentos, armas, eventos, desafios e filtros visuais. Agora são 225 ícones de pixel no jogo.
+- **👪 Evento da família:** o evento "Uma família na estrada" usa um ícone de família novo.
+
+## 2.06.036
+
+- **🎅 Papai Noel e aranha:** o ícone do Papai Noel foi redesenhado (gorro caído com pompom, nariz vermelho e barba branca grande), e a aranha ficou roxa.
+
+## 2.06.035
+
+- **🧩 Ícones refeitos:** a luneta, o canguru, a aranha, o Papai Noel, a bússola e a mão foram redesenhados.
+
+## 2.06.034
+
+- **🧩 Quinta leva de ícones:** mais 32 ícones de pixel, para itens que ainda usavam o emoji do sistema: pesquisas e talentos (luneta, robô, hospital, bússola), conquistas de chefe (aranha, canguru, picareta, balão), heróis (cartola, disco voador, trevo, Papai Noel), filtros visuais e inimigos de evento (bruxa, lobo, fantasma, cobra, boneco de neve). Agora são 159 ícones de pixel.
+
+## 2.06.033
+
+- **🌑 Lua em eclipse:** o ícone da lua nova virou uma lua em eclipse, vermelho-escura, que aparece na conquista Inquebrável e no filtro visual Lua de Sangue.
+
+## 2.06.032
+
+- **🧩 Ícones ajustados:** o arco ganhou a curva do lado certo, o filme virou uma claquete, os fogos de artifício explodem em faíscas coloridas, e a corda, a lua nova, o pão e os ícones de celular foram redesenhados. A cruz da lápide e a luz da sirene ficaram centralizadas.
+
+## 2.06.031
+
+Menos ícones, só onde eles dizem algo.
+
+- **🧹 Ícones com propósito:** os ícones ficaram onde identificam ou substituem uma palavra (recursos, custos, abas, botões do topo, cartões, conquistas, inimigos, heróis). Saíram de onde só repetiam uma palavra escrita ao lado ou enfeitavam a frase:
+  - no registro de eventos, cada mensagem fica com um ícone só, no começo; os valores (+9 🥫, 💵 5) continuam;
+  - as dicas, o guia e as notificações ficaram sem emoji no texto (o ícone grande da caixa continua);
+  - os títulos de seção, os botões dentro das janelas, o painel da horda e as faixas do cenário ficaram sem emoji;
+  - o selo de dificuldade mostra só o nome, e a mensagem de conquista diz apenas para resgatar em Conquistas, no topo.
+
+## 2.06.030
+
+- **🧩 Quarta leva de ícones:** mais 30 emojis viraram ícones de pixel, como lápide, caixão, medalhas de prata e bronze, sirene, floco de neve, fábrica, ampulheta, cogumelo, urso, pergaminho e foguete. Agora são 127 ícones de pixel no jogo.
+
+## 2.06.029
+
+- **🧩 Ícones ajustados:** a mordida virou um dente com sangue, o cifrão ficou no centro do saco de dinheiro, o teclado dos atalhos ficou mais parecido com um teclado de verdade e a pessoa correndo foi redesenhada de perfil.
+
+## 2.06.028
+
+- **🧩 Ícones ajustados:** a mordida agora mostra dentes com sangue, o cifrão do saco de dinheiro ganhou a barra, os atalhos viraram uma tecla com K e a pessoa correndo ganhou uma pose nova.
+
+## 2.06.027
+
+- **🧩 Ícones refeitos:** a mordida agora tem sangue, o saco de dinheiro tem o cifrão verde, o fragmento virou um caco de cristal e o tutorial uma lâmpada de dica. O avião, a nuvem, a cidade à noite, a patinha, o teclado, a antena, a pessoa correndo, o trenó e o lápis também foram redesenhados.
+
+## 2.06.026
+
+- **🧩 Terceira leva de ícones:** mais 30 emojis viraram ícones de pixel, entre eles os do Natal e do Halloween (pinheiro, trenó, abóbora, doce), os mascotes, o avião do airdrop, o símbolo do logo, o cronômetro, os atalhos e o tutorial. Agora são 97 ícones de pixel no jogo.
+
+## 2.06.025
+
+- **🏯 Torres com selo:** as três torres agora são a mesma torre de vigia de madeira, com um selo que diz qual é: explosão na curta, bala na média e alvo na longa. A explosão e o alvo do resto do jogo (espingarda, rifle, objetivos, precisão) continuam com os seus ícones.
+- **🎖️ Herói:** o ícone de herói virou uma medalha de honra dourada, com asas e fita.
+- **🧪 Laboratório:** o frasco ficou verde, com o vidro em destaque.
+
+## 2.06.024
+
+- **🧩 Mais ícones refeitos:** cash (agora com o $), helicóptero, Equipe, Recrutar e herói ganharam desenhos novos. As três torres seguem o mesmo estilo: a curta, baixa, com o fogo da metralhadora, e a longa, alta, com o cano comprido de atirador. A música ficou roxa.
+
+## 2.06.023
+
+- **🧩 Ícones refeitos:** 38 ícones de pixel foram redesenhados com mais detalhe, entre eles comida, munição, remédio, cash, Tampinhas, Diário, Loja, configurações, Vasculhar, Recrutar, as torres e as construções. O ícone de salvar ficou roxo.
+
+## 2.06.022
+
+- **🧩 Ícones de pixel:** 65 emojis viraram ícones de pixel no estilo do jogo, entre eles os recursos, os botões do topo, as abas, as funções, as construções e os mais comuns no resto do jogo (zumbi, chefe, cadeado, presente, coroa...). Eles aparecem em todo lugar onde o emoji aparecia, inclusive no meio dos textos. Os outros emojis continuam como eram e vão ganhando ícone aos poucos.
+
+## 2.06.020
+
+Quarta fase do novo visual em pixel: cursor, menu principal, rolagem e sons.
+
+- **🧤 Cursor de luva:** no PC, sobre botões e itens clicáveis, aparece uma mão de luva tática em pixel. Na horda continua a mira do jogo.
+- **🏠 Menu principal em pixel:** as opções viraram botões de pixel, o rádio e os selos usam fonte de pixel, e as telas do menu (Novo jogo, Carregar, Hall da Fama...) ganharam a mesma moldura das janelas do jogo. Os campos de texto agora são caixas afundadas.
+- **📜 Barra de rolagem:** trilho afundado e polegar com luz e sombra, como os botões.
+- **🔊 Sons de interface:** clique, troca de aba e janela abrindo e fechando, com sons curtinhos de 8 bits. Seguem o volume e o botão dos efeitos sonoros.
+
+## 2.06.018
+
+Terceira fase do novo visual em pixel: botões, abas e barras.
+
+- **🔘 Botões de pixel:** luz em cima e à esquerda, sombra embaixo e à direita. Ao apertar, a luz e a sombra se invertem, como um botão afundando. O botão principal é verde, e os de cash, perigo e mercador mantêm as suas cores.
+- **📑 Abas:** pastilhas com moldura; a aba aberta fica com a luz verde. As sub-abas seguem o mesmo estilo.
+- **📊 Barras em gomos:** as barras de progresso (horda, muro, metas, experiência) agora são feitas de gomos, cada uma com a sua cor.
+- **🥫 Topo:** os recursos ficaram em placas de pixel, e os selos (dificuldade, helicóptero, evento) com cantos em degrau.
+- **✔️ Escolhido em destaque:** o espaço de salvamento e as opções do personagem escolhidos ganham a luz verde na moldura.
+
+## 2.06.015
+
+Segunda fase do novo visual em pixel: as molduras.
+
+- **🖼️ Molduras de pixel:** janelas, painéis, painel lateral e os cartões (funções, construções, Loja, Exército, conquistas, Visual, Bestiário e Diário) agora têm cantos em degrau e luz em cima e à esquerda, com sombra embaixo e à direita, como os desenhos do cenário.
+- **📱 Correção no celular:** os botões − e + das funções voltaram a ficar ao lado do nome. Eles tinham ido para baixo do texto, junto com os botões de construir.
+
+## 2.06.012
+
+- **🎚️ Novo jogo sem rolagem no PC:** os cartões de dificuldade ficaram só com nome e descrição, e os números da dificuldade escolhida aparecem num painel embaixo, em colunas. Clicar noutro cartão troca o painel. Em telas mais baixas, os cartões mostram só o nome, e a descrição vai para o painel.
+
+## 2.06.010
+
+Primeira fase do novo visual em pixel: as fontes.
+
+- **🔤 Fontes de pixel em todo o jogo:** o texto usa a Pixelify Sans, os títulos a Silkscreen e os números (recursos, contagem da horda) a Jersey 10, cada uma no tamanho em que fica nítida. As fontes ficam no próprio jogo e funcionam sem internet.
+- **🅱️ Negrito de pixel:** o negrito agora engrossa a letra em 1 pixel, sem borrar.
+- **📐 Espaços ajustados ao texto maior:**
+  - os cartões de baixo ganharam altura, e os botões de ação (Vasculhar, Recrutar, Reparar muro) mostram o texto inteiro;
+  - no Novo jogo, a janela ficou mais larga para as opções do personagem e os cartões de dificuldade caberem;
+  - no celular, nos cartões de construção o botão fica embaixo do texto, e o ✕ das janelas não cobre mais o que fica no alto à direita.
+
 ## 2.06.003
 
 - **✏️ Nome obrigatório mais visível:** no Novo jogo, clicar em Começar sem nome faz o campo piscar em vermelho, e a tela rola até ele se estiver fora de vista. O aviso em texto embaixo do campo saiu.

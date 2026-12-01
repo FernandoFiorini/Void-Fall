@@ -118,13 +118,13 @@ function openSettings() {
       ${check('guide', 'Tutorial guiado', 'Nas duas primeiras ondas, pausa o jogo e mostra onde clicar, passo a passo. Aparece só na primeira vez.')}
       ${check('tips', 'Mostrar dicas', 'Os balões de dica do tutorial (canto da tela). Desligado, nenhuma dica aparece, em nenhum save.')}
       <div class="actions">
-        <button data-cmd="guide">🎓 Rever tutorial guiado</button>
+        <button data-cmd="guide">Rever tutorial guiado</button>
         ${inGame ? '<button data-cmd="tips">Rever dicas do tutorial</button>' : ''}
-        <button data-cmd="keys">⌨️ Atalhos</button>
+        <button data-cmd="keys">Atalhos</button>
       </div>`)}
 
       ${pane('visual', `
-      ${inGame ? '<div class="actions"><button data-cmd="skins">🎨 Visual: skins e personagem</button></div>' : ''}
+      ${inGame ? '<div class="actions"><button data-cmd="skins">Visual: skins e personagem</button></div>' : ''}
       <div class="opt-label">Estilo do cenário</div>
       ${seg('sceneStyle', SCENE_STYLES)}
       <div class="opt-label">Filtro visual</div>
@@ -174,13 +174,13 @@ function openSettings() {
       <p class="hint" id="style-desc">${MUSIC_STYLES[Settings.get('musicStyle')].desc}</p>`)}
 
       ${pane('data', !inGame ? `<p class="hint">O progresso é salvo automaticamente neste navegador. Abra um jogo para exportar ou importar um código de progresso.</p>
-      <div class="actions"><button data-cmd="bug">🐞 Reportar bug</button></div>` : `
+      <div class="actions"><button data-cmd="bug">Reportar bug</button></div>` : `
       <p class="hint">O progresso é salvo automaticamente neste navegador, no <b>espaço ${Slots.cur}</b> (${escHtml(S.meta.player)}). Exporte um código para guardar uma cópia ou levar o jogo para outro aparelho.</p>
       <div class="actions">
         <button data-cmd="export">Exportar progresso</button>
         <button data-cmd="import">Importar progresso</button>
         <button data-cmd="menu">☰ Menu principal</button>
-        <button data-cmd="bug">🐞 Reportar bug</button>
+        <button data-cmd="bug">Reportar bug</button>
       </div>`)}`,
     cancel: 'Fechar',
     onEnd: () => { if (ownPause && paused) togglePause(false, true); },

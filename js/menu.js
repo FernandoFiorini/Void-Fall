@@ -68,6 +68,13 @@ function bindSkinPicker(root) {
 }
 // ---------- personagem do líder: sexo, pele, cabelo, cor do cabelo, barba ----------
 // a: objeto da aparência (editado no lugar) · onChange: chamado a cada mudança
+// Novo jogo: os números da dificuldade escolhida num painel só, em colunas (os cartões ficam só com nome e descrição,
+// para a tela caber sem rolagem no PC)
+function diffPanelHtml(k) {
+  const d = DIFFS[k] || DIFFS.normal;
+  return `<div class="diff-panel" style="--c:${d.color}"><div class="dp-head">${d.icon} ${d.nome}<span class="dp-desc"> · ${d.desc}</span></div>
+    <ul>${diffStats(k).map(([s, tip]) => `<li${tip ? ` title="${tip}"` : ''}>${s}</li>`).join('')}</ul></div>`;
+}
 function lookEditorHtml(a) {
   const sw = (list, key) => list.map((c, i) => `<button class="lk-sw${a[key] === i ? ' on' : ''}" data-lk="${key}:${i}" style="--c:rgb(${c})" title="${key === 'skin' ? 'Tom de pele' : 'Cor do cabelo'} ${i + 1}"></button>`).join('');
   const seg = (obj, key, lab = v => v.nome || v) => Object.entries(obj).map(([k, v]) => `<button class="${a[key] === k ? 'on' : ''}" data-lk="${key}:${k}">${lab(v)}</button>`).join('');
@@ -75,7 +82,7 @@ function lookEditorHtml(a) {
     <canvas class="look-prev" width="96" height="120" aria-label="Prévia do personagem"></canvas>
     <div class="look-opts">
       <div class="lk-row"><span>Sexo</span><div class="lk-seg">
-        <button class="${a.sex !== 'f' ? 'on' : ''}" data-lk="sex:m">🧔 Masculino</button><button class="${a.sex === 'f' ? 'on' : ''}" data-lk="sex:f">👩 Feminino</button></div></div>
+        <button class="${a.sex !== 'f' ? 'on' : ''}" data-lk="sex:m">Masculino</button><button class="${a.sex === 'f' ? 'on' : ''}" data-lk="sex:f">Feminino</button></div></div>
       <div class="lk-row"><span>Pele</span><div class="lk-sws">${sw(LOOK_SKINS, 'skin')}</div></div>
       <div class="lk-row"><span>Cabelo</span><div class="lk-seg">${seg(LOOK_STYLES, 'style')}</div></div>
       <div class="lk-row"><span>Cor do cabelo</span><div class="lk-sws">${sw(LOOK_HAIRS, 'hair')}</div></div>
@@ -162,9 +169,9 @@ function showLocker(tab = 'armas', focus = null) {
         <p class="hint">Clique numa skin para usar. As 🔒 bloqueadas ainda não são suas: o clique leva à loja, na aba da arma. Atalho: <b class="hk">(K)</b>.</p>
         <div id="lk-weapons">${weaponsHtml()}</div></div>` : ''}
       <div class="lk-pane" data-lpane="lider"${tab === 'lider' ? '' : ' hidden'}>
-        ${inGame ? `<h3 class="look-h">🧍 Seu personagem <small>(neste save)</small></h3><div id="look-root">${lookEditorHtml(S.meta.look || (S.meta.look = Profile.lastLook()))}</div>
+        ${inGame ? `<h3 class="look-h">Seu personagem <small>(neste save)</small></h3><div id="look-root">${lookEditorHtml(S.meta.look || (S.meta.look = Profile.lastLook()))}</div>
         ${O ? `<div class="lk-outfits" data-ocat="lider">${outfitsHtml('lider')}</div>` : ''}
-        <h3 class="look-h">👕 Roupas de vitória</h3>` : ''}<div id="skin-root">${skinPickerHtml()}</div>
+        <h3 class="look-h">Roupas de vitória</h3>` : ''}<div id="skin-root">${skinPickerHtml()}</div>
       </div>
       ${inGame && O ? `<div class="lk-pane" data-lpane="sobrev"${tab === 'sobrev' ? '' : ' hidden'}><p class="hint">O uniforme vale para todo o grupo no cenário; cada função continua com um detalhe próprio.</p><div class="lk-outfits" data-ocat="sobrev">${outfitsHtml('sobrev')}</div></div>
       <div class="lk-pane" data-lpane="herois"${tab === 'herois' ? '' : ' hidden'}><p class="hint">Trajes alternativos dos heróis de campo: o rosto e o que identifica cada um ficam; só a roupa muda.</p><div class="lk-outfits" data-ocat="herois">${outfitsHtml('herois')}</div></div>` : ''}`,
@@ -346,14 +353,14 @@ const Victory = (() => {
     const msg = h => { const el = $('hall-msg'); if (el) el.innerHTML = h; };
     const stat = (v, l) => `<div class="cert-stat"><b>${v}</b><small>${l}</small></div>`;
     const rewards = [
-      `💵 <b>+${cash} de cash</b> neste save`,
-      `🧍 Seu nome num <b>sobrevivente lendário</b> na frente do abrigo, em todos os seus saves`,
-      vfNew.length ? `📺 Filtros visuais: <b>${vfNew.map(k => `${VFILTERS[k].icon} ${VFILTERS[k].nome}`).join(', ')}</b>` : '',
-      fresh.length ? `🎨 Skins: <b>${fresh.map(k => `${LEADER_SKINS[k].icon} ${LEADER_SKINS[k].nome}`).join(', ')}</b>` : '',
-      `🚩 Bandeira de troféu no telhado do abrigo`,
+      `<b>+${cash} de cash</b> neste save`,
+      `Seu nome num <b>sobrevivente lendário</b> na frente do abrigo, em todos os seus saves`,
+      vfNew.length ? `Filtros visuais: <b>${vfNew.map(k => `${VFILTERS[k].icon} ${VFILTERS[k].nome}`).join(', ')}</b>` : '',
+      fresh.length ? `Skins: <b>${fresh.map(k => `${LEADER_SKINS[k].icon} ${LEADER_SKINS[k].nome}`).join(', ')}</b>` : '',
+      `Bandeira de troféu no telhado do abrigo`,
     ].filter(Boolean);
     openDialog({
-      title: test ? '👑 Vitória! <small class="hint">(prévia do debug)</small>' : '👑 Vitória!',
+      title: test ? 'Vitória! <small class="hint">(prévia do debug)</small>' : 'Vitória!',
       staticBody: true, plain: true,
       body: `<div class="cert-card" style="--dc:${D0.color}">
           <div class="cert-seal">🏅</div>
@@ -365,13 +372,13 @@ const Victory = (() => {
             ${stat(fmt(entry.k || 0), 'abates')}${stat(fmt(entry.lost || 0), 'perdidos')}${stat(`${entry.c || 1}`, 'cidades')}</div>
         </div>
         <ul class="win-list cert-rewards">${rewards.map(r => `<li>${r}</li>`).join('')}</ul>
-        <p class="hint cert-hall">🏆 <b>Hall da Fama do site:</b> envie o certificado para entrar no ranking (quem chega à Cura em menos tempo de jogo) e aparecer no abrigo de todos os jogadores. Os 3 primeiros de cada dificuldade ganham <b>skins de pódio</b> e um título único.
+        <p class="hint cert-hall"><b>Hall da Fama do site:</b> envie o certificado para entrar no ranking (quem chega à Cura em menos tempo de jogo) e aparecer no abrigo de todos os jogadores. Os 3 primeiros de cada dificuldade ganham <b>skins de pódio</b> e um título único.
 </p>
         <p class="hint" id="hall-msg"></p>`,
       onMount: () => { const c = $('cert-hero'); if (c && typeof Scene !== 'undefined') Scene.portrait(c, Profile.look()); },
       buttons: [
         {
-          label: () => (sent ? '✅ Enviado' : sending ? '📨 Enviando...' : '📨 Enviar para o Hall da Fama'), cls: 'primary', keep: true,
+          label: () => (sent ? '✅ Enviado' : sending ? 'Enviando...' : 'Enviar para o Hall da Fama'), cls: 'primary', keep: true,
           hidden: () => !canSend, disabled: () => sending || sent,
           onClick: d => {
             sending = true; msg('Enviando...');
@@ -380,7 +387,7 @@ const Victory = (() => {
               .finally(() => { sending = false; if (d.open) d.refresh(false); });
           }
         },
-        { label: '🎨 Escolher skin', onClick: () => setTimeout(showSkins) },
+        { label: 'Escolher skin', onClick: () => setTimeout(showSkins) },
       ],
       cancel: 'Fechar',
     });
@@ -722,14 +729,14 @@ const Menu = (() => {
             <div class="slot-info"><small>Jogado em ${fmtDate(x.last)}</small></div>
             <div class="slot-actions">
               <button class="primary" data-load="${i + 1}" ${x.broken ? 'disabled' : ''}>Carregar</button>
-              <button data-imp="${i + 1}" title="Substituir este espaço por um progresso exportado">📥 Importar</button>
+              <button data-imp="${i + 1}" title="Substituir este espaço por um progresso exportado">Importar</button>
               <button class="danger" data-del="${i + 1}">Apagar</button>
             </div>
           </div>` : `
           <div class="slot-card empty">
             <div class="slot-head"><b>Espaço ${i + 1}</b> <small>vazio</small></div>
-            <div class="slot-actions"><button data-newin="${i + 1}">✨ Novo jogo aqui</button>
-              <button data-imp="${i + 1}" title="Colar um código ou escolher o arquivo exportado">📥 Importar progresso</button></div>
+            <div class="slot-actions"><button data-newin="${i + 1}">Novo jogo aqui</button>
+              <button data-imp="${i + 1}" title="Colar um código ou escolher o arquivo exportado">Importar progresso</button></div>
           </div>`).join('')}</div>
         <div class="mm-back"><button data-go="home">← Voltar</button></div>`;
     },
@@ -752,7 +759,8 @@ const Menu = (() => {
           </div>
         </div>
         <div class="opt-label">Dificuldade <small>(não dá para mudar depois)</small></div>
-        <div class="diff-list">${diffCardsHtml(pick.diff)}</div>
+        <div class="diff-list compact">${diffCardsHtml(pick.diff)}</div>
+        <div id="mm-diff-panel">${diffPanelHtml(pick.diff)}</div>
         <div class="mm-back">
           <button data-go="home">← Voltar</button>
           <button class="primary" data-go="start">Começar ▶</button>
@@ -797,10 +805,10 @@ const Menu = (() => {
         </table></div>` : '';
       const body = list.length ? podium + table
         : `<p class="hint">Ninguém venceu no ${D.icon} ${D.nome} ainda. Seja o primeiro: vença e envie o seu certificado de vitória.</p>`;
-      return `<h2>🏆 Hall da Fama</h2>
+      return `<h2>Hall da Fama</h2>
         <p class="hint">Quem encontra a Cura entra para a história. O ranking mostra quem chegou lá em menos tempo de jogo, em cada dificuldade.</p>
         ${myTitle ? `<div class="hall-title p${Podium.current() ? Podium.current().pos : 0}">Seu título: <b>${escHtml(myTitle)}</b></div>` : ''}
-        <h3>🌍 Ranking do site</h3>
+        <h3>Ranking do site</h3>
         <div class="hall-tabs">${order.map(d => `<button data-hall="${d}" class="${d === hallTab ? 'on' : ''}" style="--c:${DIFFS[d].color}">${DIFFS[d].icon} ${DIFFS[d].nome} <small>${count(d)}</small></button>`).join('')}</div>
         ${body}
         <div class="mm-back"><button data-go="home">← Voltar</button></div>`;
@@ -944,7 +952,7 @@ const Menu = (() => {
     const st = newState(newMeta(), diff);
     Object.assign(st.meta, { player: name, runId: Slots.rid(), minDiff: diffRank(diff), diffChosen: true, look: { ...(pick.look || Profile.lastLook()) } });
     Profile.setLastLook(st.meta.look);
-    st.log = [{ text: `${escHtml(name)} e mais ${st.survivors - 1} sobreviventes encontraram um armazém abandonado. A horda chega ao anoitecer. Prepare-se. (${DIFFS[diff].icon} ${DIFFS[diff].nome})`, type: 'warn' }];
+    st.log = [{ text: `${escHtml(name)} e mais ${st.survivors - 1} sobreviventes encontraram um armazém abandonado. A horda chega ao anoitecer. Prepare-se. (${DIFFS[diff].nome})`, type: 'warn' }];
     if (!Slots.write(slot, st)) { alert('Não foi possível salvar neste navegador (armazenamento cheio ou bloqueado).'); return; }
     hide();
     startGame(slot);
@@ -974,7 +982,10 @@ const Menu = (() => {
     else if (ds.slot) { pick.slot = +ds.slot; draw(); }
     else if (ds.hall) { hallTab = ds.hall; draw(); }
     else if (ds.cr) { crPaused = !crPaused; t.textContent = crPaused ? '▶ Continuar' : '⏸ Pausar'; }
-    else if (ds.diff) { pick.diff = ds.diff; box().querySelectorAll('.diff-card').forEach(c => c.classList.toggle('current', c === t)); }
+    else if (ds.diff) {
+      pick.diff = ds.diff; box().querySelectorAll('.diff-card').forEach(c => c.classList.toggle('current', c === t));
+      const dp = $('mm-diff-panel'); if (dp) dp.innerHTML = diffPanelHtml(ds.diff);
+    }
   }
 
   function init() {

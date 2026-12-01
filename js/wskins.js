@@ -1322,9 +1322,9 @@ const WSkins = (() => {
       el.innerHTML = `<div class="season-shop-head"><b>${s.shop.icon} ${s.shop.full}</b><span>Só durante o evento, até ${Season.until(k)}. O que você comprar é seu para sempre; o resto volta no próximo ${s.nome}.</span></div>
         <p class="hint">${s.coin.icon} ${s.coin.nome} saem dos ${s.costumePl}, dos chefes e das metas, jogando ao vivo. No fim do evento, o que sobrar vira 🏷️ Tampinhas (${SEASON_CAPS} por 1).</p>
         ${goals}
-        ${wcards ? `<h3>🔫 Armas</h3><div class="wsk-list">${wcards}</div>` : ''}
+        ${wcards ? `<h3>Armas</h3><div class="wsk-list">${wcards}</div>` : ''}
         ${!wcards && !ocards ? `<p class="hint">As skins de ${s.nome} chegam em breve. Vá juntando ${s.coin.icon} ${s.coin.nome}: eles não somem até o fim do evento.</p>` : ''}
-        ${ocards ? `<h3>🧍 Roupas</h3><div class="wsk-list">${ocards}</div>` : ''}`;
+        ${ocards ? `<h3>Roupas</h3><div class="wsk-list">${ocards}</div>` : ''}`;
       if (O) O.paintPreviews(el);
       for (const id of Object.keys(seasonCards)) delete seasonCards[id];
       for (const c of el.querySelectorAll('canvas[data-wsk]')) { const id = c.dataset.wsk; seasonCards[id] = { canvas: c, parts: [], mouth: showcase(c, id, byId[id].w, 0) }; }

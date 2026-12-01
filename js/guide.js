@@ -183,8 +183,9 @@ const Guide = (() => {
       shown = key;
       seenN++;
       bub.querySelector('.g-count').textContent = `🎓 Tutorial · ${seenN}/${Math.max(total, seenN)}`;
-      bub.querySelector('.g-title').innerHTML = val(st.title);
-      bub.querySelector('.g-text').innerHTML = val(st.text);
+      bub.querySelector('.g-title').innerHTML = plainIcons(val(st.title));
+      // o passo dos recursos mostra ícone e nome juntos de propósito: ensina qual ícone é qual
+      bub.querySelector('.g-text').innerHTML = st.at === '#resources' ? val(st.text) : plainIcons(val(st.text));
       bub.querySelector('[data-g="next"]').hidden = isAction(st) || !!st.run;
       bub.querySelector('[data-g="next"]').textContent = i === ch.steps.length - 1 ? 'Entendi ✓' : 'Próximo ▶';
       bub.querySelector('.g-wait').hidden = !(isAction(st) || st.run);

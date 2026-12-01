@@ -100,9 +100,9 @@ const Endgame = (() => {
     saque:    { nome: 'Noite dos Saqueadores', icon: '🏴‍☠️', desc: 'Humanos no lugar dos zumbis: correm, golpeiam o muro sem parar e jogam coquetéis molotov de longe. Carregam comida e munição.',
                 short: 'Humanos armados atacam o abrigo!', humans: true, count: 0.6, danger: true, min: 6 },
     // season: só existe durante aquele evento sazonal e é sorteada por Season.rollNight (uma vez por cidade), nunca no sorteio comum
-    bruxas:   { nome: 'Noite das Bruxas',     icon: '🎃', desc: 'Os mortos saíram fantasiados: muitos Zumbis Fantasiados e uma névoa roxa no campo. 🍬 Doces em dobro.',
+    bruxas:   { nome: 'Noite das Bruxas',     icon: '🎃', desc: 'Os mortos saíram fantasiados: muitos Zumbis Fantasiados e uma névoa roxa no campo. Doces em dobro.',
                 short: 'Os mortos saíram fantasiados!', season: 'halloween' },
-    feliz:    { nome: 'Noite Feliz',          icon: '🎄', desc: 'Os mortos vieram para a ceia: muitos Zumbis Natalinos, neve caindo no campo e uma caixinha de música tocando. 🍪 Biscoitos em dobro.',
+    feliz:    { nome: 'Noite Feliz',          icon: '🎄', desc: 'Os mortos vieram para a ceia: muitos Zumbis Natalinos, neve caindo no campo e uma caixinha de música tocando. Biscoitos em dobro.',
                 short: 'Os mortos vieram para a ceia!', season: 'natal' },
   };
   const EVENT_CHANCE = 0.25, EVENT_MIN_WAVE = 5;
@@ -784,7 +784,7 @@ const Endgame = (() => {
           ${i === st ? `<button class="primary" data-act="cure" ${!away && canPay(c.cost) ? '' : 'disabled'}>Pesquisar</button>` : ''}
         </div>`;
       }).join('') +
-      (m.cured ? `<div class="cure-done">💉 A Cura foi encontrada! <button class="primary" data-act="newWorld">🌍 Começar Novo Mundo (+${legadoGain()} 🏛️ Legado)</button></div>` : '') +
+      (m.cured ? `<div class="cure-done">💉 A Cura foi encontrada! <button class="primary" data-act="newWorld">Começar Novo Mundo (+${legadoGain()} 🏛️ Legado)</button></div>` : '') +
       (m.legado ? `<p class="hint">🏛️ Legado: ${m.legado} (mundo ${m.worlds}). +${25 * m.legado}% de produção e pesquisa, +${10 * m.legado}% de dano.</p>` : ''));
 
     const lockedD = [];

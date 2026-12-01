@@ -10,7 +10,7 @@
 // Rede de segurança: erros de código são guardados (os últimos ERR_MAX), o jogo continua rodando e um aviso
 // oferece o Reportar bug com o erro já anexado.
 const BugReport = (() => {
-  const KINDS = { erro: '💥 Erro ou travamento', visual: '🎨 Problema visual', equilibrio: '⚖️ Muito fácil ou muito difícil', texto: '✏️ Texto errado', outro: '❔ Outro' };
+  const KINDS = { erro: 'Erro ou travamento', visual: 'Problema visual', equilibrio: 'Muito fácil ou muito difícil', texto: 'Texto errado', outro: 'Outro' };
   const inGame = () => typeof S !== 'undefined' && S && S.meta && typeof Slots !== 'undefined' && Slots.ready;
   const ERR_MAX = 8, TOAST_GAP = 60000;
 
@@ -106,7 +106,7 @@ const BugReport = (() => {
         <label>Tipo <select id="bug-kind">${Object.entries(KINDS).map(([k, n]) => `<option value="${k}"${k === kind0 ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
         <label>O que aconteceu?
           <textarea id="bug-desc" class="bug-desc" maxlength="2000" placeholder="Ex.: depois de evacuar, a caixa de herói sumiu do cenário. Eu estava na onda 12..."></textarea></label>
-        <b>📎 Anexado automaticamente</b>
+        <b>Anexado automaticamente</b>
         <dl class="bug-info">
           ${row('Versão', 'v' + I.versao)}
           ${I.jogador ? row('Jogador', I.jogador) + row('Dificuldade', I.dificuldade) + row('Onda', I.onda) + row('Cidade', I.cidade) : row('Jogo', 'nenhum save aberto')}
@@ -129,16 +129,16 @@ const BugReport = (() => {
             () => msg('⚠️ Não deu para enviar agora (sem internet?). Baixe o relatório e mande depois.'))
             .finally(() => { sending = false; if (d.open) d.refresh(false); });
         } },
-        { label: '⬇️ Baixar relatório', keep: true, onClick: () => { const f = field(); downloadCode(build(f.kind, f.desc)); msg('✔ Arquivo baixado.'); } },
+        { label: 'Baixar relatório', keep: true, onClick: () => { const f = field(); downloadCode(build(f.kind, f.desc)); msg('✔ Arquivo baixado.'); } },
       ] : [
-        { label: '⬇️ Baixar relatório', cls: 'primary', keep: true, onClick: () => { const f = field(); downloadCode(build(f.kind, f.desc)); msg('✔ Arquivo baixado. Agora é só anexar na issue.'); } },
-        { label: '📋 Copiar', keep: true, onClick: () => {
+        { label: 'Baixar relatório', cls: 'primary', keep: true, onClick: () => { const f = field(); downloadCode(build(f.kind, f.desc)); msg('✔ Arquivo baixado. Agora é só anexar na issue.'); } },
+        { label: 'Copiar', keep: true, onClick: () => {
           const f = field(), txt = build(f.kind, f.desc);
           const ok = () => msg('✔ Relatório copiado.');
           if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, () => msg('Não deu para copiar: use Baixar relatório.'));
           else msg('Não deu para copiar: use Baixar relatório.');
         } },
-        ...(repo ? [{ label: '🐙 Abrir issue no GitHub', keep: true, onClick: () => {
+        ...(repo ? [{ label: 'Abrir issue no GitHub', keep: true, onClick: () => {
           const f = field(), title = `🐞 ${KINDS[f.kind] || f.kind}: ${f.desc.trim().slice(0, 60) || 'bug'}`;
           const body = `${f.desc.trim() || '(descreva o problema)'}\n\nVersão v${I.versao} · ${I.navegador}${I.dificuldade ? ` · ${I.dificuldade} · onda ${I.onda}` : ''}\n\n📎 Arraste aqui o arquivo do relatório (botão Baixar relatório).`;
           window.open(`${repo}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`, '_blank', 'noopener');

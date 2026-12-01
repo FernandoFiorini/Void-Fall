@@ -185,9 +185,9 @@ const Season = (() => {
     }).join('');
     const all = m.done.length === s.goals.length;
     const prize = m.prize ? `<p class="sg-prize got">🎁 Prêmio final resgatado: <b>${(WSkins.byId[m.prize] || OSkins.byId[m.prize] || { nome: `${180} ${s.coin.icon}` }).nome}</b></p>`
-      : all ? `<button class="primary" data-act="seasonPrize">🎁 Escolher o prêmio final</button>`
+      : all ? `<button class="primary" data-act="seasonPrize">Escolher o prêmio final</button>`
       : `<p class="sg-prize">🎁 Cumpra as ${s.goals.length} metas para escolher uma <b>skin lendária do evento</b> de graça e liberar para sempre as recompensas do evento (estilo de música, filtros, decorações e mais, nas Configurações).</p>`;
-    return `<div class="season-goals"><h3>🎯 Metas do evento (${m.done.length}/${s.goals.length})</h3>${rows}${prize}</div>`;
+    return `<div class="season-goals"><h3>Metas do evento (${m.done.length}/${s.goals.length})</h3>${rows}${prize}</div>`;
   }
   // abre a escolha do prêmio final (chamado pelo botão da Barraca)
   function openPrize() {

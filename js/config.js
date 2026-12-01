@@ -1,6 +1,6 @@
 'use strict';
 
-const VERSION = '2.06.003';
+const VERSION = '2.06.039';
 const SAVE_KEY = 'ultimoAbrigo.v1';   // save único das versões até a 1.06 (migrado para o espaço 1)
 const SLOT_COUNT = 3;                 // espaços de salvamento
 const REPO_URL = 'https://github.com/FernandoFiorini/Void-Fall';
@@ -120,6 +120,7 @@ const SIEGE_WAVE = 10, SIEGE_HP = 0.04;
 // Esperança: +3% de produção por ponto até HOPE_LINEAR pontos; depois cresce pela raiz (sem salto na transição)
 const HOPE_LINEAR = 30;
 const TOWERS = {
+  // cvIcon: o emoji usado no cenário (canvas), que não tem os ícones de pixel; 🏯 e 🛕 só existem como ícone de pixel das torres
   torreC: {
     slot: 0, cd: 0.35, dmg: 0.3, acc: 0.6, reach: 70, target: 'front', noArmor: true, quiet: 0.7, cdMin: 0.7, upkeep: { sucata: 0.02, municao: 0.05 },
     guns: ['Submetralhadora', 'Metralhadora', 'Metralhadora pesada', 'Minigun']
@@ -474,9 +475,10 @@ const BUILD = {
   oficina: { nome: 'Oficina', icon: '🛠️', desc: '+25% de produção de sucata', cost: { sucata: 35 }, mult: 1.35 },
   beliche: { nome: 'Barracas', icon: '⛺', desc: '+2 vagas para sobreviventes', cost: { sucata: 25, comida: 10 }, mult: 1.4 },
   // torres: a chave 'torre' é a média (saves antigos continuam com o mesmo nível)
-  torreC: { nome: 'Torre curta', icon: '💥', desc: 'Metralhadora junto ao muro: muitos tiros fracos, só em quem chega perto. Ignora blindados. Não gasta munição', cost: { sucata: 90, municao: 20 }, mult: 1.42, unlock: 12 },
+  // cvIcon: o emoji usado no cenário (canvas), que não tem os ícones de pixel; 🏯 e 🛕 só existem como ícone de pixel das torres
+  torreC: { nome: 'Torre curta', icon: '🏯', cvIcon: '💥', desc: 'Metralhadora junto ao muro: muitos tiros fracos, só em quem chega perto. Ignora blindados. Não gasta munição', cost: { sucata: 90, municao: 20 }, mult: 1.42, unlock: 12 },
   torre: { nome: 'Torre média', icon: '🗼', desc: 'Fuzil de uso geral: atira no zumbi mais próximo do muro. Não gasta munição', cost: { sucata: 60, municao: 10 }, mult: 1.42, unlock: 8 },
-  torreL: { nome: 'Torre longa', icon: '🎯', desc: 'Atirador de elite: tiro lento e devastador no zumbi mais resistente (brutamontes, chefes). Sempre acerta a cabeça. Não gasta munição', cost: { sucata: 150, municao: 30 }, mult: 1.45, unlock: 15 },
+  torreL: { nome: 'Torre longa', icon: '🛕', cvIcon: '🎯', desc: 'Atirador de elite: tiro lento e devastador no zumbi mais resistente (brutamontes, chefes). Sempre acerta a cabeça. Não gasta munição', cost: { sucata: 150, municao: 30 }, mult: 1.45, unlock: 15 },
   alojamento: { nome: 'Alojamento', icon: '🛏️', desc: 'Guardas descansam melhor entre as hordas: +30% de recuperação do cansaço', cost: { sucata: 80, comida: 40 }, mult: 1.5, unlock: 7 },
   radio: { nome: 'Rádio', icon: '📻', desc: 'Atrai sobreviventes sozinho de vez em quando', cost: { sucata: 120, remedio: 2 }, mult: 1.7, unlock: 11 },
   lab: { nome: 'Laboratório', icon: '🧪', desc: 'Libera cientistas (+2 vagas por nível) e +25% de pesquisa por nível acima do 1º', cost: { sucata: 150, remedio: 3 }, mult: 1.6, unlock: 7 },
@@ -729,7 +731,7 @@ const LWEAPONS = {
   },
   pregadeira: {
     nome: 'Pregadeira', icon: '📌', type: 'bullet', dmg: 0.28, cd: 0.2, mag: 12, reload: 2, use: 0.5, ammoRes: 'sucata', range: 110, spread: 2.5, magnet: 3, slow: 3, wave: 5,
-    roles: ['ctrl', 'group'], cost: { sucata: 180 }, desc: 'Dispara pregos usando 🔩 sucata, não munição. Cada prego deixa o zumbi 35% mais lento por 3 s.'
+    roles: ['ctrl', 'group'], cost: { sucata: 180 }, desc: 'Dispara pregos usando sucata, não munição. Cada prego deixa o zumbi 35% mais lento por 3 s.'
   },
   rifle: {
     nome: 'Rifle de caça', icon: '🎯', type: 'bullet', dmg: 1.35, cd: 1.95, mag: 5, reload: 2.9, use: 3, range: 196, rangeGrow: 0.03, pierce: 1, spread: 0, wave: 6,

@@ -819,7 +819,7 @@ const Champions = (() => {
       title: `${BOX_NAME[kind]} · Nv. ${r.w}`,
       plain: true, staticBody: true, cancel: 'Continuar', onClose: () => { if (art) art.stop(); doLog(); if (after) after(); },
       // completou os fragmentos de alguém: dá para invocar direto daqui
-      buttons: out.ready.map(k => ({ label: `✨ Invocar ${CHAMPS[k].nome}`, cls: 'primary', hidden: () => !done,
+      buttons: out.ready.map(k => ({ label: `Invocar ${CHAMPS[k].nome}`, cls: 'primary', hidden: () => !done,
         onClick: () => { doLog(); summon(k, false, after); } })),
       body: `<div class="box-anim lv1 k-${kind}" id="box-anim">
         <div class="box-confetti" id="box-confetti"></div>
@@ -1090,7 +1090,7 @@ const Champions = (() => {
     const h = C().owned[k], free = h ? points(h) : 0, any = h && canSpend(k);
     return `<div class="sk-strip">
       ${['p1', 'p2', 'act', 'sup'].map(s => `<button class="sk-mini" data-act="champTree" data-k="${k}:${s}" title="${CHAMPS[k].skills[s].nome}">${tile(k, s, 'small')}</button>`).join('')}
-      <button class="${any ? 'primary' : ''} sk-open" data-act="champTree" data-k="${k}">🌳 Árvore de habilidades${h && free ? ` <span class="sk-free">${free}</span>` : ''}</button>
+      <button class="${any ? 'primary' : ''} sk-open" data-act="champTree" data-k="${k}">Árvore de habilidades${h && free ? ` <span class="sk-free">${free}</span>` : ''}</button>
     </div>`;
   }
 
@@ -1176,7 +1176,7 @@ const Champions = (() => {
         <div class="champ-head"><div class="champ-portrait shardy"${demoAttr(k, 'basic')}>${shards(k, 60, f)}</div><div class="champ-id">
           <div class="title">${T.icon} ${T.nome} <span class="lvl">${f}/${BOX.frags} fragmentos${ready ? '' : ` · faltam ${BOX.frags - f}`}</span></div>
           <div class="desc">${T.desc}</div>
-          ${ready ? `<button class="primary summon-btn" data-act="champSummon" data-k="${k}">✨ Invocar herói</button>`
+          ${ready ? `<button class="primary summon-btn" data-act="champSummon" data-k="${k}">Invocar herói</button>`
             : T.season ? `<span class="lvl">🎃 Herói exclusivo do evento ${SEASONS[T.season].nome}</span>` : `<button class="cashbtn frag-btn" data-act="champFrag" data-k="${k}" ${fragBlock(k) ? 'disabled' : ''} title="${fragBlock(k) || `Compra 1 fragmento de ${T.nome}`}">🧩 Comprar fragmento · 💵 ${FRAG_COST}</button>`}
         </div></div>
         <div class="desc">${ready ? 'Fragmentos completos!' : T.season ? `Junte ${BOX.frags} fragmentos para invocar. Eles só saem das 🎃 Caixas de Abóbora, que os chefes deixam durante o evento.` : `Junte ${BOX.frags} fragmentos (caixas dos chefes, ou 1 por dia na Loja por 💵 ${FRAG_COST}) para invocar.`}</div>
@@ -1256,7 +1256,7 @@ const Champions = (() => {
       el.innerHTML = `<p class="hint">As Tampinhas vêm das <b>caixas de herói</b>: toda caixa traz algumas (★ ${BOX.capsBy[1]}, ★★ ${BOX.capsBy[2]}, ★★★ ${BOX.capsBy[3]}).
           Cada <b>fragmento repetido</b> (de um herói que você já tem ou que já está pronto para invocar) vira <b>${BOX.caps} 🏷️</b>, e um
           <b>herói repetido</b> na ★★★ vira <b>${BOX.frags * BOX.caps} 🏷️</b>. Elas nunca se perdem, nem ao evacuar.</p>
-        <h3>🔫 Armas do líder</h3>
+        <h3>Armas do líder</h3>
         <p class="hint">Só visual: cores, detalhes, efeito do tiro e som. Dano, alcance e recarga não mudam. Uma skin equipada por arma; clique em ✔ Equipada para voltar à padrão.</p>
         <div class="wsk-slot"></div>`;
     }

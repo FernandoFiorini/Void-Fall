@@ -104,7 +104,7 @@ const Events = (() => {
       ],
     },
     {
-      id: 'familia', icon: '👨‍👩‍👧', title: 'Uma família na estrada',
+      id: 'familia', icon: '👪', title: 'Uma família na estrada',
       text: () => 'Uma família passa pela rua puxando um carrinho de supermercado. Estão exaustos, com fome e procurando um lugar seguro.',
       cond: () => S.survivors + 2 <= maxSurv(),
       opts: [

@@ -34,3 +34,13 @@ Sem servidor, a data vem do relógio do aparelho (dá para adiantar): as recompe
 - [ ] **Testes automáticos antes de cada commit:** juntar o bot e os scripts de teste (chefes, helicóptero, Diário, eventos) num comando só e rodar antes de cada commit. Teria pego o erro da `atCap` que foi junto na 2.01.000.
 - [ ] **Organizar os arquivos grandes:** o `scene.js` tem ~3.700 linhas; separar chefes, efeitos, cenário e heróis em arquivos próprios para as próximas mudanças ficarem mais seguras (e o mesmo para os outros arquivos muito grandes).
 - [ ] **Atenção (não bloqueia):** testar no Firefox e no Safari (filtros visuais e áudio); Chrome e Edge já testados. Jogar uma partida completa até a Cura.
+
+tudo q eu falar de scroll, seria em relação a versao de pc
+- objetivos da cidade, teriamos q fazer de alguma forma q nao gere scroll (juntamente com os ociosos, ate teria q ver, precisa dessa linha? ja temos essa info la na equipe)
+- as abas, ficaram estranhas, ficou tudo muito junto, pode ate remover os botoes de todas as abas, que mostram atalhos, e so frizar ao começar o jogo q existe a possibilidade de ver os atalhos
+- quando tem evento a barra superior quebra em 2 linhas, nao quero isso, teriamos q ver uma forma de ajustar
+- estava pensando em remover a restrição de pause (e apenas restringir tudo do jogo, em dificuldades maiores, digamos, vai ser so um pause de fato, nao é possivel alterar nada), temos q analisar se isso seria interessante
+- em vez de oficina em loja, para itens de evento, poderiamos por apenas evento, que fica subjetivo com o icone relativo como esta hoje (inclusive mostrar os tokens de evento la no botao da loja, em concordancia do item acima q diz sobre alinhar a parte superior
+- o cursor parece aparecer so em alguns momentos, a qualquer hora, deve aparecer, apenas na noite troca para mira, nunca o padrao do navegador
+- bestiario poderia ter uma mini animação (ao lado onde mostra o bixo, de como ele anda e qual som faz, bvem simples, so como uma forma de verificar, isso tambem poderia ser liberado conforme vai matando)
+quando clico em visual > e clico em uma skin para ver ela na loja para comprar, esta indo embaixo dos itens (ate talvez encurtar os textos hoje tem muita coisa de explicação, poderia ter um como obter fragmentos (tampinhas), e dai abrir a explicação

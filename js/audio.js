@@ -1529,6 +1529,24 @@ const Sound = (() => {
       if (d.k === 'arrive' || d.k === 'leave') { rotor(d.k === 'arrive' ? 3.2 : 3.6); return; }
       if (d.k === 'last') { const t = ac.currentTime; for (let i = 0; i < 3; i++) tone({ type: 'square', f: 1200, d: 0.08, vol: 0.04, t: t + i * 0.16, filter: { f: 2500 } }); }
     },
+    // X2: sons de interface, curtinhos e em onda quadrada (8 bits), no volume dos efeitos e baixos para não cansar
+    uiClick() {
+      const t = ac.currentTime;
+      tone({ type: 'square', f: 880, f2: 660, d: 0.035, vol: 0.035, t, filter: { f: 3200 } });
+    },
+    uiTab() {
+      const t = ac.currentTime;
+      tone({ type: 'square', f: 523, d: 0.03, vol: 0.03, t, filter: { f: 3000 } });
+      tone({ type: 'square', f: 784, d: 0.04, vol: 0.03, t: t + 0.035, filter: { f: 3000 } });
+    },
+    uiOpen() {
+      const t = ac.currentTime;
+      [392, 523, 659].forEach((f, i) => tone({ type: 'square', f, d: 0.035, vol: 0.028, t: t + i * 0.035, filter: { f: 2800 } }));
+    },
+    uiClose() {
+      const t = ac.currentTime;
+      [659, 523, 392].forEach((f, i) => tone({ type: 'square', f, d: 0.03, vol: 0.024, t: t + i * 0.03, filter: { f: 2400 } }));
+    },
     evacuate() {
       // hélice do helicóptero
       const t = ac.currentTime, src = ac.createBufferSource();
@@ -1564,7 +1582,7 @@ const Sound = (() => {
     env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     src.start(t); lfo.start(t); src.stop(t + dur + 0.1); lfo.stop(t + dur + 0.1);
   }
-  const GAPS = { champPick: 0.4, outOfRange: 0.15, armor: 0.07, headshot: 0.05, zbuff: 0.15, sample: 0.1, crit: 0.08, trap: 0.06, shock: 0.1, research: 0.2, weapon: 0.3, assign: 0.06, unassign: 0.06, shot: 0.035, hit: 0.04, zdeath: 0.07, wallHit: 0.09, spit: 0.15, melee: 0.06, injured: 0.15, bitten: 0.3, harvest: 1.2, scavenge: 0.03 };
+  const GAPS = { uiClick: 0.04, uiTab: 0.06, uiOpen: 0.12, uiClose: 0.12, champPick: 0.4, outOfRange: 0.15, armor: 0.07, headshot: 0.05, zbuff: 0.15, sample: 0.1, crit: 0.08, trap: 0.06, shock: 0.1, research: 0.2, weapon: 0.3, assign: 0.06, unassign: 0.06, shot: 0.035, hit: 0.04, zdeath: 0.07, wallHit: 0.09, spit: 0.15, melee: 0.06, injured: 0.15, bitten: 0.3, harvest: 1.2, scavenge: 0.03 };
 
   function on(type, d) {
     // morte de chefe e cada ação de chefe têm o próprio limite (não somem no meio de outros sons)
@@ -2108,6 +2126,14 @@ const Sound = (() => {
     const start = () => init();
     document.addEventListener('pointerdown', start);
     document.addEventListener('keydown', start);
+    // X2: clique nos botões de interface. Os botões de ação do jogo (vasculhar, recrutar, construir, comprar, funções...)
+    // já têm som próprio e ficam de fora, para não tocar dois sons juntos.
+    const ACT_IDS = new Set(['btn-scavenge', 'btn-recruit', 'btn-repair']);
+    document.addEventListener('click', e => {
+      const b = e.target.closest && e.target.closest('button');
+      if (!b || b.disabled || b.dataset.act || ACT_IDS.has(b.id)) return;
+      on(b.classList.contains('tab') || b.classList.contains('subtab') || b.classList.contains('hub-tab') ? 'uiTab' : 'uiClick');
+    }, true);
     const mb = document.getElementById('snd-music'), sb = document.getElementById('snd-sfx');
     if (mb) mb.onclick = () => Settings.set('music', !P('music'));
     if (sb) sb.onclick = () => Settings.set('sfx', !P('sfx'));

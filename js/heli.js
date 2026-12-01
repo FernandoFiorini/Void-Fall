@@ -114,7 +114,7 @@ const Heli = (() => {
         ${carryHtml(g)}
         <p class="hint">⏳ Ele espera até o fim da onda <b>${S.heli ? S.heli.until : EVAC_WAVE + HELI_STAY}</b>. Esperar rende mais Esperança a cada onda (e cada sobrevivente vivo e chefe derrotado aumenta o ganho), mas a cidade vai sendo tomada: cada onda deixa os zumbis ${Math.round(SIEGE_HP * 100)}% mais resistentes. Se ninguém embarcar, ele parte e só volta ${HELI_BACK} ondas depois.</p>
         ${!S.meta.cured ? `<p class="hint">🧬 A Cura só avança em cidades novas: a próxima etapa (${cureNext.nome}) exige a cidade ${cureNext.city}.</p>` : ''}`,
-      buttons: [{ label: '🚁 Embarcar agora', cls: 'primary', onClick: () => evacuate() }],
+      buttons: [{ label: 'Embarcar agora', cls: 'primary', onClick: () => evacuate() }],
       cancel: 'Esperar mais um pouco',
     });
   }
@@ -139,13 +139,13 @@ const Heli = (() => {
         ${sum.box ? `<div class="evac-box">${typeof BoxArt !== 'undefined' ? BoxArt.img(sum.box, sum.box === 'presente' ? 3 : 2, 'ba-ico evac-box-art') : '📦'}
           <div><b>${sum.box === 'presente' ? '🎁 Caixa misteriosa: um herói de campo garantido!' : '🚁 Caixa do resgate ★★'}</b>
           <small>${sum.box === 'presente' ? (sum.hero ? `Os fragmentos de ${sum.hero} se completaram: abra para recebê-lo.` : 'A equipe Aurora mandou o seu primeiro herói. Abra para conhecê-lo.') : 'Fragmentos de heróis, Tampinhas, recursos e amostras, pela cidade concluída.'}</small></div></div>` : ''}
-        <h3>🗺️ Cidade ${S.meta.city}</h3>
+        <h3>Cidade ${S.meta.city}</h3>
         <p class="hint">Um abrigo novo, do zero, mas com a produção mais alta. A ameaça da cidade é um pouco maior, com objetivos novos e desafios opcionais que aumentam a Esperança. A meta é a mesma: resistir até o helicóptero voltar (onda ${EVAC_WAVE}).
         ${cure ? `<br>🧬 Cura: a próxima etapa (${cure.nome}) ${S.meta.city >= cure.city ? '<b>já pode ser pesquisada nesta cidade!</b>' : `exige a cidade ${cure.city}.`}` : ''}
         ${S.meta.hope > 0 ? `<br>✨ Você tem ${S.meta.hope} de Esperança para gastar em melhorias permanentes na aba Evacuar.` : ''}</p>`,
       // com a caixa: o botão abre a caixa e, quando ela fecha, segue para a cidade nova
       ...(sum.box ? {
-        buttons: [{ label: '📦 Abrir a caixa', cls: 'primary', onClick: () => setTimeout(() => Champions.openBox(false, then), 0) }],
+        buttons: [{ label: 'Abrir a caixa', cls: 'primary', onClick: () => setTimeout(() => Champions.openBox(false, then), 0) }],
       } : { cancel: 'Seguir para a cidade nova', onClose: then }),
     });
   }

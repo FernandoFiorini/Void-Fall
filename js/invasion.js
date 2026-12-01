@@ -225,7 +225,7 @@ const Invasion = (() => {
     const name = S.bitten[0], more = S.bitten.length - 1;
     let result = null;
     const opts = [
-      { label: `Matar ${name}`, hint: `Sem risco para o grupo · 🕯️ luto: −${Math.round(MOURN_PENALTY * 100)}% de produção por ${fmtTime(MOURN_TIME)}`,
+      { label: `Matar ${name}`, hint: `Sem risco para o grupo · luto: −${Math.round(MOURN_PENALTY * 100)}% de produção por ${fmtTime(MOURN_TIME)}`,
         run: () => {
           remember(name, 'levou uma mordida e não chegou a se transformar');
           S.mourn = Math.min(MOURN_TIME * 2, S.mourn + MOURN_TIME);

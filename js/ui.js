@@ -307,7 +307,7 @@ function render() {
     el.parentNode.title = `${RES[k].nome}: ${exact(S.res[k])}` + (left[k] != null ? ` (acaba em ~${fmtTime(left[k])} no ritmo atual)` : '');
   }
   showNum('hope', $('r-hope'), S.meta.hope);
-  $('diff-chip').textContent = `${D().icon} ${D().nome}` + (S.mods.length ? ' · ' + S.mods.map(k => MODS[k].icon).join('') : '');
+  $('diff-chip').textContent = `${D().nome}` + (S.mods.length ? ' · ' + S.mods.map(k => MODS[k].icon).join('') : '');
   $('diff-chip').title = 'Dificuldade deste save (escolhida ao começar um novo jogo, não muda depois)' + (S.mods.length ? '\nDesafios: ' + S.mods.map(k => MODS[k].nome).join(', ') : '');
   $('pause-badge').classList.toggle('hidden', !paused);
   if (typeof pauseTick === 'function') pauseTick();
@@ -443,27 +443,27 @@ function render() {
     : `<div class="wave-head${S.waveTimer <= 10 ? ' soon' : ''}"><span class="wh-lbl">☀️ Próxima horda · onda ${S.wave}</span><span class="wh-big">${Math.ceil(S.waveTimer)}<small>s</small></span></div>
        <div class="bar wave big"><div style="width:${(1 - S.waveTimer / waveInterval()) * 100}%"></div></div>
        <div class="stat"><span>Zumbis esperados</span><span>${num(waveSize(S.wave))}${bossCount(S.wave) ? ` + 👹 ${bossCount(S.wave) > 1 ? `${bossCount(S.wave)} chefes` : 'chefe'}` : ''}</span></div>
-       ${peakNight(S.wave) ? '<div class="stat warn" title="Pesadelo e Apocalipse: a cada 5 ondas, uma noite com o dobro de inimigos elite e um Carniceiro. Depois vem uma noite de alívio."><span class="warn-text">⚠️ Noite pesada</span><span class="warn-text">elite em dobro</span></div>'
-         : reliefNight(S.wave) ? '<div class="stat"><span class="good-text">🌤️ Noite de alívio</span><span class="good-text">horda menor</span></div>' : ''}`;
+       ${peakNight(S.wave) ? '<div class="stat warn" title="Pesadelo e Apocalipse: a cada 5 ondas, uma noite com o dobro de inimigos elite e um Carniceiro. Depois vem uma noite de alívio."><span class="warn-text">Noite pesada</span><span class="warn-text">elite em dobro</span></div>'
+         : reliefNight(S.wave) ? '<div class="stat"><span class="good-text">Noite de alívio</span><span class="good-text">horda menor</span></div>' : ''}`;
   // depois da onda 10, a cidade vai sendo tomada (zumbis mais resistentes a cada onda)
   const siegeN = H.active ? H.n : S.wave;
-  const siege = siegeMult(siegeN) > 1 ? `<div class="stat warn" title="Depois da onda ${SIEGE_WAVE}, cada onda nesta cidade deixa os zumbis ${Math.round(SIEGE_HP * 100)}% mais resistentes (somando). Evacuar recomeça numa cidade nova."><span class="warn-text">☣️ Cidade sendo tomada</span><span class="warn-text">zumbis +${Math.round((siegeMult(siegeN) - 1) * 100)}% de vida</span></div>` : '';
+  const siege = siegeMult(siegeN) > 1 ? `<div class="stat warn" title="Depois da onda ${SIEGE_WAVE}, cada onda nesta cidade deixa os zumbis ${Math.round(SIEGE_HP * 100)}% mais resistentes (somando). Evacuar recomeça numa cidade nova."><span class="warn-text">Cidade sendo tomada</span><span class="warn-text">zumbis +${Math.round((siegeMult(siegeN) - 1) * 100)}% de vida</span></div>` : '';
   $('defense').innerHTML = top + siege + `
     <div class="stat"><span>🧱 Muro</span><span title="${exact(Math.ceil(S.wallHp))} / ${exact(maxWall())}">${fmt(Math.ceil(S.wallHp))} / ${fmt(maxWall())}</span></div>
     <div class="bar ${wallPct < 30 ? 'low' : ''}"><div style="width:${wallPct}%"></div></div>
     ${(() => {
-      const towers = Object.keys(TOWERS).filter(k => S.build[k]), score = `<div class="stat"><span>☠ Abates · 🏆 Recorde</span><span>${keepSegs(`${fmt(S.kills)} · onda ${S.best}`)}</span></div>`;
+      const towers = Object.keys(TOWERS).filter(k => S.build[k]), score = `<div class="stat"><span>Abates · Recorde</span><span>${keepSegs(`${fmt(S.kills)} · onda ${S.best}`)}</span></div>`;
       // antes dos guardas e das torres, a defesa é só o líder
-      if (!S.jobs.guarda && !towers.length) return `<div class="stat"><span>🎯 ${Unlocks.job('guarda') ? 'Sem guardas: só você defende' : 'Por enquanto, a defesa é você'}</span></div>${score}`;
+      if (!S.jobs.guarda && !towers.length) return `<div class="stat"><span>${Unlocks.job('guarda') ? 'Sem guardas: só você defende' : 'Por enquanto, a defesa é você'}</span></div>${score}`;
       const parts = [S.jobs.guarda ? `${S.jobs.guarda} guarda${S.jobs.guarda > 1 ? 's' : ''}` : '', towers.length ? `${towers.map(k => `${BUILD[k].icon}${towerStat(k).crew}`).join(' ')} nas torres` : ''].filter(Boolean);
       const acc = [S.jobs.guarda ? `guardas ${Math.round(accuracy('guard') * 100)}%` : '', towers.length ? `torres ${Math.round(accuracy('tower') * 100)}%` : ''].filter(Boolean);
-      return `<div class="stat"><span>🛡️ Defesa</span><span>${keepSegs(parts.join(' · '))}</span></div>${score}
-        <div class="stat" title="Chance de acerto. Melhora com Treinamento de tiro, a pesquisa Miras ópticas, o talento Boa mira e o herói Atirador. Tiro errado também gasta munição."><span>🎯 Precisão</span><span>${keepSegs(acc.join(' · '))}</span></div>`;
+      return `<div class="stat"><span>Defesa</span><span>${keepSegs(parts.join(' · '))}</span></div>${score}
+        <div class="stat" title="Chance de acerto. Melhora com Treinamento de tiro, a pesquisa Miras ópticas, o talento Boa mira e o herói Atirador. Tiro errado também gasta munição."><span>Precisão</span><span>${keepSegs(acc.join(' · '))}</span></div>`;
     })()}
-    ${S.jobs.guarda ? `<div class="stat" title="Cada tiro cansa os guardas; entre as hordas eles descansam. Cansados, atiram mais devagar e erram mais. Ajudam: mais guardas (o cansaço se divide), o Alojamento e a pesquisa Turnos de vigia."><span>😓 Cansaço dos guardas</span><span class="${S.fatigue > 0.5 ? 'warn-text' : ''}">${Math.round((S.fatigue || 0) * 100)}% · cadência ${Math.round(guardFire() * 100)}%</span></div>` : ''}
+    ${S.jobs.guarda ? `<div class="stat" title="Cada tiro cansa os guardas; entre as hordas eles descansam. Cansados, atiram mais devagar e erram mais. Ajudam: mais guardas (o cansaço se divide), o Alojamento e a pesquisa Turnos de vigia."><span>Cansaço dos guardas</span><span class="${S.fatigue > 0.5 ? 'warn-text' : ''}">${Math.round((S.fatigue || 0) * 100)}% · cadência ${Math.round(guardFire() * 100)}%</span></div>` : ''}
     ${towerLevels() ? (() => {
       const up = upkeepTotal(), bad = S.horde.active ? (S.horde.unpaid || []).length > 0 : !canAfford(up);
-      return `<div class="stat" title="Cobrada no começo de cada horda. Torre sem manutenção atira na metade da velocidade naquela horda."><span>🔧 Manutenção das torres</span><span class="${bad ? 'warn-text' : ''}">${S.horde.active && bad ? 'não paga: torres mais lentas' : nbsp(Object.entries(up).map(([r, v]) => `${fmt(v)} ${RES[r].icon}`).join(' + ') + ' por horda')}</span></div>`;
+      return `<div class="stat" title="Cobrada no começo de cada horda. Torre sem manutenção atira na metade da velocidade naquela horda."><span>Manutenção das torres</span><span class="${bad ? 'warn-text' : ''}">${S.horde.active && bad ? 'não paga: torres mais lentas' : nbsp(Object.entries(up).map(([r, v]) => `${fmt(v)} ${RES[r].icon}`).join(' + ') + ' por horda')}</span></div>`;
     })() : ''}`;
 
   setHtml($('btn-repair'), Mobile.on() ? `🔨 Muro · ${RES.sucata.icon}${fmt(REPAIR_COST)}` : `🔨 Reparar muro · ${RES.sucata.icon} ${fmt(REPAIR_COST)} ${hk('C')}`);
@@ -687,12 +687,14 @@ const isShown = el => !el.classList.contains('hidden') && !el.classList.contains
 function showModal(el) {
   clearTimeout(el._hideT);
   const was = !el.classList.contains('hidden');
+  if (!was || el.classList.contains('closing')) emit('uiOpen');   // X2: som de janela abrindo
   el.classList.remove('closing', 'hidden');
   const box = el.querySelector('.modal-box');
   if (was && box) { box.style.animation = 'none'; void box.offsetWidth; box.style.animation = ''; }
 }
 function hideModal(el) {
   if (el.classList.contains('hidden')) return;
+  if (!el.classList.contains('closing')) emit('uiClose');   // X2: som de janela fechando
   clearTimeout(el._hideT);
   if (uiCalm()) { el.classList.remove('closing'); el.classList.add('hidden'); return; }
   el.classList.add('closing');
@@ -763,9 +765,9 @@ function toast({ icon, label, name, desc, btn, onBtn, time = TOAST_TIME }) {
   el.innerHTML = `
     <div class="ticon">${icon}</div>
     <div class="tbody">
-      <div class="tlabel">${label}</div>
-      <div class="tname">${name}</div>
-      <div class="tdesc">${desc}</div>
+      <div class="tlabel">${plainIcons(label)}</div>
+      <div class="tname">${plainIcons(name)}</div>
+      <div class="tdesc">${plainIcons(desc)}</div>
     </div>
     ${btn ? `<button class="cashbtn">${btn}</button>` : ''}
     <div class="timer" style="animation-duration:${time}ms"></div>`;
@@ -960,7 +962,7 @@ function showExport() {
     staticBody: true,
     body: `<p class="event-text">Baixe o arquivo do seu progresso (<b>${SAVE_EXT}</b>) e guarde num lugar seguro. Para continuar em outro navegador ou aparelho, use <b>Importar</b> e arraste o arquivo.</p>
       <p id="save-msg" class="hint"></p>`,
-    buttons: [{ label: '⬇️ Baixar save', cls: 'primary', keep: true, onClick: () => downloadSave() }],
+    buttons: [{ label: 'Baixar save', cls: 'primary', keep: true, onClick: () => downloadSave() }],
     cancel: 'Fechar',
   });
 }

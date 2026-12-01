@@ -71,7 +71,7 @@ const Goals = (() => {
       return `<div class="goal${ok ? ' done' : g.failed ? ' failed' : ''}"><div class="stat"><span>${D.icon} ${D.txt(g.n)}</span><span>${st}</span></div>
         ${ok || g.failed ? '' : `<div class="bar"><div style="width:${(v / g.n) * 100}%"></div></div>`}${D.evac && !ok ? '<small class="hint">conta na hora de evacuar</small>' : ''}</div>`;
     }).join('');
-    return `<h3>🎯 Objetivos desta cidade</h3><div class="goals card">${rows}
+    return `<h3>Objetivos desta cidade</h3><div class="goals card">${rows}
       <p class="hint">Cada objetivo cumprido vale <b>+${Math.round(HOPE_GOAL * 100)}% de ✨ Esperança</b> ao evacuar. Valem até a próxima evacuação, mesmo se o abrigo cair.</p></div>`;
   }
 
@@ -82,7 +82,7 @@ const Goals = (() => {
       return `<div class="mg${ok ? ' done' : ''}"><span>${ok ? '✔' : D.icon} ${D.txt(g.n)}</span><span>${ok ? '' : `${fmt(v)}/${fmt(g.n)}`}</span>
         ${ok ? '' : `<div class="bar mini"><div style="width:${(v / g.n) * 100}%"></div></div>`}</div>`;
     }).join('');
-    return `<div class="mg-head">🎯 Objetivos da cidade <small>cada um: +${Math.round(HOPE_GOAL * 100)}% de ✨ ao evacuar</small></div>${rows}`;
+    return `<div class="mg-head">Objetivos da cidade <small>cada um: +${Math.round(HOPE_GOAL * 100)}% de ✨ ao evacuar</small></div>${rows}`;
   }
 
   return { DEFS, roll, list, check, count, done, carry, html, mini };

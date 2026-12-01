@@ -70,8 +70,8 @@ const Tutorial = (() => {
       <div class="tip-icon">${tip.icon}</div>
       <div class="tip-body">
         <div class="tip-label">Dica</div>
-        <div class="tip-title">${tip.title}</div>
-        <div class="tip-text">${typeof tip.text === 'function' ? tip.text() : tip.text}</div>
+        <div class="tip-title">${plainIcons(tip.title)}</div>
+        <div class="tip-text">${plainIcons(typeof tip.text === 'function' ? tip.text() : tip.text)}</div>
         <div class="tip-actions">
           ${tip.tab ? `<button data-tip="tab">Abrir ${TAB_NAMES[tip.tab]}</button>` : ''}
           <button class="primary" data-tip="ok">Entendi</button>
