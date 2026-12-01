@@ -20,7 +20,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Voidfall">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="css/style.css?v=2.06.000">
+  <link rel="stylesheet" href="css/style.css?v=2.06.003">
 </head>
 
 <body>
@@ -138,18 +138,13 @@
           <div id="lab-head" class="card lab-head"></div>
           <div id="tech"></div>
           <h3>💉 A Cura</h3>
-          <p class="hint">O objetivo final: 5 etapas de pesquisa. Os dados estão espalhados: <b>cada etapa só sai numa
-            cidade nova</b> (a etapa 2 na cidade 2, e assim até a 5), então é preciso evacuar para chegar à Cura. Ao concluir,
-            você pode começar um <b>Novo Mundo</b> e ganhar Legado, um bônus permanente que sobrevive a tudo.</p>
+          <p class="hint" title="A etapa 2 só sai na cidade 2, e assim até a 5: é preciso evacuar para chegar à Cura. O Legado é um bônus permanente que sobrevive a tudo.">O objetivo final: 5 etapas de pesquisa, <b>uma por cidade nova</b>. Concluída a Cura,
+            comece um <b>Novo Mundo</b> e ganhe Legado.</p>
           <div id="cure"></div>
         </section>
 
         <section class="pane" data-pane="armas">
-          <p class="hint">Armas do líder: durante a horda, <b>mire e clique</b> para atirar (tiros fora do zumbi erram).
-            Compre e melhore com recursos da cidade; as armas ficam para sempre. Cada uma tem <b>pente</b>,
-            <b>tempo de recarga</b> e <b>alcance</b> (a linha tracejada no chão). A recarga é automática com o pente
-            vazio, ou com <b>(R)</b>, e gasta <b>🔫 munição do abrigo</b>, a mesma dos guardas (a pistola não gasta).
-            Zumbis que você abate às vezes deixam munição. Leve até <b>3 armas por noite</b>, nos espaços <b>(Q) (W) (E)</b>.</p>
+          <p class="hint" title="Na horda, mire e clique para atirar (tiro fora do zumbi erra). Cada arma tem pente, tempo de recarga e alcance (a linha tracejada no chão). A recarga é automática com o pente vazio, ou com (R), e gasta a munição do abrigo, a mesma dos guardas (a pistola não gasta). Zumbis abatidos às vezes deixam munição. Troque de arma com (Q) (W) (E).">As armas ficam para sempre. Leve até <b>3 por noite</b>.</p>
           <div id="lweapons"></div>
         </section>
 
@@ -178,9 +173,7 @@
         </section>
 
         <section class="pane" data-pane="evacuacao">
-          <p class="hint">Ao sobreviver à onda 10, um helicóptero pode levar o grupo para outra cidade. Você recomeça do
-            zero, mas ganha <b>✨ Esperança</b>: cada ponto dá +3% de produção para sempre (depois de 30 pontos, o ganho por ponto vai diminuindo) e pode ser gasto em melhorias
-            permanentes.</p>
+          <p class="hint" title="Cada ponto de Esperança dá +3% de produção para sempre (depois de 30 pontos, o ganho por ponto vai diminuindo) e pode ser gasto em melhorias permanentes. Os desafios opcionais aumentam a Esperança da próxima cidade.">Depois da onda 10, evacue: recomece do zero, mas leve <b>✨ Esperança</b>, que dá bônus para sempre.</p>
           <div id="city-goals"></div>
           <div id="prestige"></div>
           <div class="actions"><button id="btn-evac" class="primary" data-act="evacuate"></button></div>
@@ -197,8 +190,7 @@
           <h3>📅 Desafios da semana</h3>
           <div id="weekly"></div>
           <h3>🏆 Conquistas</h3>
-          <p class="hint">Complete desafios para ganhar 💵 cash. O progresso é permanente e continua mesmo depois de
-            evacuar ou de o abrigo cair.</p>
+          <p class="hint" title="O progresso continua mesmo depois de evacuar ou de o abrigo cair.">Complete desafios para ganhar 💵 cash. O progresso nunca se perde.</p>
           <div id="achievements"></div>
         </section>
 
@@ -212,9 +204,7 @@
                 class="w-caps">🏷️ <b id="shop-caps"></b> <small>Tampinhas</small></span><span class="w-season" id="shop-season" hidden></span></div>
           </nav>
           <div class="subpane" data-subpane="cash">
-            <p class="hint">O cash é raro e nunca se perde, nem ao evacuar. Só há duas formas de ganhar: completando <b>🏆
-                conquistas</b> ou derrotando a <b>👹 Abominação</b> (+5), o zumbi mais forte, que aparece nas ondas de
-              chefe.</p>
+            <p class="hint" title="O cash não se perde nem ao evacuar. A Abominação, o zumbi mais forte, aparece nas ondas de chefe e vale +5 cash.">O cash é raro e nunca se perde. Ganhe com <b>🏆 conquistas</b> ou derrotando a <b>👹 Abominação</b>.</p>
             <div id="shop"></div>
           </div>
           <div class="subpane" data-subpane="skins">
@@ -267,49 +257,49 @@
 
   <div id="tip" class="tip hidden" role="status"></div>
 
-  <script src="js/config.js?v=2.06.000"></script>
-  <script src="js/tooltip.js?v=2.06.000"></script>
-<script src="js/bugreport.js?v=2.06.000"></script>
-  <script src="js/settings.js?v=2.06.000"></script>
-  <script src="js/state.js?v=2.06.000"></script>
-  <script src="js/unlocks.js?v=2.06.000"></script>
-  <script src="js/achievements.js?v=2.06.000"></script>
-  <script src="js/shop.js?v=2.06.000"></script>
-  <script src="js/combat.js?v=2.06.000"></script>
-  <script src="js/simulation.js?v=2.06.000"></script>
-  <script src="js/progression.js?v=2.06.000"></script>
-  <script src="js/actions.js?v=2.06.000"></script>
-  <script src="js/slots.js?v=2.06.000"></script>
-<script src="js/vfilter.js?v=2.06.000"></script>
-  <script src="js/save.js?v=2.06.000"></script>
-  <script src="js/ui.js?v=2.06.000"></script>
-  <script src="js/endgame.js?v=2.06.000"></script>
-  <script src="js/weapons.js?v=2.06.000"></script>
-  <script src="js/wskins.js?v=2.06.000"></script>
-  <script src="js/oskins.js?v=2.06.000"></script>
-  <script src="js/boxart.js?v=2.06.000"></script>
-  <script src="js/champions.js?v=2.06.000"></script>
-  <script src="js/events.js?v=2.06.000"></script>
-  <script src="js/goals.js?v=2.06.000"></script>
-  <script src="js/season.js?v=2.06.000"></script>
-  <script src="js/daily.js?v=2.06.000"></script>
-  <script src="js/heli.js?v=2.06.000"></script>
-  <script src="js/mobile.js?v=2.06.000"></script>
-  <script src="js/pets.js?v=2.06.000"></script>
-  <script src="js/honored.js?v=2.06.000"></script>
-  <script src="js/airdrop.js?v=2.06.000"></script>
-  <script src="js/codex.js?v=2.06.000"></script>
-  <script src="js/story.js?v=2.06.000"></script>
-  <script src="js/invasion.js?v=2.06.000"></script>
-  <script src="js/bosses.js?v=2.06.000"></script>
-  <script src="js/debug.js?v=2.06.000"></script>
-  <script src="js/tutorial.js?v=2.06.000"></script>
-  <script src="js/guide.js?v=2.06.000"></script>
-  <script src="js/scene.js?v=2.06.000"></script>
-  <script src="js/audio.js?v=2.06.000"></script>
-  <script src="js/demos.js?v=2.06.000"></script>
-  <script src="js/menu.js?v=2.06.000"></script>
-  <script src="js/main.js?v=2.06.000"></script>
+  <script src="js/config.js?v=2.06.003"></script>
+  <script src="js/tooltip.js?v=2.06.003"></script>
+<script src="js/bugreport.js?v=2.06.003"></script>
+  <script src="js/settings.js?v=2.06.003"></script>
+  <script src="js/state.js?v=2.06.003"></script>
+  <script src="js/unlocks.js?v=2.06.003"></script>
+  <script src="js/achievements.js?v=2.06.003"></script>
+  <script src="js/shop.js?v=2.06.003"></script>
+  <script src="js/combat.js?v=2.06.003"></script>
+  <script src="js/simulation.js?v=2.06.003"></script>
+  <script src="js/progression.js?v=2.06.003"></script>
+  <script src="js/actions.js?v=2.06.003"></script>
+  <script src="js/slots.js?v=2.06.003"></script>
+<script src="js/vfilter.js?v=2.06.003"></script>
+  <script src="js/save.js?v=2.06.003"></script>
+  <script src="js/ui.js?v=2.06.003"></script>
+  <script src="js/endgame.js?v=2.06.003"></script>
+  <script src="js/weapons.js?v=2.06.003"></script>
+  <script src="js/wskins.js?v=2.06.003"></script>
+  <script src="js/oskins.js?v=2.06.003"></script>
+  <script src="js/boxart.js?v=2.06.003"></script>
+  <script src="js/champions.js?v=2.06.003"></script>
+  <script src="js/events.js?v=2.06.003"></script>
+  <script src="js/goals.js?v=2.06.003"></script>
+  <script src="js/season.js?v=2.06.003"></script>
+  <script src="js/daily.js?v=2.06.003"></script>
+  <script src="js/heli.js?v=2.06.003"></script>
+  <script src="js/mobile.js?v=2.06.003"></script>
+  <script src="js/pets.js?v=2.06.003"></script>
+  <script src="js/honored.js?v=2.06.003"></script>
+  <script src="js/airdrop.js?v=2.06.003"></script>
+  <script src="js/codex.js?v=2.06.003"></script>
+  <script src="js/story.js?v=2.06.003"></script>
+  <script src="js/invasion.js?v=2.06.003"></script>
+  <script src="js/bosses.js?v=2.06.003"></script>
+  <script src="js/debug.js?v=2.06.003"></script>
+  <script src="js/tutorial.js?v=2.06.003"></script>
+  <script src="js/guide.js?v=2.06.003"></script>
+  <script src="js/scene.js?v=2.06.003"></script>
+  <script src="js/audio.js?v=2.06.003"></script>
+  <script src="js/demos.js?v=2.06.003"></script>
+  <script src="js/menu.js?v=2.06.003"></script>
+  <script src="js/main.js?v=2.06.003"></script>
 </body>
 
 </html>

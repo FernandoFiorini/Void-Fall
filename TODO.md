@@ -17,7 +17,7 @@ Ideias aprovadas para versões futuras, ainda não implementadas.
 - [ ] **Compartilhar a partida:** ao evacuar ou vencer, gerar uma imagem com o resumo (cidade, ondas, abates, heróis, quem sobreviveu) para mandar no WhatsApp, Discord e redes. Divulgação de graça, combinando com o Hall da Fama.
 - [ ] **Acessibilidade:** além do modo daltônico, tamanho de texto ajustável (bom para o celular), legendas para os avisos sonoros importantes (chefe surgindo, muro caindo) e um modo de alto contraste.
 - [ ] **Fim de jogo com mais variedade:** depois da Cura, um modo infinito com modificadores semanais (como os desafios da semana, mas mais pesados), para quem já venceu ter motivo para voltar.
-- [ ] **Refinar o visual da interface:** janelas, painéis, botões e cartões mais condizentes com o estilo artístico do jogo (pixel art pós-apocalíptico), com bordas e cantos próprios em vez do visual genérico de site, molduras com textura (metal, madeira, fita), títulos e ícones no mesmo tema. Começar por um briefing com opções de estilo para aprovar antes de aplicar no jogo todo.
+- [ ] **Refinar o visual da interface:** janelas, painéis, botões e cartões mais condizentes com o estilo artístico do jogo (pixel art pós-apocalíptico), com bordas e cantos próprios em vez do visual genérico de site, molduras com textura (metal, madeira, fita), títulos e ícones no mesmo tema. Briefing aprovado em 29/11/2026: estilo pixel em tudo, fontes de pixel nítidas, cursor de mão de luva e os 4 extras. Decisões e fases em `INTERFACE.md`.
 - [ ] **Versão em inglês:** separar todos os textos em um arquivo por idioma e adicionar o seletor de idioma nas Configurações.
 
 ## Eventos (depois do lançamento: precisam de jogadores voltando para valer a pena)

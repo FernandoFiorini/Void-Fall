@@ -6,6 +6,23 @@ As versões seguem o formato `MAIOR.MÉDIA.PEQUENA`:
 - **Média** (`1.00.000` → `1.01.000`): novos recursos ou mudanças grandes.
 - **Maior** (`1.00.000` → `2.00.000`): as maiores atualizações, que mudam o jogo como um todo.
 
+## 2.06.003
+
+- **✏️ Nome obrigatório mais visível:** no Novo jogo, clicar em Começar sem nome faz o campo piscar em vermelho, e a tela rola até ele se estiver fora de vista. O aviso em texto embaixo do campo saiu.
+- **🧍 Personagem no Novo jogo:** no PC, a prévia do personagem ficou maior e vai da altura do Espaço 1 até o campo do nome, e as opções (sexo, pele, cabelo...) ganharam mais espaço entre si. A janela ficou um pouco mais larga, e escolher "Comprido" não quebra mais a linha do cabelo em duas.
+
+## 2.06.002
+
+Textos mais curtos, para o jogo ser mais fácil de começar e para preparar o novo visual em pixel.
+
+- **💬 Dicas e guia:** as dicas do tutorial e os passos do guia agora têm uma ideia cada, em uma ou duas frases curtas.
+- **📋 Topo das abas:** os textos de Armas, Evacuar, Cura, Conquistas e Loja ficaram com uma linha. A explicação completa aparece ao passar o mouse sobre o texto (toque longo no celular).
+- **🥫 Recursos:** passar o mouse sobre comida, sucata, munição e remédios no topo agora mostra para que cada um serve.
+
+## 2.06.001
+
+- **🎯 Menos texto na horda:** a frase "Mire e clique para atirar" (no celular, "Toque nos zumbis para atirar") no topo da cena agora só aparece nas 2 primeiras ondas do jogador. Depois some, inclusive nas cidades seguintes.
+
 ## 2.06.000
 
 As últimas armas sem skin ganharam as suas.

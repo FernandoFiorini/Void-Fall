@@ -3563,7 +3563,8 @@ const Scene = (() => {
     }
 
     ctx.textAlign = 'right'; ctx.font = 'bold 8px sans-serif';
-    if (Hd.active) {
+    // dica de tiro só nas 2 primeiras ondas do jogador (melhor onda de todas as cidades, não volta ao evacuar)
+    if (Hd.active && ((S.meta.stats && S.meta.stats.bestWave) || 0) < 2) {
       ctx.fillStyle = '#ffd070'; ctx.fillText(Mobile.on() ? '🎯 Toque nos zumbis para atirar · armas na coluna ao lado' : '🎯 Mire e clique para atirar · (Q) (W) (E) trocam de arma', W - 6, 14);
     }
   }

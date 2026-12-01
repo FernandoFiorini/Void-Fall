@@ -1,6 +1,6 @@
 'use strict';
 
-const VERSION = '2.06.000';
+const VERSION = '2.06.003';
 const SAVE_KEY = 'ultimoAbrigo.v1';   // save único das versões até a 1.06 (migrado para o espaço 1)
 const SLOT_COUNT = 3;                 // espaços de salvamento
 const REPO_URL = 'https://github.com/FernandoFiorini/Void-Fall';
@@ -453,10 +453,10 @@ const waveInterval = () => D().interval * (hasMod('rapida') ? 0.7 : 1);
 const foodPer = () => D().food * (hasMod('fome') ? 1.5 : 1) * traitMult('frugal') * (1 - Endgame.ab('food')) * Pets.foodMult();
 
 const RES = {
-  comida: { nome: 'Comida', icon: '🥫' },
-  sucata: { nome: 'Sucata', icon: '🔩' },
-  municao: { nome: 'Munição', icon: '🔫' },
-  remedio: { nome: 'Remédios', icon: '💊' },
+  comida: { nome: 'Comida', icon: '🥫', desc: 'Alimenta o grupo e paga os recrutas' },
+  sucata: { nome: 'Sucata', icon: '🔩', desc: 'Constrói e conserta o muro' },
+  municao: { nome: 'Munição', icon: '🔫', desc: 'Abastece os guardas e as armas do líder (a pistola não gasta)' },
+  remedio: { nome: 'Remédios', icon: '💊', desc: 'Salvam os feridos e quem é atacado quando o muro cai' },
 };
 
 const JOBS = {

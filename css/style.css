@@ -950,7 +950,24 @@ table.keys .hk { color: var(--text); }
 .slot-pick.list button small { margin-top: 0; }
 .new-grid .mm-name { max-width: none; margin-bottom: 4px; }
 .mm-name.err { border-color: var(--bad); box-shadow: 0 0 0 1px var(--bad) inset; }
-.mm-err { font-size: 12px; color: var(--bad); font-weight: 600; }
+/* nome vazio ao clicar em Começar: o campo pisca 3 vezes */
+.mm-name.blink { animation: nameBlink 0.3s steps(1) 3; }
+@keyframes nameBlink { 50% { background: rgba(224, 80, 60, 0.35); border-color: #ff6a50; } }
+@media (prefers-reduced-motion: reduce) { .mm-name.blink { animation: none; } }
+/* Novo jogo no PC: o personagem ocupa a mesma altura da coluna da esquerda (até o campo do nome),
+   a prévia cresce sem distorcer e as linhas de opções se espalham na altura que sobra */
+@media (min-width: 761px) {
+  .new-grid { align-items: stretch; }
+  .new-grid .mm-name { margin-bottom: 0; }
+  .new-right { display: flex; flex-direction: column; }
+  .new-right #mm-look { flex: 1; display: flex; }
+  .new-right .look-ed { flex: 1; align-items: stretch; margin-bottom: 0; }
+  .new-right .look-prev { width: auto; height: auto; min-height: 120px; aspect-ratio: 96 / 120; align-self: stretch; }
+  .new-right .look-opts { justify-content: space-between; gap: 12px; }
+}
+.mm-box.new { width: min(1080px, 100%); }
+/* com espaço sobrando, cada opção fica numa linha só (o botão escolhido, em negrito, não empurra o último para baixo) */
+@media (min-width: 1100px) { .new-right .lk-seg, .new-right .lk-sws { flex-wrap: nowrap; } .new-right .lk-seg button { white-space: nowrap; } }
 .req { color: var(--bad); }
 @media (max-width: 760px) { .new-grid { grid-template-columns: 1fr; } }
 /* cartões de dificuldade mais compactos no Novo jogo (sem rolagem) */

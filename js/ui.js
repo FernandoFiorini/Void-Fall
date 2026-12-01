@@ -37,7 +37,7 @@ function costHtml(c) {
 
 function buildUI() {
   $('resources').innerHTML = Object.entries(RES).map(([k, r]) =>
-    `<div class="res" title="${r.nome}">${r.icon} <span class="val" id="r-${k}"></span><span class="rate" id="rr-${k}"></span></div>`).join('') +
+    `<div class="res" title="${r.desc ? r.nome + ': ' + r.desc : r.nome}">${r.icon} <span class="val" id="r-${k}"></span><span class="rate" id="rr-${k}"></span></div>`).join('') +
     `<div class="res hope" title="Esperança (prestígio)">✨ <span class="val" id="r-hope"></span><span class="rate" id="rr-hope"></span></div>` +
     `<div id="boosts" class="boosts"></div>`;
 

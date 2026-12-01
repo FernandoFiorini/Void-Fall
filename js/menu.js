@@ -252,9 +252,11 @@ const Victory = (() => {
   // dados do certificado a partir do save aberto (também usado pelo menu de debug para gerar um certificado de teste)
   function entryNow() {
     const m = S.meta, now = Date.now();
-    return { n: m.player || 'Sobrevivente', d: S.diff, t: new Date(now).toISOString().slice(0, 10), ts: now, w: m.worlds || 1, c: m.city, k: m.stats.kills,
+    return {
+      n: m.player || 'Sobrevivente', d: S.diff, t: new Date(now).toISOString().slice(0, 10), ts: now, w: m.worlds || 1, c: m.city, k: m.stats.kills,
       h: Math.round((m.stats.time || 0) / 360) / 10, lost: m.fallen || 0, id: m.runId,
-      r: m.runId ? hash(m.runId + ':hall') : undefined };   // marca pública do save: o jogo se reconhece no Hall da Fama (pódio e skins)
+      r: m.runId ? hash(m.runId + ':hall') : undefined
+    };   // marca pública do save: o jogo se reconhece no Hall da Fama (pódio e skins)
   }
 
   // arquivo do certificado (o jogador baixa e manda; o validador lê o código de dentro de qualquer texto)
@@ -309,8 +311,10 @@ const Victory = (() => {
     try { if (typeof S !== 'undefined' && S && typeof exportCode === 'function') L.push('', 'Save do jogador (backup; para abrir: Importar e colar este código):', exportCode()); } catch (e) { /* sem save */ }
     const r = await fetch('https://api.web3forms.com/submit', {
       method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ access_key: BUG_REPORT.web3formsKey, subject: `${test ? '[TESTE] ' : ''}👑 Voidfall: ${entry.n} venceu no ${D.nome} (${entry.h != null ? String(entry.h).replace('.', ',') + 'h' : 'sem tempo'})`,
-        from_name: entry.n || 'Jogador do Voidfall', message: L.join('\n') }),
+      body: JSON.stringify({
+        access_key: BUG_REPORT.web3formsKey, subject: `${test ? '[TESTE] ' : ''}👑 Voidfall: ${entry.n} venceu no ${D.nome} (${entry.h != null ? String(entry.h).replace('.', ',') + 'h' : 'sem tempo'})`,
+        from_name: entry.n || 'Jogador do Voidfall', message: L.join('\n')
+      }),
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || j.success === false) throw new Error(j.message || `HTTP ${r.status}`);
@@ -366,14 +370,16 @@ const Victory = (() => {
         <p class="hint" id="hall-msg"></p>`,
       onMount: () => { const c = $('cert-hero'); if (c && typeof Scene !== 'undefined') Scene.portrait(c, Profile.look()); },
       buttons: [
-        { label: () => (sent ? '✅ Enviado' : sending ? '📨 Enviando...' : '📨 Enviar para o Hall da Fama'), cls: 'primary', keep: true,
+        {
+          label: () => (sent ? '✅ Enviado' : sending ? '📨 Enviando...' : '📨 Enviar para o Hall da Fama'), cls: 'primary', keep: true,
           hidden: () => !canSend, disabled: () => sending || sent,
           onClick: d => {
             sending = true; msg('Enviando...');
             send(entry, code, test).then(() => { sent = true; msg(`<span class="good-text">✅ Enviado${test ? ' (teste)' : ''}! Seu nome aparece no Hall da Fama quando for aprovado.</span>`); },
               () => msg('<span class="bad-text">Não deu para enviar agora (sem internet?). Tente de novo daqui a pouco: esta janela fica aberta.</span>'))
               .finally(() => { sending = false; if (d.open) d.refresh(false); });
-          } },
+          }
+        },
         { label: '🎨 Escolher skin', onClick: () => setTimeout(showSkins) },
       ],
       cancel: 'Fechar',
@@ -393,8 +399,10 @@ const Victory = (() => {
     const m = st.meta || {}, wins = Object.keys(m.wins || {}).filter(k => DIFFS[k]);
     if (!wins.length) return null;
     const d = wins.sort((a, b) => diffRank(b) - diffRank(a))[0], ts = typeof m.wins[d] === 'number' ? m.wins[d] : Date.now();
-    return { n: m.player || 'Sobrevivente', d, t: new Date(ts).toISOString().slice(0, 10), ts, w: m.worlds || 1, c: m.city, k: (m.stats && m.stats.kills) || 0,
-      h: Math.round(((m.stats && m.stats.time) || 0) / 360) / 10, lost: m.fallen || 0, id: m.runId, r: m.runId ? hash(m.runId + ':hall') : undefined };
+    return {
+      n: m.player || 'Sobrevivente', d, t: new Date(ts).toISOString().slice(0, 10), ts, w: m.worlds || 1, c: m.city, k: (m.stats && m.stats.kills) || 0,
+      h: Math.round(((m.stats && m.stats.time) || 0) / 360) / 10, lost: m.fallen || 0, id: m.runId, r: m.runId ? hash(m.runId + ':hall') : undefined
+    };
   }
 
   return { win, verify, certificate, entryNow, check, download, extract, send, hasMailKey, showWin, preview, fromSave };
@@ -728,7 +736,7 @@ const Menu = (() => {
     new() {
       const slots = Slots.list();
       // espaços (em lista) e nome à esquerda, personagem à direita: a tela cabe sem rolagem
-      return `<h2>✨ Novo jogo</h2>
+      return `<h2>Novo jogo</h2>
         <div class="new-grid">
           <div class="new-left">
             <div class="opt-label">Espaço de salvamento</div>
@@ -736,8 +744,7 @@ const Menu = (() => {
               <button class="${pick.slot === i + 1 ? 'on' : ''}" data-slot="${i + 1}"><b>Espaço ${i + 1}</b>
                 <small>${x ? `${escHtml(x.name)} · ${DIFFS[x.diff] ? DIFFS[x.diff].icon : ''} <span class="bad-text">será substituído</span>` : 'vazio'}</small></button>`).join('')}</div>
             <label class="opt-label" for="mm-name">Seu nome <b class="req" title="Obrigatório">*</b> <small>(aparece no Hall da Fama se você vencer)</small></label>
-            <input id="mm-name" class="mm-name" maxlength="${NAME_MAX}" placeholder="Digite seu nome" value="${escHtml(pick.name)}" autocomplete="off" required aria-required="true" aria-describedby="mm-name-err">
-            <div id="mm-name-err" class="mm-err" hidden>Digite um nome para começar.</div>
+            <input id="mm-name" class="mm-name" maxlength="${NAME_MAX}" placeholder="Digite seu nome" value="${escHtml(pick.name)}" autocomplete="off" required aria-required="true">
           </div>
           <div class="new-right">
             <div class="opt-label">Seu personagem <small>(a roupa vem da skin escolhida)</small></div>
@@ -897,7 +904,8 @@ const Menu = (() => {
     box().innerHTML = SCREENS[screen]();
     box().classList.toggle('narrow', ['death', 'credits', 'news'].includes(screen));
     box().classList.toggle('home', screen === 'home');
-    box().classList.toggle('hall', screen === 'hall');   // Hall da Fama: só a tabela rola, a janela não
+    box().classList.toggle('hall', screen === 'hall');
+    box().classList.toggle('new', screen === 'new');   // Novo jogo: um pouco mais larga, para as opções do personagem caberem numa linha   // Hall da Fama: só a tabela rola, a janela não
     $('main-menu').classList.toggle('at-home', screen === 'home');
     box().scrollTop = 0;
     const lg = $('mm-logo'); if (lg) drawLogo(lg);
@@ -909,7 +917,7 @@ const Menu = (() => {
       const n = $('mm-name');
       n.oninput = () => {
         pick.name = n.value;
-        if (n.value.trim()) { n.classList.remove('err'); $('mm-name-err').hidden = true; }
+        if (n.value.trim()) n.classList.remove('err');
       };
       if (!pick.look) pick.look = Profile.lastLook();
       bindLookEditor($('mm-look'), pick.look, a => { Profile.setLastLook(a); MenuScene.refresh(); });
@@ -919,9 +927,14 @@ const Menu = (() => {
   function startNew(ok = {}) {
     // nome obrigatório: sem ele, avisa e devolve o foco ao campo
     if (!String(pick.name || '').replace(/[\u0000-\u001f<>]/g, '').trim()) {
-      const n = $('mm-name'), err = $('mm-name-err');
-      if (err) err.hidden = false;
-      if (n) { n.classList.add('err'); n.focus(); }
+      const n = $('mm-name');
+      if (n) {
+        n.classList.add('err');
+        // pisca o campo (reinicia a animação a cada clique em Começar)
+        n.classList.remove('blink'); void n.offsetWidth; n.classList.add('blink');
+        n.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        n.focus({ preventScroll: true });
+      }
       return;
     }
     const name = cleanName(pick.name), diff = pick.diff, slot = pick.slot;
