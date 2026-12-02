@@ -805,8 +805,13 @@ const Endgame = (() => {
       $('dm-' + k).disabled = off || n <= d.n;
       $('dp-' + k).disabled = off || n >= idle();
       $('dg-' + k).disabled = off || idle() < n || S.res.municao < opAmmo(n);
+      // o botão diz o que falta: ociosos primeiro, depois munição
+      const missP = off ? 0 : n - idle(), missA = off ? 0 : Math.ceil(opAmmo(n) - S.res.municao);
+      $('dg-' + k).textContent = missP > 0 ? `Faltam ${missP} ocioso${missP === 1 ? '' : 's'}` : missA > 0 ? `Faltam 🔫 ${fmt(missA)}` : 'Atacar';
+      $('dg-' + k).classList.toggle('primary', !$('dg-' + k).disabled);
     }
     lockedSum($('dist-next'), lockedD, 'Novos distritos');
+    if (typeof idleNote === 'function') idleNote($('dist-idle'), 'formar um esquadrão');
     setIfChanged('ops', S.ops.map(o => o.k).join(), () => S.ops.length
       ? S.ops.map(o => `<div class="stat"><span>${DISTRICTS[o.k].icon} ${DISTRICTS[o.k].nome} (${o.n} pessoas)</span><span id="ot-${o.k}"></span></div>`).join('')
       : '<div class="desc">Nenhuma operação em andamento.</div>');

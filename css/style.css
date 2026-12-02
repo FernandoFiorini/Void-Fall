@@ -2680,3 +2680,9 @@ button:focus-visible { outline: none; box-shadow: inset 3px 3px 0 var(--bl, #566
 .dialog-box:has(.lk-tabs) #lk-weapons > .lk2, .dialog-box:has(.lk-tabs) .lk-outfits[data-ocat="sobrev"] > .lk2, .dialog-box:has(.lk-tabs) .lk-outfits[data-ocat="herois"] > .lk2 { flex: 1; height: auto; min-height: 0; width: 100%; }
 .lk2 > * { min-height: 0; }
 .lk2 .lk2-main { overflow-x: hidden; }
+/* Expedições e Distritos: quantos ociosos há para mandar (amarelo quando não há nenhum, com o atalho para a Equipe) */
+.idle-note { margin: 0 0 8px; padding: 6px 10px; font-size: var(--fs-text); color: var(--muted); background: var(--px-panel); box-shadow: var(--px-bevel); clip-path: var(--px-clip); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.idle-note b { color: var(--text); }
+.idle-note.none { color: #f0b040; box-shadow: inset 3px 3px 0 #c98a1a, inset -3px -3px 0 #3a2a08; }
+.idle-note.none b { color: #f0b040; }
+.idle-note button { margin-left: auto; }

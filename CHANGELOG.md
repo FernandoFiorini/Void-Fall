@@ -6,6 +6,11 @@ As versões seguem o formato `MAIOR.MÉDIA.PEQUENA`:
 - **Média** (`1.00.000` → `1.01.000`): novos recursos ou mudanças grandes.
 - **Maior** (`1.00.000` → `2.00.000`): as maiores atualizações, que mudam o jogo como um todo.
 
+## 2.06.059
+
+- **⏱️ Relógio da horda:** ao voltar de outra aba do navegador, às vezes o relógio da próxima horda aparecia maior que o normal (parecia ter subido). Acontecia quando a horda chegava com o jogo em segundo plano: o tempo que ela levaria era somado ao relógio da seguinte. Agora esse tempo passa como horda acontecendo, e o relógio nunca passa do tempo normal entre hordas.
+- **🪑 Ociosos nas Expedições e nos Distritos:** cada sub-aba mostra quantos ociosos você tem para mandar; sem nenhum, aparece um aviso com o botão "Abrir Equipe". O botão de enviar (ou atacar) diz o que falta, como "Faltam 2 ociosos" ou "Faltam 🔫 12", em vez de só ficar apagado.
+
 ## 2.06.058
 
 - **🤠 Cangaceiro:** o chapéu da roupa de Cangaceiro ficava 1 pixel acima da cabeça, descolado. Agora assenta na cabeça, no cenário e no Visual.

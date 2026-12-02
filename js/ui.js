@@ -176,6 +176,8 @@ function buildUI() {
   $('btn-keys').onclick = showShortcuts;
   $('btn-settings').onclick = openSettings;
   $('btn-locker').onclick = () => showLocker('armas');
+  // botões que levam a uma aba (ex.: "Abrir Equipe" quando falta ocioso nas Expedições e nos Distritos)
+  document.addEventListener('click', e => { const b = e.target.closest('[data-open-tab]'); if (b) openTab(b.dataset.openTab); });
   // Tampinhas (no botão da Loja e no saldo da Loja): elas compram skins, que ficam no Visual
   for (const el of [$('tb-caps'), document.querySelector('.shop-wallet .w-caps')]) if (el) {
     el.style.cursor = 'var(--cur-hand)';
@@ -506,8 +508,13 @@ function render() {
     $('es-' + k).disabled = locked || n <= L.min;
     $('ea-' + k).disabled = locked || n >= idle();
     $('eg-' + k).disabled = locked || idle() < n;
+    // sem ociosos suficientes: o botão diz quantos faltam (antes só ficava apagado, sem dizer por quê)
+    const miss = locked ? 0 : n - idle();
+    $('eg-' + k).textContent = miss > 0 ? `Faltam ${miss} ocioso${miss === 1 ? '' : 's'}` : 'Enviar';
+    $('eg-' + k).classList.toggle('primary', !$('eg-' + k).disabled);
   }
   lockedSum($('exp-next'), lockedE, 'Novos lugares');
+  idleNote($('exp-idle'), 'mandar numa expedição');
   $('exp-active').innerHTML = S.exps.length
     ? S.exps.map(e => `<div class="stat"><span>${EXPED[e.loc].icon} ${EXPED[e.loc].nome} (${e.n})</span><span>${Math.ceil(e.t)}s</span></div>
         <div class="bar"><div style="width:${(1 - e.t / e.dur) * 100}%"></div></div>`).join('')
@@ -902,6 +909,14 @@ function renderPeople() {
 }
 
 // troca o HTML só quando muda (os botões são redesenhados várias vezes por segundo)
+// Expedições e Distritos: quantos ociosos há para mandar; sem nenhum, aponta para a aba Equipe
+function idleNote(el, what) {
+  if (!el) return;
+  const n = Math.max(0, idle());
+  el.classList.toggle('none', n === 0);
+  setHtml(el, n > 0 ? `🪑 <b>${n} ocioso${n === 1 ? '' : 's'}</b> para ${what}`
+    : `🪑 <b>Nenhum ocioso</b> para ${what}: tire alguém de uma função na aba Equipe <button class="small" data-open-tab="equipe">Abrir Equipe</button>`);
+}
 function setHtml(el, html) {
   if (el._html === html) return;
   el._html = html;

@@ -599,7 +599,9 @@ function resolveGroups(groups) {
   H.queue = []; H.zs = [];
   H.dmg += wallDamage(leak);
   if (S === st) endWave();
-  if (S === st) S.waveTimer += busy;
+  // o tempo que a onda levaria passa como "horda acontecendo" (S.offBusy, gasto no tick fora da tela), e não no relógio
+  // da próxima: antes ele era somado ao relógio, que voltava da aba em segundo plano maior que o normal (parecia subir)
+  if (S === st) S.offBusy = (S.offBusy || 0) + busy;
 }
 
 // k zumbis do mesmo tipo abatidos de uma vez: saque, recompensas, amostras e conquistas

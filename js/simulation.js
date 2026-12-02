@@ -86,6 +86,11 @@ function tick(dt, live) {
   } else {
     // entre as hordas os guardas descansam
     if (S.fatigue > 0) S.fatigue = S.fatigue < 0.001 ? 0 : S.fatigue * Math.exp(-dt * restRate());
+    // onda resolvida fora da tela: o tempo dela ainda está passando (sem contar para a próxima); ao vivo, já acabou
+    if (S.offBusy > 0) {
+      if (live) S.offBusy = 0;
+      else { S.offBusy = Math.max(0, S.offBusy - dt); return; }
+    }
     const before = Math.ceil(S.waveTimer);
     S.waveTimer -= dt;
     // ao vivo, o evento da próxima onda é sorteado um pouco antes: se for perigosa, toca o alarme e conta
