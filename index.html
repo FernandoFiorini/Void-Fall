@@ -26,7 +26,7 @@
   <link rel="preload" href="assets/fonts/silkscreen.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/jersey10.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/cursors/luva.png" as="image">
-  <link rel="stylesheet" href="css/style.css?v=2.06.039">
+  <link rel="stylesheet" href="css/style.css?v=2.06.056">
 </head>
 
 <body>
@@ -38,10 +38,10 @@
     <div id="season-pill" class="season-pill" hidden></div>
     <div class="hub-btns">
       <button id="btn-daily" class="hub-btn daily" title="Diário do Abrigo: um prêmio por dia, numa sequência de 7 dias">📅 <span>Diário</span><i class="hub-dot" hidden></i></button>
-      <button id="btn-codex" class="hub-btn codex" title="Bestiário e Glossário: fichas dos inimigos e fraquezas descobertas (B)">📖 <span>Bestiário</span><i class="hub-dot" hidden></i></button>
-      <button id="btn-locker" class="hub-btn locker" title="Visual: skins das armas e do personagem (K)">🎨 <span>Visual</span><i class="hub-dot" hidden></i></button>
-      <button id="btn-ach" class="hub-btn ach" data-hub="conquistas" title="Conquistas e desafios da semana (9)">🏆 <span>Conquistas</span><b class="badge gold" id="tb-conquistas"></b></button>
-      <button id="btn-shop" class="hub-btn shop" data-hub="loja" title="Loja: cash e skins (0)">🛒 <span>Loja</span><b class="badge cash" id="tb-loja"></b><b class="badge caps" id="tb-caps"></b></button>
+      <button id="btn-codex" class="hub-btn codex" title="Bestiário e Glossário: fichas dos inimigos e fraquezas descobertas">📖 <span>Bestiário</span><i class="hub-dot" hidden></i></button>
+      <button id="btn-locker" class="hub-btn locker" title="Visual: skins das armas e do personagem">🎨 <span>Visual</span><i class="hub-dot" hidden></i></button>
+      <button id="btn-ach" class="hub-btn ach" data-hub="conquistas" title="Conquistas e desafios da semana">🏆 <span>Conquistas</span><b class="badge gold" id="tb-conquistas"></b></button>
+      <button id="btn-shop" class="hub-btn shop" data-hub="loja" title="Loja: cash e skins">🛒 <span>Loja</span><b class="badge cash" id="tb-loja"></b><b class="badge caps" id="tb-caps"></b><b class="badge ev" id="tb-ev" hidden></b></button>
       <!-- os selos da Loja mostram o cash (💵) e as Tampinhas (🏷️) que você tem -->
     </div>
     <div class="audio-ctl">
@@ -59,7 +59,7 @@
         <div id="weapon-flash" class="weapon-flash hidden" aria-live="polite"></div>
         <div id="box-float" class="box-float hidden"></div>
         <div id="skill-hud" class="skill-hud hidden"></div>
-        <button id="pause-badge" class="pause-badge hidden" title="Clique ou aperte Espaço para continuar">⏸
+        <button id="pause-badge" class="pause-badge hidden" title="Clique para continuar">⏸
           PAUSADO</button>
       </div>
 
@@ -72,7 +72,7 @@
       </div>
 
       <div class="strip">
-        <div class="card">
+        <div class="card group-card">
           <!-- objetivos da cidade em destaque na primeira cidade (depois ficam só na aba Evacuar) -->
           <div class="mini-goals" id="mini-goals" hidden></div>
           <div id="surv-info" class="info"></div>
@@ -86,14 +86,14 @@
 
     <aside class="side">
       <nav class="tabs">
-        <!-- as abas aparecem conforme a onda (Unlocks); o número do atalho é dado no render, só para as visíveis -->
-        <button class="tab" data-tab="equipe"><span class="tab-ico">👥</span> <span class="tab-name">Equipe</span> <span class="hk"></span><span class="badge" id="tb-equipe"></span></button>
-        <button class="tab" data-tab="construir"><span class="tab-ico">🏗️</span> <span class="tab-name">Construir</span> <span class="hk"></span><span class="badge" id="tb-construir"></span></button>
-        <button class="tab" data-tab="cidade"><span class="tab-ico">🗺️</span> <span class="tab-name">Cidade</span> <span class="hk"></span><span class="badge" id="tb-cidade"></span></button>
-        <button class="tab" data-tab="armas"><span class="tab-ico">🔫</span> <span class="tab-name">Armas</span> <span class="hk"></span><span class="badge" id="tb-armas"></span></button>
-        <button class="tab" data-tab="pesquisa"><span class="tab-ico">🧪</span> <span class="tab-name">Pesquisa</span> <span class="hk"></span><span class="badge" id="tb-pesquisa"></span></button>
-        <button class="tab" data-tab="herois"><span class="tab-ico">🪖</span> <span class="tab-name">Exército</span> <span class="hk"></span><span class="badge" id="tb-herois"></span></button>
-        <button class="tab" data-tab="evacuacao"><span class="tab-ico">🚁</span> <span class="tab-name">Evacuar</span> <span class="hk"></span><span class="badge" id="tb-evacuacao"></span></button>
+        <!-- as abas aparecem conforme a onda (Unlocks); o atalho (1, 2, 3...) não aparece na aba, só na dica do mouse -->
+        <button class="tab" data-tab="equipe"><span class="tab-ico">👥</span> <span class="tab-name">Equipe</span><span class="badge" id="tb-equipe"></span></button>
+        <button class="tab" data-tab="construir"><span class="tab-ico">🏗️</span> <span class="tab-name">Construir</span><span class="badge" id="tb-construir"></span></button>
+        <button class="tab" data-tab="cidade"><span class="tab-ico">🗺️</span> <span class="tab-name">Cidade</span><span class="badge" id="tb-cidade"></span></button>
+        <button class="tab" data-tab="armas"><span class="tab-ico">🔫</span> <span class="tab-name">Armas</span><span class="badge" id="tb-armas"></span></button>
+        <button class="tab" data-tab="pesquisa"><span class="tab-ico">🧪</span> <span class="tab-name">Pesquisa</span><span class="badge" id="tb-pesquisa"></span></button>
+        <button class="tab" data-tab="herois"><span class="tab-ico">🪖</span> <span class="tab-name">Exército</span><span class="badge" id="tb-herois"></span></button>
+        <button class="tab" data-tab="evacuacao"><span class="tab-ico">🚁</span> <span class="tab-name">Evacuar</span><span class="badge" id="tb-evacuacao"></span></button>
         <!-- Conquistas e Loja abrem pelos botões do topo -->
         <button class="tab hub-tab" data-tab="conquistas" hidden>🏆 Conquistas</button>
         <button class="tab hub-tab" data-tab="loja" hidden>💵 Loja</button>
@@ -104,7 +104,7 @@
           <div id="jobs-idle" class="jobs-idle"></div>
           <div id="jobs"></div>
           <p id="jobs-next" class="locked-sum hidden"></p>
-          <h3>O grupo</h3>
+          <h3>O grupo <span id="group-count" class="group-count"></span></h3>
           <div id="people" class="people"></div>
           <p id="traits-sum" class="hint traits-sum"></p>
           <h3>Memorial <span id="fallen-count"></span></h3>
@@ -150,7 +150,7 @@
         </section>
 
         <section class="pane" data-pane="armas">
-          <p class="hint" title="Na horda, mire e clique para atirar (tiro fora do zumbi erra). Cada arma tem pente, tempo de recarga e alcance (a linha tracejada no chão). A recarga é automática com o pente vazio, ou com (R), e gasta a munição do abrigo, a mesma dos guardas (a pistola não gasta). Zumbis abatidos às vezes deixam munição. Troque de arma com (Q) (W) (E).">As armas ficam para sempre. Leve até <b>3 por noite</b>.</p>
+          <p class="hint" title="Na horda, mire e clique para atirar (tiro fora do zumbi erra). Cada arma tem pente, tempo de recarga e alcance (a linha tracejada no chão). A recarga é automática com o pente vazio e gasta a munição do abrigo, a mesma dos guardas (a pistola não gasta). Zumbis abatidos às vezes deixam munição. Troque de arma clicando nela na barra.">As armas ficam para sempre. Leve até <b>3 por noite</b>.</p>
           <div id="lweapons"></div>
         </section>
 
@@ -223,10 +223,8 @@
       </div>
 
       <footer>
-        <button id="btn-save">Salvar</button>
-        <button id="btn-export" title="Gerar um código com o seu progresso">Exportar</button>
-        <button id="btn-import" title="Carregar um progresso exportado">Importar</button>
-        <button id="btn-keys" title="Atalhos de teclado">Atalhos <span class="hk">(H)</span></button>
+        <!-- Salvar, Exportar e Importar ficam em Configurações › Dados (o jogo já salva sozinho) -->
+        <button id="btn-keys" title="Atalhos de teclado">Atalhos</button>
         <button id="btn-menu" title="Salvar e voltar ao menu principal (trocar de save, novo jogo, créditos)">☰ Menu</button>
         <span id="save-status"></span>
         <span id="version" class="version"></span>
@@ -263,49 +261,49 @@
 
   <div id="tip" class="tip hidden" role="status"></div>
 
-  <script src="js/config.js?v=2.06.039"></script>
-  <script src="js/tooltip.js?v=2.06.039"></script>
-<script src="js/bugreport.js?v=2.06.039"></script>
-  <script src="js/settings.js?v=2.06.039"></script>
-  <script src="js/state.js?v=2.06.039"></script>
-  <script src="js/unlocks.js?v=2.06.039"></script>
-  <script src="js/achievements.js?v=2.06.039"></script>
-  <script src="js/shop.js?v=2.06.039"></script>
-  <script src="js/combat.js?v=2.06.039"></script>
-  <script src="js/simulation.js?v=2.06.039"></script>
-  <script src="js/progression.js?v=2.06.039"></script>
-  <script src="js/actions.js?v=2.06.039"></script>
-  <script src="js/slots.js?v=2.06.039"></script>
-<script src="js/vfilter.js?v=2.06.039"></script>
-  <script src="js/save.js?v=2.06.039"></script>
-  <script src="js/ui.js?v=2.06.039"></script>
-  <script src="js/endgame.js?v=2.06.039"></script>
-  <script src="js/weapons.js?v=2.06.039"></script>
-  <script src="js/wskins.js?v=2.06.039"></script>
-  <script src="js/oskins.js?v=2.06.039"></script>
-  <script src="js/boxart.js?v=2.06.039"></script>
-  <script src="js/champions.js?v=2.06.039"></script>
-  <script src="js/events.js?v=2.06.039"></script>
-  <script src="js/goals.js?v=2.06.039"></script>
-  <script src="js/season.js?v=2.06.039"></script>
-  <script src="js/daily.js?v=2.06.039"></script>
-  <script src="js/heli.js?v=2.06.039"></script>
-  <script src="js/mobile.js?v=2.06.039"></script>
-  <script src="js/pets.js?v=2.06.039"></script>
-  <script src="js/honored.js?v=2.06.039"></script>
-  <script src="js/airdrop.js?v=2.06.039"></script>
-  <script src="js/codex.js?v=2.06.039"></script>
-  <script src="js/story.js?v=2.06.039"></script>
-  <script src="js/invasion.js?v=2.06.039"></script>
-  <script src="js/bosses.js?v=2.06.039"></script>
-  <script src="js/debug.js?v=2.06.039"></script>
-  <script src="js/tutorial.js?v=2.06.039"></script>
-  <script src="js/guide.js?v=2.06.039"></script>
-  <script src="js/scene.js?v=2.06.039"></script>
-  <script src="js/audio.js?v=2.06.039"></script>
-  <script src="js/demos.js?v=2.06.039"></script>
-  <script src="js/menu.js?v=2.06.039"></script>
-  <script src="js/main.js?v=2.06.039"></script>
+  <script src="js/config.js?v=2.06.056"></script>
+  <script src="js/tooltip.js?v=2.06.056"></script>
+<script src="js/bugreport.js?v=2.06.056"></script>
+  <script src="js/settings.js?v=2.06.056"></script>
+  <script src="js/state.js?v=2.06.056"></script>
+  <script src="js/unlocks.js?v=2.06.056"></script>
+  <script src="js/achievements.js?v=2.06.056"></script>
+  <script src="js/shop.js?v=2.06.056"></script>
+  <script src="js/combat.js?v=2.06.056"></script>
+  <script src="js/simulation.js?v=2.06.056"></script>
+  <script src="js/progression.js?v=2.06.056"></script>
+  <script src="js/actions.js?v=2.06.056"></script>
+  <script src="js/slots.js?v=2.06.056"></script>
+<script src="js/vfilter.js?v=2.06.056"></script>
+  <script src="js/save.js?v=2.06.056"></script>
+  <script src="js/ui.js?v=2.06.056"></script>
+  <script src="js/endgame.js?v=2.06.056"></script>
+  <script src="js/weapons.js?v=2.06.056"></script>
+  <script src="js/wskins.js?v=2.06.056"></script>
+  <script src="js/oskins.js?v=2.06.056"></script>
+  <script src="js/boxart.js?v=2.06.056"></script>
+  <script src="js/champions.js?v=2.06.056"></script>
+  <script src="js/events.js?v=2.06.056"></script>
+  <script src="js/goals.js?v=2.06.056"></script>
+  <script src="js/season.js?v=2.06.056"></script>
+  <script src="js/daily.js?v=2.06.056"></script>
+  <script src="js/heli.js?v=2.06.056"></script>
+  <script src="js/mobile.js?v=2.06.056"></script>
+  <script src="js/pets.js?v=2.06.056"></script>
+  <script src="js/honored.js?v=2.06.056"></script>
+  <script src="js/airdrop.js?v=2.06.056"></script>
+  <script src="js/codex.js?v=2.06.056"></script>
+  <script src="js/story.js?v=2.06.056"></script>
+  <script src="js/invasion.js?v=2.06.056"></script>
+  <script src="js/bosses.js?v=2.06.056"></script>
+  <script src="js/debug.js?v=2.06.056"></script>
+  <script src="js/tutorial.js?v=2.06.056"></script>
+  <script src="js/guide.js?v=2.06.056"></script>
+  <script src="js/scene.js?v=2.06.056"></script>
+  <script src="js/audio.js?v=2.06.056"></script>
+  <script src="js/demos.js?v=2.06.056"></script>
+  <script src="js/menu.js?v=2.06.056"></script>
+  <script src="js/main.js?v=2.06.056"></script>
 </body>
 
 </html>

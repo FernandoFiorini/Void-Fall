@@ -766,6 +766,7 @@ const Endgame = (() => {
       $('tc-' + k).innerHTML = max ? '' : costHtml(techCost(k));
       $('tb-' + k).textContent = max ? 'Máximo' : lv ? 'Melhorar' : 'Pesquisar';
       $('tb-' + k).disabled = max || !canPay(techCost(k));
+      $('tb-' + k).classList.toggle('primary', !$('tb-' + k).disabled);   // dá para pagar: botão verde
     }
 
     const st = m.cureStage;

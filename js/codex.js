@@ -126,7 +126,7 @@ const Codex = (() => {
     const T = tiers(type), now = kills(type);
     const i = T.findIndex(n => before < n && now >= n);
     if (i < 0) return;
-    addLog(`📖 ${i === 0 ? `Novo no bestiário: ${ZTYPES[type].nome}` : `Bestiário · ${ZTYPES[type].nome}: ${TIER_TXT[i]}`} (B).`);
+    addLog(`📖 ${i === 0 ? `Novo no bestiário: ${ZTYPES[type].nome}` : `Bestiário · ${ZTYPES[type].nome}: ${TIER_TXT[i]}`}.`);
   }
 
   // primeira vez que uma fraqueza acontece na horda: entra no glossário
@@ -157,13 +157,21 @@ const Codex = (() => {
     if (!t) return '<p class="hint">Escolha um inimigo para ver a ficha.</p>';
     const Z = ZTYPES[t], lv = level(t), n = kills(t), T = tiers(t), B = BEAST[t] || {};
     const next = T.find(x => x > n);
-    const lock = need => `<p class="cx-lock">🔒 Abata ${fmt(need)} para liberar ${need === T[1] ? 'a descrição' : need === T[2] ? 'os números' : 'as fraquezas e uma curiosidade'} (${fmt(n)}/${fmt(need)})</p>`;
+    const boss = !!Z.boss;
+    // o que cada nível libera, com a animação e o som (passo 8): comuns andam no nível 2, som no 3, ataque no 4;
+    // chefes andam já no 1, som no 2, ataque no 4 (que para eles chega junto com o 3)
+    const what = need => need === T[1] ? (boss ? 'a descrição e o som' : 'a descrição e a animação')
+      : need === T[2] ? (boss ? 'os números, as fraquezas, o ataque e uma curiosidade' : 'os números e o som')
+      : 'as fraquezas, o ataque e uma curiosidade';
+    const lock = need => `<p class="cx-lock">🔒 Abata ${fmt(need)} para liberar ${what(need)} (${fmt(n)}/${fmt(need)})</p>`;
     if (!lv) return `<div class="cx-detail"><canvas width="120" height="120" data-zp="${t}" data-sil="1"></canvas>
       <h3>???</h3><p class="hint">Você ainda não abateu nenhum. Continue jogando para descobrir o que é.</p></div>`;
     const res = Z.res ? Object.entries(Z.res).map(([k, m]) => `<li>${KIND[k]}: <b class="${m > 1 ? 'good-text' : 'warn-text'}">${m > 1 ? `${fmt(m)}× de dano` : `só ${Math.round(m * 100)}% do dano`}</b></li>`).join('') : '';
     const known = Object.keys(GLOS).filter(id => G()[id] && (id.endsWith('_' + t) || (BEAST[t] && GLOS[id].text.includes(Z.nome)))).map(id => `<li>${GLOS[id].icon} ${GLOS[id].title}</li>`).join('');
+    const walk = boss ? lv >= 1 : lv >= 2, voice = boss ? lv >= 2 : lv >= 3, atk = lv >= 4;
     return `<div class="cx-detail">
-      <canvas width="120" height="120" data-zp="${t}"></canvas>
+      <canvas width="120" height="120" data-zp="${t}"${walk ? ` data-anim="${atk ? 'atk' : 'walk'}"` : ''}></canvas>
+      ${voice ? `<button class="small cx-voice" data-voice="${t}" title="Ouvir o som que ${Z.nome} faz">▶ Ouvir</button>` : ''}
       <h3>${Z.icon ? Z.icon + ' ' : ''}${Z.nome}</h3>
       <div class="cx-kills">☠ ${fmt(n)} abatido${n === 1 ? '' : 's'}${next ? ` · próximo nível em ${fmt(next)}` : ' · ficha completa ✓'}</div>
       ${lv >= 2 ? `<p>${B.desc || ''}</p>${Z.tip ? `<p class="cx-tip">💡 ${Z.tip}</p>` : ''}` : lock(T[1])}
@@ -270,6 +278,24 @@ const Codex = (() => {
 
   function paint(root) {
     for (const c of root.querySelectorAll('canvas[data-zp]')) Scene.zportrait(c, c.dataset.zp, !!c.dataset.sil);
+    const a = root.querySelector('canvas[data-anim]');
+    if (a) animate(a);
+  }
+
+  // a ficha anda no lugar, na velocidade do inimigo (o mesmo desenho da horda); com o ataque liberado,
+  // anda 3s e ataca 1,5s, em loop. Para sozinha quando a ficha some (troca de inimigo ou janela fechada).
+  const WALK_S = 3, ATK_S = 1.5;
+  let animRaf = 0;
+  function animate(c) {
+    cancelAnimationFrame(animRaf);
+    const type = c.dataset.zp, atk = c.dataset.anim === 'atk', t0 = performance.now();
+    const step = now => {
+      if (!c.isConnected) return;
+      const t = (now - t0) / 1000, ph = atk ? t % (WALK_S + ATK_S) : 0;
+      Scene.zportrait(c, type, false, 1 + t, atk && ph >= WALK_S ? 'attack' : 'walk');
+      animRaf = requestAnimationFrame(step);
+    };
+    animRaf = requestAnimationFrame(step);
   }
 
   function body() {
@@ -299,6 +325,8 @@ const Codex = (() => {
         root.addEventListener('click', e => {
           const tb = e.target.closest('[data-cxtab]');
           if (tb) { tab = tb.dataset.cxtab; root.innerHTML = body(); paint(root); markSeen(tab); return; }
+          const vb = e.target.closest('[data-voice]');
+          if (vb) { Sound.voice(vb.dataset.voice); return; }
           const mem = e.target.closest('[data-mem]');
           if (mem) { Story.play(mem.dataset.mem); return; }
           const b = e.target.closest('[data-cx]');

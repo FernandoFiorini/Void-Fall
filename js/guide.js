@@ -23,8 +23,8 @@ const Guide = (() => {
     { id: 'intro', tips: ['equipe', 'vasculhar'], when: () => !S.horde.active && S.wave === 1 && !S.best, steps: [
       { title: '🏚️ Bem-vindo ao abrigo', text: 'Você e mais dois sobreviventes acharam um armazém. De dia, juntem recursos; à noite, a horda ataca.<br><br><b>O jogo fica pausado</b> enquanto você lê.' },
       { at: '#resources', title: 'Recursos', text: '🥫 <b>Comida</b> alimenta o grupo. 🔩 <b>Sucata</b> constrói. 🔫 <b>Munição</b> é para atirar. 💊 <b>Remédios</b> salvam feridos.' },
-      { at: '#btn-scavenge', title: 'Vasculhe', text: 'Clique em <b>Vasculhar</b>: o líder junta comida e sucata na hora. Atalho: <b>(V)</b>.', ev: 'scavenge' },
-      { at: '#btn-recruit', title: 'Recrute', text: 'Mais gente, mais produção. Clique em <b>Recrutar</b> (custa comida). Atalho: <b>(R)</b>.', ev: 'recruit', skip: () => !canRecruit() },
+      { at: '#btn-scavenge', title: 'Vasculhe', text: 'Clique em <b>Vasculhar</b>: o líder junta comida e sucata na hora.', ev: 'scavenge' },
+      { at: '#btn-recruit', title: 'Recrute', text: 'Mais gente, mais produção. Clique em <b>Recrutar</b> (custa comida).', ev: 'recruit', skip: () => !canRecruit() },
       { at: '.tab[data-tab="equipe"]', title: 'Aba Equipe', text: 'Cada sobrevivente precisa de uma função. Abra a aba <b>Equipe</b>.', done: () => tabOn('equipe'), skip: () => tabOn('equipe') },
       { at: '#ja-coletor', title: 'Dê uma função', text: 'Quem chegou está <b>ocioso</b>. Clique em <b>+</b> para torná-lo coletor 🔧.', ev: 'assign', skip: () => idle() <= 0 },
       { at: '#defense', title: 'A defesa', text: 'Aqui ficam o <b>cronômetro da horda</b> e a vida do muro 🧱. <b>Nas primeiras noites, quem defende é você.</b>' },
@@ -32,12 +32,12 @@ const Guide = (() => {
     ] },
     { id: 'wave1', tips: ['noite'], when: () => S.horde.active && S.horde.n === 1, while: () => S.horde.active, steps: [
       { at: '#scene', title: '🧟 A horda chegou!', text: 'Mire num zumbi e <b>clique</b> para atirar. O jogo volta a correr.', ev: 'shot', evOk: d => d && d.src === 'player', run: true, timeout: 25 },
-      { at: '#weapon-bar', title: 'Suas armas', text: 'Troque de arma com <b>(Q) (W) (E)</b> e recarregue com <b>(R)</b>.', skip: () => $('weapon-bar').classList.contains('hidden') },
+      { at: '#weapon-bar', title: 'Suas armas', text: 'Clique numa arma da barra para trocar (ou use a roda do mouse).', skip: () => $('weapon-bar').classList.contains('hidden') },
       { at: '#defense', title: 'O muro', text: 'Ainda não há guardas. <b>Se o muro cair, os zumbis pegam sobreviventes.</b> Agora é com você!' },
     ] },
     { id: 'after1', tips: ['muro', 'construir'], when: () => !S.horde.active && S.wave === 2 && S.best >= 1, steps: [
       { title: '🌅 Primeira noite vencida!', text: 'Entre as hordas, conserte, construa e aumente o grupo. <b>Cada horda vem maior.</b>' },
-      { at: '#btn-repair', title: 'Conserte o muro', text: 'O muro levou pancada. Clique em <b>Reparar muro</b> (custa sucata). Atalho: <b>(C)</b>.', ev: 'repair', skip: () => S.wallHp >= maxWall() || S.res.sucata < REPAIR_COST },
+      { at: '#btn-repair', title: 'Conserte o muro', text: 'O muro levou pancada. Clique em <b>Reparar muro</b> (custa sucata).', ev: 'repair', skip: () => S.wallHp >= maxWall() || S.res.sucata < REPAIR_COST },
       { at: '.tab[data-tab="construir"]', title: 'Construir', text: 'Abra a aba <b>Construir</b>.', done: () => tabOn('construir'), skip: () => tabOn('construir') },
       { at: () => '#bb-' + affordable(), title: 'Construa', text: () => `Você já pode pagar <b>${BUILD[affordable()].icon} ${BUILD[affordable()].nome}</b>. Clique em <b>Construir</b>.`, ev: 'built', skip: () => !affordable() },
       { at: '#buildings', title: 'Construções', text: 'Construa para crescer: ⛺ mais gente, 🧱 muro mais forte, 🥬 🛠️ mais produção. Volte aqui sempre.' },

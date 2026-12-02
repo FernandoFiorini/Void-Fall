@@ -17,7 +17,7 @@ A implementação fica para depois. Marque `[x]` quando um item estiver pronto e
   - Jersey 10: 18,67 ou 37,33px (números). Corrigido em 01/12: a grade da Jersey é 75/1400 do tamanho, então 20 e 40px borravam.
 
   O texto fica maior que hoje, então os layouts precisam de mais espaço. Isso é importante no celular e no painel lateral.
-- **Cursor no PC:** só o C3, a mão de luva tática em pixel, sobre botões e itens clicáveis. A seta comum continua a do sistema, porque C1 e C2 não foram aprovados. Na horda continua a mira desenhada pelo jogo. No celular nada muda.
+- **Cursor no PC:** só o C3, a mão de luva tática em pixel, em toda a tela (desde a 2.06.046; antes só sobre o que era clicável, com a seta do sistema no resto). Na horda, sobre o cenário, continua a mira desenhada pelo jogo. No celular nada muda.
 - **Extras aprovados:**
   - X1: ícones de pixel no lugar dos emojis;
   - X2: sons de interface;

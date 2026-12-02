@@ -167,7 +167,7 @@ const CHAMPS = {
   },
 };
 const SKILL_SLOTS = ['p1', 'p2', 'act', 'sup'];
-const SKILL_KIND = { p1: 'passiva', p2: 'passiva', act: 'ativa (A)', sup: 'suprema (S)' };
+const SKILL_KIND = { p1: 'passiva', p2: 'passiva', act: 'ativa', sup: 'suprema' };
 
 const Champions = (() => {
   const rand = (a, b) => a + Math.random() * (b - a);
@@ -459,7 +459,7 @@ const Champions = (() => {
     const k = cur(), c = C(), r = rank('sup');
     if (!k || r < 1 || c.charge >= 1) return;
     c.charge = Math.min(1, c.charge + sec / CHAMP_SUP_CD[r - 1]);
-    if (c.charge >= 1) { addLog(`${CHAMPS[k].skills.sup.icon} Suprema pronta: ${CHAMPS[k].skills.sup.nome} (S)!`, 'good'); emit('champReady', { k }); }
+    if (c.charge >= 1) { addLog(`${CHAMPS[k].skills.sup.icon} Suprema pronta: ${CHAMPS[k].skills.sup.nome}!`, 'good'); emit('champReady', { k }); }
   }
 
   function onWaveEnd(H) {
@@ -795,7 +795,7 @@ const Champions = (() => {
     // Tampinhas fixas da caixa
     if (r.caps) card('caps', 'Tampinhas', '🏷️', `+${r.caps} 🏷️`, 'Tampinhas', '<small>para skins na Loja</small>');
     // caixa do evento: moeda do evento e, às vezes, uma skin do evento
-    if (out.coin) card('new', 'Evento', SEASONS[r.season].coin.icon, `+${out.coin}`, SEASONS[r.season].coin.nome, `<small>para a ${SEASONS[r.season].shop.icon} ${SEASONS[r.season].shop.nome}</small>`);
+    if (out.coin) card('new', 'Evento', SEASONS[r.season].coin.icon, `+${out.coin}`, SEASONS[r.season].coin.nome, `<small>para a aba ${SEASONS[r.season].shop.icon} ${SEASONS[r.season].shop.nome} da Loja</small>`);
     if (out.skin) { const sd = WSkins.byId[out.skin] || OSkins.byId[out.skin]; card('hero', 'Skin do evento!', '🎁', sd.nome, WSkins.byId[out.skin] ? LWEAPONS[sd.w].nome : 'Roupa', '<small>já está nas suas skins</small>'); }
     const frags = [...out.items].sort((a, b) => (a.caps ? 1 : 0) - (b.caps ? 1 : 0));
     for (const i of frags) {
@@ -1136,7 +1136,7 @@ const Champions = (() => {
         <div class="tree-main">
           <div class="tree-area">
             <svg class="tree-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>
-            <span class="tree-tier t-sup">Suprema (S)</span><span class="tree-tier t-act">Ativa (A)</span><span class="tree-tier t-pas">Passivas</span>
+            <span class="tree-tier t-sup">Suprema</span><span class="tree-tier t-act">Ativa</span><span class="tree-tier t-pas">Passivas</span>
             ${nodes}
           </div>
           <div class="tree-info">
@@ -1253,11 +1253,11 @@ const Champions = (() => {
     const caps = C().caps, key = String(caps);
     if (key !== ksig || !el.querySelector('.wsk-slot')) {
       ksig = key;
-      el.innerHTML = `<p class="hint">As Tampinhas vêm das <b>caixas de herói</b>: toda caixa traz algumas (★ ${BOX.capsBy[1]}, ★★ ${BOX.capsBy[2]}, ★★★ ${BOX.capsBy[3]}).
-          Cada <b>fragmento repetido</b> (de um herói que você já tem ou que já está pronto para invocar) vira <b>${BOX.caps} 🏷️</b>, e um
-          <b>herói repetido</b> na ★★★ vira <b>${BOX.frags * BOX.caps} 🏷️</b>. Elas nunca se perdem, nem ao evacuar.</p>
-        <h3>Armas do líder</h3>
-        <p class="hint">Só visual: cores, detalhes, efeito do tiro e som. Dano, alcance e recarga não mudam. Uma skin equipada por arma; clique em ✔ Equipada para voltar à padrão.</p>
+      // texto curto; a explicação das Tampinhas abre ao clicar
+      el.innerHTML = `<details class="shop-howto"><summary>Como conseguir Tampinhas</summary>
+          <p class="hint">Vêm das <b>caixas de herói</b>: ★ ${BOX.capsBy[1]}, ★★ ${BOX.capsBy[2]} e ★★★ ${BOX.capsBy[3]} por caixa.
+          Cada <b>fragmento repetido</b> vira <b>${BOX.caps} 🏷️</b>, e um <b>herói repetido</b> na ★★★ vira <b>${BOX.frags * BOX.caps} 🏷️</b>.
+          Também dá para comprar com cash, na aba Cash. Nunca se perdem, nem ao evacuar.</p></details>
         <div class="wsk-slot"></div>`;
     }
     if (typeof WSkins !== 'undefined') WSkins.renderShop(el);
@@ -1297,7 +1297,7 @@ const Champions = (() => {
         <span class="bf-ico">${CHAMPS[k].icon}</span><span class="bf-lbl">${horde ? 'depois da horda' : '✨ Invocar'}</span></button>`).join('');
     if (grew) { const b = el.querySelector('.bf-box'); if (b) { b.classList.add('drop'); setTimeout(() => b.classList.remove('drop'), 900); } }
   }
-  // ---------- HUD das habilidades no cenário: ativa (A) e suprema (S) com recarga circular, e lembrete de pontos
+  // ---------- HUD das habilidades no cenário: ativa e suprema com recarga circular, e lembrete de pontos
   let hsig = '', hprev = null;
   function placeHud(el) {
     const cv = $('scene');
@@ -1321,8 +1321,8 @@ const Champions = (() => {
     if (key !== hsig) {
       hsig = key; hprev = null;
       const day = horde ? '' : ' · só durante a horda';
-      const tA = ra ? `${A.nome} (A) · ${A.fx(A.v[ra - 1])} · recarga ${cd}s${day}` : `Ativa: ${A.nome}, ainda não aprendida. Clique para abrir a árvore de habilidades.`;
-      const tS = rs ? `${Su.nome} (S) · ${Su.fx(Su.v[rs - 1])} · recarga ${CHAMP_SUP_CD[rs - 1]}s, cada abate encurta${day}`
+      const tA = ra ? `${A.nome} · ${A.fx(A.v[ra - 1])} · recarga ${cd}s${day}` : `Ativa: ${A.nome}, ainda não aprendida. Clique para abrir a árvore de habilidades.`;
+      const tS = rs ? `${Su.nome} · ${Su.fx(Su.v[rs - 1])} · recarga ${CHAMP_SUP_CD[rs - 1]}s, cada abate encurta${day}`
         : `Suprema: ${Su.nome}, ainda não aprendida (a partir do nível ${CHAMP_SUP_LVL[0]}). Clique para abrir a árvore de habilidades.`;
       el.style.setProperty('--hc', `rgb(${T.color})`);
       const q = t => t.replace(/"/g, '&quot;');

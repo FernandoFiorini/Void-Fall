@@ -2151,5 +2151,20 @@ const Sound = (() => {
     }
   }
 
-  return { setup, init, layers };
+  // ▶ Ouvir do Bestiário: a voz de cada inimigo, tocada direto (sem o evento do jogo, que mexeria na cena).
+  // Chefes e os de evento usam o som de entrada deles; os comuns, o gemido da horda (decidido: sem som próprio)
+  function voice(type) {
+    init();
+    if (!ac || !ZTYPES[type]) return;
+    const go = () => {
+      if (ZTYPES[type].boss) { SFX.bossSpawn({ type }); return; }
+      if (type === 'cria') { SFX.zdeath({ type, x: 240 }); return; }
+      const f = rand(85, 125);
+      tone({ type: 'sawtooth', f, f2: f * 0.7, a: 0.15, d: 0.9, vol: 0.07, filter: { f: 620, q: 6 }, send: 0.3 });
+      tone({ type: 'sawtooth', f: f * 1.01, f2: f * 0.7, a: 0.15, d: 0.8, vol: 0.04, filter: { f: 500, q: 4 } });
+    };
+    if (ac.state === 'running') go(); else ac.resume().then(go, () => {});
+  }
+
+  return { setup, init, layers, voice };
 })();

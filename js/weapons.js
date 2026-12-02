@@ -108,7 +108,7 @@ const Weapons = (() => {
       if (free >= 0) M().slots[free] = k;
       mags()[k] = stat(k).mag;   // o primeiro pente vem junto
       if (LWEAPONS[k].special === 'grenade') addSpecial('grenade', 2);   // e duas granadas de reserva
-      addLog(`🔫 Nova arma: ${LWEAPONS[k].icon} ${LWEAPONS[k].nome}! ${free >= 0 ? `Equipada no espaço ${LW_KEYS[free]}.` : 'Equipe na aba Armas.'}`, 'good');
+      addLog(`🔫 Nova arma: ${LWEAPONS[k].icon} ${LWEAPONS[k].nome}! ${free >= 0 ? `Equipada no espaço ${free + 1}.` : 'Equipe na aba Armas.'}`, 'good');
     } else {
       addLog(`⬆️ ${LWEAPONS[k].icon} ${LWEAPONS[k].nome} nível ${lvl(k)}: ${fx(k)}.`, 'good');
     }
@@ -437,7 +437,7 @@ const Weapons = (() => {
           <div class="lw-cmp" id="lwcmp-${k}"></div>
           <div class="desc now" id="lwn-${k}"></div>
           <div class="cost" id="lwc-${k}"></div>
-          <div class="lw-slots" id="lws-${k}"><span class="lw-slots-label">Levar à noite:</span>${LW_KEYS.map((key, i) => `<button class="small" data-act="lwEquip" data-k="${k}|${i}" id="lwe-${k}-${i}" title="Equipar no espaço ${key}">(${key})</button>`).join('')}
+          <div class="lw-slots" id="lws-${k}"><span class="lw-slots-label">Levar à noite:</span>${LW_KEYS.map((key, i) => `<button class="small" data-act="lwEquip" data-k="${k}|${i}" id="lwe-${k}-${i}" title="Equipar no espaço ${i + 1}">${i + 1}</button>`).join('')}
             <button class="small lw-skin" data-act="lwSkin" data-k="${k}" id="lwk-${k}" title="Trocar a skin desta arma">Skin</button></div>
         </div>
         <button data-act="lwBuy" data-k="${k}" id="lwb-${k}"></button>
@@ -451,7 +451,7 @@ const Weapons = (() => {
   let flashT = 0;
   function flash() {
     const el = $('weapon-flash'), k = current(), st = stat(k);
-    el.innerHTML = `<span class="hk">(${LW_KEYS[M().cur]})</span> ${LWEAPONS[k].icon} <b>${LWEAPONS[k].nome}</b> <small>equipada · ${LWEAPONS[k].heat ? 'sem pente' : `${ammoOf(k)}/${st.mag} no pente`} · alcance ${Math.round(st.range)}</small>`;
+    el.innerHTML = `${LWEAPONS[k].icon} <b>${LWEAPONS[k].nome}</b> <small>equipada · ${LWEAPONS[k].heat ? 'sem pente' : `${ammoOf(k)}/${st.mag} no pente`} · alcance ${Math.round(st.range)}</small>`;
     el.classList.remove('hidden', 'out');
     void el.offsetWidth;   // reinicia a animação
     el.classList.add('show');
@@ -496,7 +496,7 @@ const Weapons = (() => {
       const si = sl.indexOf(k);
       $('lwr-' + k).classList.toggle('locked', !open && !l);
       $('lwr-' + k).classList.toggle('equipped', si >= 0);
-      $('lwl-' + k).innerHTML = (l ? ` nv. ${l}/${maxLvl(k)}` : '') + (si >= 0 ? ` <span class="lw-tag">✔ Equipada (${LW_KEYS[si]})</span>` : '');
+      $('lwl-' + k).innerHTML = (l ? ` nv. ${l}/${maxLvl(k)}` : '') + (si >= 0 ? ` <span class="lw-tag">✔ Equipada (espaço ${si + 1})</span>` : '');
       // comparação: só redesenha quando muda o nível desta arma ou a arma em mãos
       const ck = l + '|' + current() + '|' + lvl(current()) + '|' + (open ? 1 : 0), cm = $('lwcmp-' + k);
       if (cm && cm.dataset.k !== ck) { cm.dataset.k = ck; cm.innerHTML = open || l ? cmpHtml(k) : ''; }
@@ -506,6 +506,8 @@ const Weapons = (() => {
       const b = $('lwb-' + k);
       b.textContent = max ? 'Máximo' : l ? `Melhorar (nv. ${l + 1})` : 'Comprar';
       b.disabled = max || !open || !canAfford(c);
+      b.classList.toggle('primary', !b.disabled);   // dá para pagar: botão verde
+      if (!max && open && !canAfford(c)) b.textContent = missingTxt(c);
       $('lws-' + k).style.display = l ? '' : 'none';
       for (let i = 0; i < N; i++) $(`lwe-${k}-${i}`).classList.toggle('primary', sl[i] === k);
     }
@@ -517,15 +519,15 @@ const Weapons = (() => {
     if (sig === barSig) return;
     barSig = sig;
     for (let i = 0; i < N; i++) {
-      const k = sl[i], el = $('wsl-' + i), key = `<span class="hk">(${LW_KEYS[i]})</span>`;
+      const k = sl[i], el = $('wsl-' + i);
       el.removeAttribute('aria-pressed');
-      if (!k || !owned(k)) { el.innerHTML = `${key}<span class="wname">vazio</span>`; el.className = 'wslot empty'; el.title = 'Espaço vazio: equipe uma arma na aba Armas'; continue; }
+      if (!k || !owned(k)) { el.innerHTML = `<span class="wname">vazio</span>`; el.className = 'wslot empty'; el.title = 'Espaço vazio: equipe uma arma na aba Armas'; continue; }
       const a = ammoOf(k), on = M().cur === i, rl = S.reload && S.reload.k === k, W = LWEAPONS[k];
       const dry = W.heat ? S.heatLock > 0 || S.res.municao < stat(k).use : a < 1 && !rl;
       el.className = 'wslot' + (on ? ' active' : '') + (dry ? ' dry' : '');
       el.setAttribute('aria-pressed', on);
-      el.title = on ? `${LWEAPONS[k].nome}: equipada agora` : `Trocar para ${LWEAPONS[k].nome} (${LW_KEYS[i]})`;
-      el.innerHTML = `${on ? '<span class="wtag">EM MÃOS</span>' : ''}${key}<span class="wicon">${LWEAPONS[k].icon}</span><span class="wname">${LWEAPONS[k].nome}</span><span class="wammo">${W.heat ? (S.heatLock > 0 ? '🔥 travada' : `🌡️${Math.round((S.heat || 0) * 100)}%`) : rl ? '⟳' : `${a}/${stat(k).mag}`}${W.special ? ` +${spec(W.special)}${SPECIAL_AMMO[W.special].icon}` : ''}${W.ammoRes ? ` ${RES[W.ammoRes].icon}` : ''}</span>`;
+      el.title = on ? `${LWEAPONS[k].nome}: equipada agora` : `Trocar para ${LWEAPONS[k].nome}`;
+      el.innerHTML = `${on ? '<span class="wtag">EM MÃOS</span>' : ''}<span class="wicon">${LWEAPONS[k].icon}</span><span class="wname">${LWEAPONS[k].nome}</span><span class="wammo">${W.heat ? (S.heatLock > 0 ? '🔥 travada' : `🌡️${Math.round((S.heat || 0) * 100)}%`) : rl ? '⟳' : `${a}/${stat(k).mag}`}${W.special ? ` +${spec(W.special)}${SPECIAL_AMMO[W.special].icon}` : ''}${W.ammoRes ? ` ${RES[W.ammoRes].icon}` : ''}</span>`;
     }
   }
 

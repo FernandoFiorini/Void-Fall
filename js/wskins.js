@@ -1167,6 +1167,16 @@ const WSkins = (() => {
   // skin em destaque ao abrir a loja (vinda da janela Visual): rola até ela e pisca
   let spot = null;
   function spotlight(id) { spot = id; shopSig = ''; }
+  // vindo do Visual: a skin clicada vai para o começo da lista (antes ficava no meio, e a rolagem até ela errava
+  // enquanto a aba ainda deslizava e as vitrines eram desenhadas), a Loja volta ao topo e o cartão pisca
+  const spotFirst = list => { const i = spot ? list.findIndex(d => d.id === spot) : -1; return i > 0 ? [list[i], ...list.slice(0, i), ...list.slice(i + 1)] : list; };
+  function showSpot(el, card) {
+    if (!card) return;
+    const panes = el.closest('.panes');
+    if (panes) panes.scrollTop = 0;
+    card.classList.add('spot');
+    setTimeout(() => card.classList.remove('spot'), 2200);
+  }
   function setRar(r) { shopRar = r; shopSig = ''; saveShop(); }
   function test(id) {
     const d = byId[id], c = (extraCards[id] && extraCards[id].canvas.offsetParent ? extraCards[id] : null) || shopCards[id] || seasonCards[id];
@@ -1205,7 +1215,7 @@ const WSkins = (() => {
     const O = OSkins, cat = shopCat, all = O.CATS[cat].filter(O.visible), key = JSON.stringify(['o', caps(), S.meta.osk, cat, shopRar]);
     if (key === shopSig && el.querySelector('.wsk-list')) return;
     shopSig = key;
-    const list = all.filter(d => shopRar === 'all' || d.rar === shopRar).sort((a, b) => RORD.indexOf(a.rar) - RORD.indexOf(b.rar));
+    const list = spotFirst(all.filter(d => shopRar === 'all' || d.rar === shopRar).sort((a, b) => RORD.indexOf(a.rar) - RORD.indexOf(b.rar)));
     const TIT = { lider: '🧍 Roupas do líder', sobrev: '👥 Uniformes do grupo', herois: '⭐ Trajes dos heróis de campo' };
     const NOTE = { lider: 'Trocam a roupa do líder por cima do seu personagem (alguns escondem o cabelo).', sobrev: 'Valem para o grupo inteiro: cada função continua com um detalhe próprio.', herois: 'Mantêm o rosto e o que identifica cada herói; só a roupa muda.' };
     const using = d => (cat === 'herois' ? O.equipped('herois', d.k) : O.equipped(cat)) === d;
@@ -1228,7 +1238,7 @@ const WSkins = (() => {
     O.paintPreviews(el.querySelector('.wsk-slot'));
     if (spot) {
       const sid = spot; spot = null;
-      setTimeout(() => { const c = el.querySelector(`[data-oskcard="${sid}"]`); if (c) { c.scrollIntoView({ block: 'center', behavior: 'smooth' }); c.classList.add('spot'); setTimeout(() => c.classList.remove('spot'), 2200); } }, 60);
+      showSpot(el, el.querySelector(`[data-oskcard="${sid}"]`));
     }
   }
 
@@ -1241,7 +1251,7 @@ const WSkins = (() => {
       const groups = Object.keys(LWEAPONS).filter(w => VIS.some(d => d.w === w));
       if (!groups.includes(shopTab)) shopTab = groups[0];
       const w = shopTab;
-      const list = VIS.filter(d => d.w === w && (shopRar === 'all' || d.rar === shopRar)).sort((a, b) => RORD.indexOf(a.rar) - RORD.indexOf(b.rar));
+      const list = spotFirst(VIS.filter(d => d.w === w && (shopRar === 'all' || d.rar === shopRar)).sort((a, b) => RORD.indexOf(a.rar) - RORD.indexOf(b.rar)));
       // navegação compacta: categorias · ícones das armas · nome da arma e filtro de raridade
       const cats = catsHtml();
       const weps = groups.map(g => { const all = VIS.filter(d => d.w === g), got = all.filter(d => owned(d.id)).length, on = m.eq[g] && owned(m.eq[g]);
@@ -1250,6 +1260,7 @@ const WSkins = (() => {
       const rars = rarsHtml(VIS.filter(d => d.w === w));
       el.querySelector('.wsk-slot').innerHTML = `<div class="wsk-nav"><div class="wsk-cats">${cats}</div><div class="wsk-weps" role="tablist">${weps}</div>
           <div class="wsk-head"><b>${LWEAPONS[w].icon} ${LWEAPONS[w].nome}</b><div class="wsk-rfs">${rars}</div></div></div>
+        <p class="hint">Só muda o visual e o som: dano, alcance e recarga continuam iguais.</p>
         <div class="wsk-list">${list.length ? list.map(d => {
           const own = owned(d.id), on = own && m.eq[w] === d.id, price = PRICE[d.rar], can = caps() >= price;
           return `<div class="wsk-card r-${d.rar}${on ? ' on' : ''}">
@@ -1264,7 +1275,8 @@ const WSkins = (() => {
         }).join('') : '<p class="hint">Nenhuma skin desta raridade para esta arma.</p>'}</div>`;
       if (spot) {
         const sid = spot; spot = null;
-        setTimeout(() => { const c = el.querySelector(`canvas[data-wsk="${sid}"]`), card = c && c.closest('.wsk-card'); if (card) { card.scrollIntoView({ block: 'center', behavior: 'smooth' }); card.classList.add('spot'); setTimeout(() => card.classList.remove('spot'), 2200); } }, 60);
+        const c = el.querySelector(`canvas[data-wsk="${sid}"]`);
+        showSpot(el, c && c.closest('.wsk-card'));
       }
       for (const id of Object.keys(shopCards)) delete shopCards[id];
       for (const c of el.querySelectorAll('canvas[data-wsk]')) {
@@ -1319,8 +1331,9 @@ const WSkins = (() => {
             : own ? `<button class="small" data-act="oskEquip" data-k="${d.id}">Vestir</button>` : buyBtn('oskBuy', d, O.PRICE[d.rar])}</div>
         </div>`;
       }).join('');
-      el.innerHTML = `<div class="season-shop-head"><b>${s.shop.icon} ${s.shop.full}</b><span>Só durante o evento, até ${Season.until(k)}. O que você comprar é seu para sempre; o resto volta no próximo ${s.nome}.</span></div>
-        <p class="hint">${s.coin.icon} ${s.coin.nome} saem dos ${s.costumePl}, dos chefes e das metas, jogando ao vivo. No fim do evento, o que sobrar vira 🏷️ Tampinhas (${SEASON_CAPS} por 1).</p>
+      el.innerHTML = `<div class="season-shop-head"><b>${s.shop.icon} ${s.shop.full}</b><span>Só até ${Season.until(k)}. O que você comprar é seu para sempre.</span></div>
+        <details class="shop-howto"><summary>Como conseguir ${s.coin.nome}</summary>
+          <p class="hint">Saem dos ${s.costumePl}, dos chefes e das metas, jogando ao vivo. No fim do evento, o que sobrar vira 🏷️ Tampinhas (${SEASON_CAPS} por 1), e o que você não comprou volta no próximo ${s.nome}.</p></details>
         ${goals}
         ${wcards ? `<h3>Armas</h3><div class="wsk-list">${wcards}</div>` : ''}
         ${!wcards && !ocards ? `<p class="hint">As skins de ${s.nome} chegam em breve. Vá juntando ${s.coin.icon} ${s.coin.nome}: eles não somem até o fim do evento.</p>` : ''}

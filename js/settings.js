@@ -98,7 +98,7 @@ function openSettings() {
 
   const TABS = { game: '⏩ Jogo', visual: '🎨 Visual', audio: '🔊 Áudio', acess: '♿ Acessibilidade', data: '💾 Dados' };
   const cur = TABS[openSettings.tab] ? openSettings.tab : 'game';
-  // durante o jogo, abrir as Configurações pausa (com a mesma regra da pausa: limite de tempo e recarga no Pesadelo e no Apocalipse)
+  // durante o jogo, abrir as Configurações pausa (e despausa ao fechar, se foi ela que pausou)
   // e, ao fechar, retoma só se foi ela que pausou
   const ownPause = inGame && !paused && (togglePause(true, true), paused);
   const pane = (id, html) => `<div class="set-pane" data-pane="${id}"${id === cur ? '' : ' hidden'}>${html}</div>`;
@@ -114,7 +114,7 @@ function openSettings() {
       </div>
 
       ${pane('game', `
-      ${check('speed2x', 'Velocidade 2x durante o dia', 'Acelera produção e o tempo até a horda. Volta ao normal sozinho quando a horda chega. Atalho: F')}
+      ${check('speed2x', 'Velocidade 2x durante o dia', 'Acelera produção e o tempo até a horda. Volta ao normal sozinho quando a horda chega.')}
       ${check('guide', 'Tutorial guiado', 'Nas duas primeiras ondas, pausa o jogo e mostra onde clicar, passo a passo. Aparece só na primeira vez.')}
       ${check('tips', 'Mostrar dicas', 'Os balões de dica do tutorial (canto da tela). Desligado, nenhuma dica aparece, em nenhum save.')}
       <div class="actions">
@@ -177,6 +177,7 @@ function openSettings() {
       <div class="actions"><button data-cmd="bug">Reportar bug</button></div>` : `
       <p class="hint">O progresso é salvo automaticamente neste navegador, no <b>espaço ${Slots.cur}</b> (${escHtml(S.meta.player)}). Exporte um código para guardar uma cópia ou levar o jogo para outro aparelho.</p>
       <div class="actions">
+        <button data-cmd="save">Salvar agora</button>
         <button data-cmd="export">Exportar progresso</button>
         <button data-cmd="import">Importar progresso</button>
         <button data-cmd="menu">☰ Menu principal</button>
@@ -215,7 +216,13 @@ function openSettings() {
         const b = e.target.closest('[data-cmd]');
         if (!b) return;
         const cmd = b.dataset.cmd;
-        if (cmd === 'export') showExport();
+        if (cmd === 'save') {
+          const ok = save();
+          toast(ok
+            ? { icon: '💾', label: 'Progresso', name: 'Jogo salvo', desc: `Espaço ${Slots.cur} · ${new Date().toLocaleTimeString('pt-BR')}`, time: 2500 }
+            : { icon: '⚠️', label: 'Progresso', name: 'Não foi possível salvar', desc: 'O armazenamento do navegador está cheio ou bloqueado.', time: 4000 });
+        }
+        else if (cmd === 'export') showExport();
         else if (cmd === 'import') showImport();
         else if (cmd === 'keys') showShortcuts();
         else if (cmd === 'skins') showSkins();

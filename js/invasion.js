@@ -254,7 +254,7 @@ const Invasion = (() => {
         ? `<p class="event-result ${result[1]}">${result[0]}</p>`
         : `<p class="event-text">${name} escapou da invasão, mas esconde uma mordida no braço. A febre já começou e não há cura conhecida. O grupo inteiro espera a sua decisão.</p>
            <div class="event-opts">${opts.map((o, i) => `<button class="event-opt" data-opt="${i}" data-hotkey="${i + 1}">
-             <span class="eo-label">${hk(i + 1)} ${o.label}</span><span class="eo-hint">${o.hint}</span></button>`).join('')}</div>
+             <span class="eo-label">${o.label}</span><span class="eo-hint">${o.hint}</span></button>`).join('')}</div>
            ${more ? `<p class="hint">Mais ${more} pessoa(s) mordida(s) esperando decisão.</p>` : ''}`,
       buttons: [{ label: 'Continuar', cls: 'primary', hidden: () => !result }],
       onOpt: i => {

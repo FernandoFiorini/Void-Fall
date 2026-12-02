@@ -80,9 +80,10 @@ const Goals = (() => {
     const rows = list().map(g => {
       const D = DEFS[g.k], v = Math.max(0, Math.min(g.n, D.val())), ok = g.done || (!g.failed && !D.evac && v >= g.n);
       return `<div class="mg${ok ? ' done' : ''}"><span>${ok ? '✔' : D.icon} ${D.txt(g.n)}</span><span>${ok ? '' : `${fmt(v)}/${fmt(g.n)}`}</span>
-        ${ok ? '' : `<div class="bar mini"><div style="width:${(v / g.n) * 100}%"></div></div>`}</div>`;
+        ${ok ? '' : `<div class="bar thin"><div style="width:${(v / g.n) * 100}%"></div></div>`}</div>`;
     }).join('');
-    return `<div class="mg-head">Objetivos da cidade <small>cada um: +${Math.round(HOPE_GOAL * 100)}% de ✨ ao evacuar</small></div>${rows}`;
+    // o bônus fica na dica do mouse, para o título caber numa linha
+    return `<div class="mg-head" title="Cada objetivo cumprido vale +${Math.round(HOPE_GOAL * 100)}% de ✨ Esperança ao evacuar">Objetivos da cidade</div>${rows}`;
   }
 
   return { DEFS, roll, list, check, count, done, carry, html, mini };

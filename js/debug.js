@@ -560,6 +560,27 @@ const Debug = (() => {
       ['Desbloqueio', {
         vfAll: ['🔓 Liberar todos (nesta sessão)', () => { VFilter.debugAll = true; note('todos os filtros liberados até recarregar a página.'); }, 'para escolher nas Configurações › Visual sem vencer'],
         vfLock: ['🔒 Voltar ao desbloqueio normal', () => { VFilter.debugAll = false; note('filtros só pelas vitórias de novo (um filtro bloqueado escolhido volta a Nenhum).'); }, 'segue as vitórias do perfil'],
+        // Bestiário: todas as fichas completas (animação, som e ataque) e o glossário inteiro; guarda o de antes para voltar
+        cxAll: ['📖 Desbloquear tudo no Bestiário', () => {
+          const st = S.meta.stats;
+          if (!S.meta.cxBackup) S.meta.cxBackup = JSON.stringify({ zk: st.zk || {}, bk: st.bk || {}, glos: S.meta.glos || {} });
+          st.zk = st.zk || {}; st.bk = st.bk || {}; S.meta.glos = S.meta.glos || {};
+          for (const t in ZTYPES) {
+            if (ZTYPES[t].boss) st.bk[t] = Math.max(st.bk[t] || 0, 10);
+            else st.zk[t] = Math.max(st.zk[t] || 0, 100);
+          }
+          for (const id in Codex.GLOS) S.meta.glos[id] = 1;
+          save();
+          note('Bestiário e glossário completos neste save (inclusive os inimigos de evento). Abra o 📖 Bestiário no topo.');
+        }, 'todas as fichas completas, com animação, som e ataque; dá para voltar com o botão de baixo'],
+        cxUndo: ['↩️ Voltar o Bestiário ao normal', () => {
+          if (!S.meta.cxBackup) { note('nada para voltar: o Bestiário não foi desbloqueado pelo debug neste save.'); return; }
+          const b = JSON.parse(S.meta.cxBackup);
+          S.meta.stats.zk = b.zk; S.meta.stats.bk = b.bk; S.meta.glos = b.glos;
+          delete S.meta.cxBackup;
+          save();
+          note('Bestiário e glossário voltaram aos abates de antes do desbloqueio.');
+        }, 'devolve os abates e o glossário de antes'],
       }],
       // teste de fonte: troca só a fonte das abas e dos títulos do painel lateral (var --title-font no style.css)
       ['Fonte dos títulos (teste, até recarregar)', Object.fromEntries(Object.entries(FONT_TESTS).map(([k, f]) => ['font_' + k, [f.nome, () => {

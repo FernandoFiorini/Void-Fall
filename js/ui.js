@@ -30,6 +30,11 @@ function fmtTime(s) {
   if (m) return `${m}min ${ss}s`;
   return `${ss}s`;
 }
+// "Faltam 20 🔩": o primeiro recurso que falta para pagar c
+function missingTxt(c) {
+  const r = Object.keys(c).find(k => S.res[k] < c[k]);
+  return r ? `Faltam ${fmt(Math.ceil(c[r] - S.res[r]))} ${RES[r].icon}` : '';
+}
 function costHtml(c) {
   return Object.entries(c).map(([r, v]) =>
     `<span class="${S.res[r] < v ? 'missing' : ''}" title="${RES[r].nome}: ${exact(v)}">${RES[r].icon} ${fmt(v)}</span>`).join(' ');
@@ -66,9 +71,7 @@ function buildUI() {
   $('jobs').innerHTML = Object.entries(JOBS).map(([k, j]) => `
     <div class="row" id="jr-${k}">
       <div class="main"><div class="title">${j.icon} ${j.nome}</div><div class="desc">${j.desc}</div></div>
-      <button class="small" data-act="jobSub" data-k="${k}" id="js-${k}">−</button>
-      <span class="count" id="jc-${k}"></span>
-      <button class="small" data-act="jobAdd" data-k="${k}" id="ja-${k}">+</button>
+      <div class="stepper"><button data-act="jobSub" data-k="${k}" id="js-${k}" aria-label="Tirar uma pessoa">−</button><span class="count" id="jc-${k}"></span><button data-act="jobAdd" data-k="${k}" id="ja-${k}" aria-label="Pôr uma pessoa">+</button></div>
     </div>`).join('');
 
   // a descrição fixa (.base) some depois de construir: aí fica só o "Atual" (a descrição vai para o title)
@@ -169,14 +172,6 @@ function buildUI() {
   $('btn-recruit').onclick = () => { actions.recruit(); render(); };
   $('btn-repair').onclick = () => { actions.repair(); render(); };
   // salvar na mão: confirma com um toast curto
-  $('btn-save').onclick = () => {
-    const ok = save();
-    toast(ok
-      ? { icon: '💾', label: 'Progresso', name: 'Jogo salvo', desc: `Espaço ${Slots.cur} · ${new Date().toLocaleTimeString('pt-BR')}`, time: 2500 }
-      : { icon: '⚠️', label: 'Progresso', name: 'Não foi possível salvar', desc: 'O armazenamento do navegador está cheio ou bloqueado.', time: 4000 });
-  };
-  $('btn-export').onclick = showExport;
-  $('btn-import').onclick = () => showImport();   // sem o evento como argumento (o 1º parâmetro é o espaço)
   $('btn-keys').onclick = showShortcuts;
   $('btn-settings').onclick = openSettings;
   $('btn-locker').onclick = () => showLocker('armas');
@@ -195,11 +190,15 @@ function buildUI() {
     if (t === 'waveStart' && atCap(d.n)) capNotice(d.n);
     if (t === 'seasonGoal') {
       const k = Season.current(), Sx = k && SEASONS[k];
-      if (Sx) toast({ icon: Sx.icon, label: d.all ? 'Todas as metas do evento!' : 'Meta do evento cumprida', name: `${d.icon} ${d.txt}`,
-        desc: `+${d.coin} ${Sx.coin.icon} ${Sx.coin.nome}.${d.all ? ` Escolha o seu prêmio final na ${Sx.shop.icon} ${Sx.shop.nome}!` : ''}`, btn: `Ver na ${Sx.shop.nome}`, onBtn: () => openShop('evento') });
+      if (Sx) toast({
+        icon: Sx.icon, label: d.all ? 'Todas as metas do evento!' : 'Meta do evento cumprida', name: `${d.icon} ${d.txt}`,
+        desc: `+${d.coin} ${Sx.coin.icon} ${Sx.coin.nome}.${d.all ? ` Escolha o seu prêmio final na aba ${Sx.shop.icon} ${Sx.shop.nome} da Loja!` : ''}`, btn: 'Ver na Loja', onBtn: () => openShop('evento')
+      });
     }
-    if (t === 'goalDone' && !simulating) toast({ icon: '🎯', label: 'Objetivo da cidade cumprido', name: `${d.icon} ${d.txt}`,
-      desc: `+${Math.round(HOPE_GOAL * 100)}% de ✨ Esperança quando você evacuar desta cidade.`, btn: 'Ver objetivos', onBtn: () => openTab('evacuacao') });
+    if (t === 'goalDone' && !simulating) toast({
+      icon: '🎯', label: 'Objetivo da cidade cumprido', name: `${d.icon} ${d.txt}`,
+      desc: `+${Math.round(HOPE_GOAL * 100)}% de ✨ Esperança quando você evacuar desta cidade.`, btn: 'Ver objetivos', onBtn: () => openTab('evacuacao')
+    });
     // resgate (heli.js): a janela grande na primeira chegada; avisos quando volta, na última onda e quando parte
     if (t === 'heli' && !simulating) {
       const g = hopeGain();
@@ -213,7 +212,7 @@ function buildUI() {
   $('btn-bug').onclick = () => BugReport.open();
 }
 
-// Abas: só as liberadas aparecem, numeradas na ordem (atalhos 1, 2, 3...); aba nova brilha até ser aberta
+// Abas: só as liberadas aparecem, com atalho na ordem (1, 2, 3...; não mostrado na tela); aba nova brilha até ser aberta
 let tabSig = '';
 function renderTabs() {
   Unlocks.check();
@@ -226,9 +225,9 @@ function renderTabs() {
   tabs.forEach((t, i) => {
     t.hidden = !open[i];
     t.classList.toggle('is-new', open[i] && Unlocks.isNew(t.dataset.tab));
-    t.querySelector('.hk').textContent = open[i] ? `(${++n})` : '';
-    // o nome aparece ao passar o mouse (no modo compacto ele some da aba)
-    t.title = open[i] ? `${t.querySelector('.tab-name').textContent} (${n})` : '';
+    if (open[i]) n++;
+    // o nome aparece ao passar o mouse (no modo compacto ele some da aba); atalhos só na lista de Atalhos
+    t.title = open[i] ? t.querySelector('.tab-name').textContent : '';
   });
   // a partir da 5ª aba: todas numa linha só, com ícone e contador (sem o nome)
   const nav = document.querySelector('.side > .tabs');
@@ -255,11 +254,13 @@ function evacRemind(n, preview) {
   if (!g) return;
   const cap = atCap(n + 1);
   addLog(`🚁 O helicóptero ainda espera: evacuar agora rende ✨ ${g} de Esperança. Cada onda daqui em diante é mais perigosa.`, 'warn');
-  toast({ icon: '🚁', label: 'Recomendado: evacuar', name: `Evacuar agora: +${g} ✨ Esperança`,
+  toast({
+    icon: '🚁', label: 'Recomendado: evacuar', name: `Evacuar agora: +${g} ✨ Esperança`,
     desc: (cap ? `A horda chegou ao tamanho máximo (${WAVE_CAP} zumbis) e não vai crescer muito mais em número, mas cada zumbi fica mais forte a cada onda. `
       : 'Os zumbis ficam mais fortes a cada onda. ') +
       'Evacue no auge, com o grupo vivo (cada sobrevivente que embarca vale mais Esperança).',
-    btn: 'Ver evacuação', onBtn: () => openTab('evacuacao'), time: 10000 });
+    btn: 'Ver evacuação', onBtn: () => openTab('evacuacao'), time: 10000
+  });
 }
 
 // a onda n passou do teto de zumbis (a horda se concentra)
@@ -270,9 +271,11 @@ function capNotice(n, preview) {
   if (!preview && (S.capShown || simulating || (typeof document !== 'undefined' && document.hidden))) return;
   if (!preview) S.capShown = true;
   addLog(`🧟 A horda chegou ao tamanho máximo: daqui em diante vêm até ${WAVE_CAP} zumbis por onda, cada vez mais fortes.`, 'warn');
-  toast({ icon: '🧟', label: 'A horda se concentrou', name: `No máximo ${WAVE_CAP} zumbis por onda`,
+  toast({
+    icon: '🧟', label: 'A horda se concentrou', name: `No máximo ${WAVE_CAP} zumbis por onda`,
     desc: 'A horda não vai crescer muito mais em número: a partir de agora, cada zumbi fica mais resistente e bate mais forte a cada onda. Uma hora o abrigo não aguenta: evacue antes disso.',
-    btn: hopeGain() ? 'Ver evacuação' : null, onBtn: () => openTab('evacuacao'), time: 10000 });
+    btn: hopeGain() ? 'Ver evacuação' : null, onBtn: () => openTab('evacuacao'), time: 10000
+  });
 }
 
 // "🔒 Em breve: ..." no fim de uma lista, no lugar das linhas travadas
@@ -301,10 +304,11 @@ function render() {
   for (const k in RES) {
     showNum(k, $('r-' + k), S.res[k]);
     const el = $('rr-' + k);
-    el.textContent = fmtRate(r[k]) + (left[k] != null && left[k] < 300 ? ` · ${fmtClock(left[k])}` : '');
+    // no topo a taxa vai sem o "/s" (economiza espaço para a barra caber numa linha); o "por segundo" fica na dica
+    el.textContent = fmtRate(r[k]).replace('/s', '') + (left[k] != null && left[k] < 300 ? ` · ${fmtClock(left[k])}` : '');
     el.className = 'rate ' + (r[k] > 0.001 ? 'pos' : r[k] < -0.001 ? 'neg' : '');
     el.parentNode.classList.toggle('danger', left[k] != null && left[k] < 60);
-    el.parentNode.title = `${RES[k].nome}: ${exact(S.res[k])}` + (left[k] != null ? ` (acaba em ~${fmtTime(left[k])} no ritmo atual)` : '');
+    el.parentNode.title = `${RES[k].nome}: ${exact(S.res[k])} (${fmtRate(r[k]).replace('/s', '')} por segundo)` + (RES[k].desc ? `. ${RES[k].desc}` : '') + (left[k] != null ? `. Acaba em ~${fmtTime(left[k])} no ritmo atual` : '');
   }
   showNum('hope', $('r-hope'), S.meta.hope);
   $('diff-chip').textContent = `${D().nome}` + (S.mods.length ? ' · ' + S.mods.map(k => MODS[k].icon).join('') : '');
@@ -313,16 +317,16 @@ function render() {
   if (typeof pauseTick === 'function') pauseTick();
   const fast = Settings.get('speed2x'), sp = $('btn-speed');
   sp.classList.toggle('active', fast);
-  const mob = Mobile.on();   // celular: textos curtos e sem os atalhos de teclado
+  const mob = Mobile.on();   // celular: textos curtos
   const nudge = sp.classList.contains('nudge2x');   // dia parado (ver mais abaixo): o botão vira "Acelere o dia"
-  setHtml(sp, nudge ? '⏩ Acelere o dia' + (mob ? '' : ' ' + hk('F')) : mob ? (fast ? '⏩ 2x ✔' : '⏩ 2x') : (fast ? (S.horde.active ? '⏩ 2x · pausado na horda' : '⏩ 2x ligado') : '⏩ 2x') + ' ' + hk('F'));
+  setHtml(sp, nudge ? '⏩ Acelere o dia' : mob ? (fast ? '⏩ 2x ✔' : '⏩ 2x') : (fast ? (S.horde.active ? '⏩ 2x · pausado na horda' : '⏩ 2x') : '⏩ 2x'));
   sp.title = nudge ? 'Nada para fazer agora: acelere o dia até a horda.' : 'Acelera o dia. Na horda o jogo volta ao normal.';
   const mc = $('btn-merchant');
   mc.classList.toggle('hidden', !S.merchant);
-  if (S.merchant) setHtml(mc, `🛒 Comerciante · ${Math.ceil(S.merchant.t)}s ${hk('O')}`);
+  if (S.merchant) setHtml(mc, `🛒 Comerciante · ${Math.ceil(S.merchant.t)}s`);
   $('diff-chip').style.setProperty('--c', D().color);
   // o cash fica no selo do botão 🛒 Loja, no topo
-  $('btn-shop').title = `Loja: cash e skins (0) · você tem 💵 ${S.meta.cash} de cash e 🏷️ ${(S.meta.champ && S.meta.champ.caps) || 0} Tampinhas`;
+  $('btn-shop').title = `Loja: cash e skins · você tem 💵 ${S.meta.cash} de cash e 🏷️ ${(S.meta.champ && S.meta.champ.caps) || 0} Tampinhas`;
   const B = S.meta.boosts;
   $('boosts').innerHTML =
     (B.prod > 0 ? `<span class="boost prod">⚡ 2x ${fmtClock(B.prod)}</span>` : '') +
@@ -345,15 +349,12 @@ function render() {
   }
   $('rr-hope').textContent = S.meta.hopeTotal ? `+${hopePct()}% prod.` : '';
 
-  let info = keepSegs(`<b>${S.survivors}</b> / ${maxSurv()} sobreviventes`) + '<br>' + keepSegs(`${idle() > 0 ? `<b class="idle-warn">${idle()} ocioso(s): dê uma função</b>` : '<b>0</b> ociosos'}`);
-  if (away()) info += ` · <b>${away()}</b> em expedição`;
-  if (Endgame.tl('autofuncao')) info += heldIdle() > 0
-    ? `<br>📋 Distribuição automática: os ${heldIdle()} ocioso(s) que você liberou ficam parados até você dar uma função`
-    : `<br>📋 Distribuição automática ativa: quem chega recebe uma função sozinho`;
-  if (hurt()) info += ` · <b>${hurt()}</b> ferido(s)` + (treating() ? ` (${treating()} em tratamento)` : '');
-  info += `<br>Consumo: ${fmt(home() * foodPer())} comida/s`;
-  info += alertsHtml(r, left);
-  $('surv-info').innerHTML = info;
+  // o cartão de baixo mostra só os avisos (sobreviventes, ociosos e feridos ficam na aba Equipe)
+  const alerts = alertsHtml(r, left);
+  setHtml($('surv-info'), alerts || '<span class="calm">Nenhum aviso agora. Tudo em ordem no abrigo.</span>');
+  const gc = $('group-count');
+  gc.textContent = `${S.survivors}/${maxSurv()}`;
+  gc.title = `${S.survivors} sobreviventes, de ${maxSurv()} vagas (mais vagas: construa barracas) · o grupo come ${fmt(home() * foodPer())} comida/s`;
   renderPeople();
 
   const sg = scavGain(), night = nightLocked();
@@ -362,7 +363,7 @@ function render() {
   const pips = `<span class="scav-pips" title="Fôlego do líder: ${sc}/${sm} cargas. Volta 1 a cada ${scavRegen()}s.">${'<i class="on"></i>'.repeat(sc)}${'<i></i>'.repeat(Math.max(0, sm - sc))}</span>`;
   setHtml($('btn-scavenge'), (night ? '🌙 Vasculhar: só de dia'
     : sc < 1 ? `😮‍💨 Sem fôlego…${pips}`
-    : `🔍 Vasculhar · ${nbsp(`+${fmt(sg.comida)} 🥫 +${fmt(sg.sucata)} 🔩`)}${pips}`) + ' ' + hk('V'));
+      : `🔍 Vasculhar · ${nbsp(`+${fmt(sg.comida)} 🥫 +${fmt(sg.sucata)} 🔩`)}${pips}`));
   $('btn-scavenge').disabled = night || sc < 1;
   $('btn-scavenge').style.setProperty('--scav', sc >= sm ? '0%' : `${Math.min(100, (S.scavT || 0) / scavRegen() * 100)}%`);
 
@@ -378,7 +379,7 @@ function render() {
     full: '🧍 Lotado · construa barracas',
     night: '🌙 Recrutar: só de dia',
     cap: '🧍 Recrutas de hoje esgotados',
-  }[why] || `🧍 Recrutar · ${RES.comida.icon} ${fmt(rc)}${capTxt}`) + ' ' + hk('R'));
+  }[why] || `🧍 Recrutar · ${RES.comida.icon} ${fmt(rc)}${capTxt}`));
   $('btn-recruit').disabled = !!why;
   // dia parado (nada para vasculhar, recrutar ou construir, e ainda falta mais de meio minuto): o 2x pisca com a dica,
   // até a pessoa usar o 2x pela primeira vez
@@ -391,13 +392,18 @@ function render() {
   }
   $('btn-recruit').title = why === 'iso' || why === 'full' ? ''
     : why === 'night' ? `No ${D().nome}, só dá para recrutar de dia, entre as hordas.`
-    : why === 'cap' ? `No ${D().nome}, dá para recrutar ${cap} pessoa(s) por dia. Volta depois da próxima horda.`
-    : `Recrutar custa ${exact(rc)} de comida (você tem ${exact(S.res.comida)})` + (cap ? `. No ${D().nome}, até ${cap} por dia (faltam ${recruitLeft()}).` : '');
+      : why === 'cap' ? `No ${D().nome}, dá para recrutar ${cap} pessoa(s) por dia. Volta depois da próxima horda.`
+        : `Recrutar custa ${exact(rc)} de comida (você tem ${exact(S.res.comida)})` + (cap ? `. No ${D().nome}, até ${cap} por dia (faltam ${recruitLeft()}).` : '');
 
   const ji = $('jobs-idle'), nIdle = Math.max(0, idle());
   ji.classList.toggle('has', nIdle > 0);
   setHtml(ji, `<span>${nIdle > 0 ? 'Use + para dar uma função' : 'Use − para liberar alguém'}</span>` +
-    `<b>🪑 ${nIdle} ocioso${nIdle === 1 ? '' : 's'}</b>` + (hurt() ? ` <small>· 🤕 ${hurt()} ferido${hurt() === 1 ? '' : 's'}</small>` : ''));
+    `<b>🪑 ${nIdle} ocioso${nIdle === 1 ? '' : 's'}</b>` +
+    (hurt() ? ` <small>· 🤕 ${hurt()} ferido${hurt() === 1 ? '' : 's'}${treating() ? ` (${treating()} em tratamento)` : ''}</small>` : '') +
+    (away() ? ` <small>· 🎒 ${away()} em expedição</small>` : '') +
+    (Endgame.tl('autofuncao') ? `<small class="ji-auto">📋 ${heldIdle() > 0
+      ? `Distribuição automática: os ${heldIdle()} que você liberou ficam parados até você dar uma função`
+      : 'Distribuição automática: quem chega recebe uma função sozinho'}</small>` : ''));
   // funções ainda travadas somem (a não ser que alguém já esteja nela) e viram uma linha "Em breve"
   for (const k in JOBS) $('jr-' + k).classList.toggle('hidden', !Unlocks.job(k) && !S.jobs[k]);
   lockedSum($('jobs-next'), Unlocks.nextJobs().map(({ k, n }) => ({ n, icon: JOBS[k].icon, nome: JOBS[k].nome })), 'Novas funções');
@@ -427,6 +433,9 @@ function render() {
     $('bb-' + k).title = blocked ? 'Desafio "Sem torres" ativo nesta cidade' : locked ? `Libera quando a horda ${BUILD[k].unlock} estiver chegando` : '';
     $('bc-' + k).innerHTML = blocked || locked ? '' : costHtml(c);
     $('bb-' + k).disabled = blocked || locked || !canAfford(c);
+    // dá para pagar: botão verde; não dá: o botão diz o que falta (o custo que falta já fica vermelho)
+    $('bb-' + k).classList.toggle('primary', !$('bb-' + k).disabled);
+    if (!blocked && !locked && !canAfford(c)) $('bb-' + k).textContent = missingTxt(c);
   }
 
   const H = S.horde;
@@ -434,17 +443,17 @@ function render() {
   const top = H.train
     ? `<div class="stat alert"><span>🎯 CAMPO DE TREINO (debug)</span><span>ondas pausadas</span></div>`
     : H.active
-    ? (() => {
-      const left = H.queue.length + H.zs.length + (H.rush ? H.rush.length : 0);
-      const human = H.zs.some(z => ZTYPES[z.type].human) || (H.queue[0] && ZTYPES[H.queue[0]].human);
-      return `<div class="wave-head alert"><span class="wh-lbl">${human ? '🏴‍☠️' : '🧟'} HORDA ATACANDO · onda ${H.n}</span><span class="wh-big">${left}<small>restantes</small></span></div>
+      ? (() => {
+        const left = H.queue.length + H.zs.length + (H.rush ? H.rush.length : 0);
+        const human = H.zs.some(z => ZTYPES[z.type].human) || (H.queue[0] && ZTYPES[H.queue[0]].human);
+        return `<div class="wave-head alert"><span class="wh-lbl">${human ? '🏴‍☠️' : '🧟'} HORDA ATACANDO · onda ${H.n}</span><span class="wh-big">${left}<small>restantes</small></span></div>
        <div class="bar wave big"><div style="width:${Math.max(0, 1 - left / Math.max(1, waveSize(H.n))) * 100}%"></div></div>`;
-    })()
-    : `<div class="wave-head${S.waveTimer <= 10 ? ' soon' : ''}"><span class="wh-lbl">☀️ Próxima horda · onda ${S.wave}</span><span class="wh-big">${Math.ceil(S.waveTimer)}<small>s</small></span></div>
+      })()
+      : `<div class="wave-head${S.waveTimer <= 10 ? ' soon' : ''}"><span class="wh-lbl">☀️ Próxima horda · onda ${S.wave}</span><span class="wh-big">${Math.ceil(S.waveTimer)}<small>s</small></span></div>
        <div class="bar wave big"><div style="width:${(1 - S.waveTimer / waveInterval()) * 100}%"></div></div>
        <div class="stat"><span>Zumbis esperados</span><span>${num(waveSize(S.wave))}${bossCount(S.wave) ? ` + 👹 ${bossCount(S.wave) > 1 ? `${bossCount(S.wave)} chefes` : 'chefe'}` : ''}</span></div>
        ${peakNight(S.wave) ? '<div class="stat warn" title="Pesadelo e Apocalipse: a cada 5 ondas, uma noite com o dobro de inimigos elite e um Carniceiro. Depois vem uma noite de alívio."><span class="warn-text">Noite pesada</span><span class="warn-text">elite em dobro</span></div>'
-         : reliefNight(S.wave) ? '<div class="stat"><span class="good-text">Noite de alívio</span><span class="good-text">horda menor</span></div>' : ''}`;
+        : reliefNight(S.wave) ? '<div class="stat"><span class="good-text">Noite de alívio</span><span class="good-text">horda menor</span></div>' : ''}`;
   // depois da onda 10, a cidade vai sendo tomada (zumbis mais resistentes a cada onda)
   const siegeN = H.active ? H.n : S.wave;
   const siege = siegeMult(siegeN) > 1 ? `<div class="stat warn" title="Depois da onda ${SIEGE_WAVE}, cada onda nesta cidade deixa os zumbis ${Math.round(SIEGE_HP * 100)}% mais resistentes (somando). Evacuar recomeça numa cidade nova."><span class="warn-text">Cidade sendo tomada</span><span class="warn-text">zumbis +${Math.round((siegeMult(siegeN) - 1) * 100)}% de vida</span></div>` : '';
@@ -466,7 +475,7 @@ function render() {
       return `<div class="stat" title="Cobrada no começo de cada horda. Torre sem manutenção atira na metade da velocidade naquela horda."><span>Manutenção das torres</span><span class="${bad ? 'warn-text' : ''}">${S.horde.active && bad ? 'não paga: torres mais lentas' : nbsp(Object.entries(up).map(([r, v]) => `${fmt(v)} ${RES[r].icon}`).join(' + ') + ' por horda')}</span></div>`;
     })() : ''}`;
 
-  setHtml($('btn-repair'), Mobile.on() ? `🔨 Muro · ${RES.sucata.icon}${fmt(REPAIR_COST)}` : `🔨 Reparar muro · ${RES.sucata.icon} ${fmt(REPAIR_COST)} ${hk('C')}`);
+  setHtml($('btn-repair'), Mobile.on() ? `🔨 Muro · ${RES.sucata.icon}${fmt(REPAIR_COST)}` : `🔨 Reparar muro · ${RES.sucata.icon} ${fmt(REPAIR_COST)}`);
   $('btn-repair').disabled = paused || S.res.sucata < REPAIR_COST || S.wallHp >= maxWall();
   $('btn-repair').title = (paused ? 'Despause o jogo para reparar o muro. ' : '') + `Custa ${exact(REPAIR_COST)} de sucata e recupera ${exact(Math.round(REPAIR_AMOUNT * (1 + Endgame.ab('repair'))))} de resistência. Muro: ${exact(Math.ceil(S.wallHp))} / ${exact(maxWall())}`;
 
@@ -540,13 +549,32 @@ function render() {
   $('tb-evacuacao').classList.add('gold');
   $('tb-loja').textContent = `💵 ${S.meta.cash}`;
   $('tb-caps').textContent = `🏷️ ${(S.meta.champ && S.meta.champ.caps) || 0}`;
+  // fichas do evento (🍪 Biscoitos, 🍬 Doces) no botão da Loja, no lugar do selo do evento que ocupava o topo
+  const evK = Season.current(), evEl = $('tb-ev');
+  if (evEl) {
+    evEl.hidden = !evK;
+    if (evK) {
+      const coin = Math.floor(Season.coin()), Sx = SEASONS[evK];
+      evEl.textContent = `${Sx.coin.icon} ${fmt(coin)}`;
+      if (evEl._c != null && coin > evEl._c && !uiCalm()) { evEl.classList.remove('gain'); void evEl.offsetWidth; evEl.classList.add('gain'); }
+      evEl._c = coin;
+      $('btn-shop').title = `Loja: cash, skins e o evento ${Sx.nome} (até ${Season.until(evK)})`;
+    } else $('btn-shop').title = 'Loja: cash e skins';
+  }
   // selo do evento sazonal (season.js): só aparece durante o evento
   Mobile.sync();   // celular: na horda o painel recolhe e as armas viram coluna
   // resgate (heli.js): a meta da cidade, sempre à vista
   const heliEl = $('heli-pill'), hpl = Heli.pill();
   if (heliEl && heliEl.dataset.k !== hpl.html) { heliEl.dataset.k = hpl.html; heliEl.innerHTML = hpl.html; heliEl.className = `heli-pill ${hpl.cls}`; heliEl.title = hpl.tip || ''; heliEl.hidden = !hpl.html; }
-  const seasonEl = $('season-pill'), seasonHtml = Season.pill();
-  if (seasonEl && seasonEl.dataset.k !== seasonHtml) { seasonEl.dataset.k = seasonHtml; seasonEl.innerHTML = seasonHtml; seasonEl.hidden = !seasonHtml; }
+  // selo do evento: no PC só o ícone (a barra cabe numa linha; nome e data na dica), clicando abre a aba Evento da Loja;
+  // no celular continua o selo completo. As fichas do evento ficam no botão da Loja.
+  const seasonEl = $('season-pill'), sKey = Season.current();
+  const seasonHtml = !sKey ? '' : Mobile.on() ? Season.pill() : `<span class="sp-ico">${SEASONS[sKey].icon}</span>`;
+  if (seasonEl && seasonEl.dataset.k !== seasonHtml) {
+    seasonEl.dataset.k = seasonHtml; seasonEl.innerHTML = seasonHtml; seasonEl.hidden = !seasonHtml;
+    seasonEl.title = sKey && !Mobile.on() ? `Evento ${SEASONS[sKey].nome} até ${Season.until(sKey)}. Clique para ver a aba Evento da Loja.` : '';
+    if (!seasonEl._click) { seasonEl._click = true; seasonEl.style.cursor = ''; seasonEl.addEventListener('click', () => { if (Season.current()) openShop('evento'); }); }
+  }
   // pegou Doces (moeda do evento): o selo dá um pulinho
   if (seasonEl) {
     const coin = Math.floor((S.meta.season && S.meta.season.coin) || 0);
@@ -566,7 +594,7 @@ function render() {
       $('shop-season').innerHTML = `${Sx.coin.icon} <b>${fmt(coin)}</b> <small>${Sx.coin.nome}</small>`;
       // selo: quantas coisas do evento dá para comprar agora
       const can = [...WSkins.DEFS.filter(d => d.season === sk && !WSkins.owned(d.id) && coin >= WSkins.PRICE[d.rar]),
-        ...Object.values(OSkins.CATS).flat().filter(d => d.season === sk && !d.reward && !OSkins.owned(d.id) && coin >= OSkins.PRICE[d.rar])].length;
+      ...Object.values(OSkins.CATS).flat().filter(d => d.season === sk && !d.reward && !OSkins.owned(d.id) && coin >= OSkins.PRICE[d.rar])].length;
       $('sb-evento').textContent = can || '';
       const pane = $('season-shop');
       if (pane && pane.offsetParent) WSkins.renderSeasonShop(pane);
@@ -656,8 +684,10 @@ function diffCardsHtml(cur, min = 0, only = null) {
 // Confirmação na janela do próprio jogo (por cima do menu e do seletor de dificuldade), no lugar do confirm() do navegador.
 // Enter confirma, Esc cancela. danger: botão de confirmar em vermelho.
 function askConfirm({ title, body, ok = 'Confirmar', cancel = 'Cancelar', danger = false }, onYes) {
-  const d = openDialog({ title, body, staticBody: true, plain: true, cancel,
-    buttons: [{ label: ok, cls: danger ? 'danger-solid' : 'primary', onClick: () => setTimeout(onYes) }] });
+  const d = openDialog({
+    title, body, staticBody: true, plain: true, cancel,
+    buttons: [{ label: ok, cls: danger ? 'danger-solid' : 'primary', onClick: () => setTimeout(onYes) }]
+  });
   $('dialog').classList.add('over-menu');
   const key = e => {
     if (!d.open) { document.removeEventListener('keydown', key, true); return; }
@@ -829,7 +859,7 @@ function alertsHtml(r, left) {
     out.push(['warn', `🗣️ ${h.nome} está no grupo: os guardas cansam ${Math.round(Math.abs(h.cansaco) * 100)}% ${h.cansaco > 0 ? 'mais' : 'menos'}${h.cansaco > 0 ? ' (de tanto ouvir reunião)' : ''}`]);
   if (S.wallDown && !S.horde.active) out.push(['bad', '⚠ O muro está caído: na próxima horda os zumbis entram direto no abrigo. Repare!']);
   if (!S.horde.active && S.waveTimer < 30 && S.wallHp < maxWall() * 0.4) out.push(['bad', `⚠ Muro fraco e a horda chega em ${Math.ceil(S.waveTimer)}s: repare agora`]);
-  return out.map(([c, t]) => `<br><span class="${c}-text">${t}</span>`).join('');
+  return out.map(([c, t]) => `<span class="${c}-text">${t}</span>`).join('<br>');
 }
 
 // ---------- lista de sobreviventes ----------
@@ -840,11 +870,11 @@ function renderPeople() {
     peopleSig = sig;
     $('people').innerHTML = S.people.length
       ? S.people.map(n => {
-          const t = TRAITS[S.traits[n]], w = S.injured.some(i => i.n === n);
-          const tip = [t && `${t.nome}: ${t.desc}`, w && 'Ferido: não trabalha até um médico tratar'].filter(Boolean).join(' · ');
-          const hon = typeof Honored !== 'undefined' && Honored.is(n);
-          return `<span class="person${t ? ' gifted' : ''}${w ? ' hurt' : ''}${hon ? ' honored' : ''}"${tip || hon ? ` title="${[hon && 'Homenageado: tem frases próprias', tip].filter(Boolean).join(' · ')}"` : ''}>${w ? '🤕 ' : ''}${hon ? '💬 ' : ''}${n}${t ? ` ${t.icon}` : ''}</span>`;
-        }).join('') + (away() ? `<p class="hint">${away()} estão fora, em expedições ou operações.</p>` : '') + Pets.chipsHtml()
+        const t = TRAITS[S.traits[n]], w = S.injured.some(i => i.n === n);
+        const tip = [t && `${t.nome}: ${t.desc}`, w && 'Ferido: não trabalha até um médico tratar'].filter(Boolean).join(' · ');
+        const hon = typeof Honored !== 'undefined' && Honored.is(n);
+        return `<span class="person${t ? ' gifted' : ''}${w ? ' hurt' : ''}${hon ? ' honored' : ''}"${tip || hon ? ` title="${[hon && 'Homenageado: tem frases próprias', tip].filter(Boolean).join(' · ')}"` : ''}>${w ? '🤕 ' : ''}${hon ? '💬 ' : ''}${n}${t ? ` ${t.icon}` : ''}</span>`;
+      }).join('') + (away() ? `<p class="hint">${away()} estão fora, em expedições ou operações.</p>` : '') + Pets.chipsHtml()
       : '<p class="hint">Ninguém no abrigo.</p>';
     const c = traitCounts();
     const parts = Object.keys(TRAITS).filter(k => c[k]).map(k => {
@@ -860,13 +890,11 @@ function renderPeople() {
     $('fallen-count').textContent = S.meta.fallen ? `(${S.meta.fallen})` : '';
     $('memorial').innerHTML = mem.length
       ? mem.slice(0, 30).map(m => `<li><b>${m.n}</b> ${m.c} <span>onda ${m.w} · cidade ${m.city}${m.world > 1 ? ` · mundo ${m.world}` : ''}</span>${m.q ? `<i class="mem-q">"${m.q}"</i>` : ''}</li>`).join('') +
-        (S.meta.fallen > 30 ? `<li class="more">e mais ${S.meta.fallen - 30} que não serão esquecidos.</li>` : '')
+      (S.meta.fallen > 30 ? `<li class="more">e mais ${S.meta.fallen - 30} que não serão esquecidos.</li>` : '')
       : '<li class="more">Ninguém caiu ainda.</li>';
   }
 }
 
-// rótulo de atalho padronizado: (R), (1), (Q)...
-const hk = k => `<span class="hk">(${k})</span>`;
 // troca o HTML só quando muda (os botões são redesenhados várias vezes por segundo)
 function setHtml(el, html) {
   if (el._html === html) return;
@@ -1037,13 +1065,13 @@ function showImport(slot = Slots.cur) {
 // Cada grupo vira uma classe kw-<grupo> (cores no CSS). Só mexe em texto: botões, campos e atalhos ficam de fora.
 const KEYWORDS = [
   ['danger', 'hordas?|zumbis?|Abominaç(?:ão|ões)|Saltador|Rolador|Matriarca|Colosso|Escavador|Inchado Colossal|Carcaça|Mãe-Cuspideira|Rei Uivador|Hospedeiro Gigante|Chefe Saqueador|invas(?:ão|ões)|morreu|morreram|mort[oa]s?|infectad[oa]s?|mordida|saqueadores|fome|Lua de Sangue|chefe'],
-  ['life',   'vidas?|sobreviventes?|remédios?|salv(?:ou|aram|am|ar)|Cura'],
-  ['gold',   'Esperança|Legado|cash|conquistas?'],
-  ['food',   'comida'],
-  ['scrap',  'sucata'],
-  ['ammo',   'munição|munições'],
-  ['sci',    'pesquisas?|amostras?|cientistas?'],
-  ['wall',   'muro'],
+  ['life', 'vidas?|sobreviventes?|remédios?|salv(?:ou|aram|am|ar)|Cura'],
+  ['gold', 'Esperança|Legado|cash|conquistas?'],
+  ['food', 'comida'],
+  ['scrap', 'sucata'],
+  ['ammo', 'munição|munições'],
+  ['sci', 'pesquisas?|amostras?|cientistas?'],
+  ['wall', 'muro'],
 ];
 const KW_RE = new RegExp('(?<!\\p{L})(?:' + KEYWORDS.map(([, w]) => `(${w})`).join('|') + ')(?!\\p{L})', 'giu');
 const KW_SKIP = 'button, kbd, input, textarea, select, output, .kw, script, style';

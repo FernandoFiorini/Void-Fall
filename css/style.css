@@ -157,7 +157,6 @@ b, strong { font-weight: 400; text-shadow: var(--px-bold); }
   border: 1px solid var(--border);
   border-radius: 8px;
   background: #000;
-  cursor: crosshair;
   touch-action: manipulation;
   user-select: none;
 }
@@ -760,7 +759,6 @@ button.speed.active { background: #12324a; border-color: #4aa3ff; color: #bfe0ff
   background: rgba(70, 56, 10, 0.94);
   font-weight: 400;
   z-index: 1; text-shadow: var(--px-bold); }
-.wslot.active .hk { color: #ffd070; }
 .wslot .wtag {
   position: absolute;
   left: 50%;
@@ -799,7 +797,6 @@ button.speed.active { background: #12324a; border-color: #4aa3ff; color: #bfe0ff
   pointer-events: none;
   opacity: 0;
 }
-.weapon-flash .hk { color: #ffd070; font-size: var(--fs-text); }
 .weapon-flash small { color: #e8d9a8; font-size: var(--fs-text); }
 .weapon-flash.show { animation: wflash-in 0.18s ease-out forwards; }
 .weapon-flash.show.out { animation: wflash-out 0.35s ease-in forwards; }
@@ -810,17 +807,12 @@ button.speed.active { background: #12324a; border-color: #4aa3ff; color: #bfe0ff
 button.nope { animation: nope 0.35s; }
 @keyframes nope { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
 
-/* rótulo de atalho padronizado: (R), (1), (Q) */
+/* rótulo de tecla, usado só na lista de Atalhos: (R), (1), (Q) */
 .hk { font-size: 1em; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; text-shadow: var(--px-bold); }
-button.primary .hk { color: inherit; opacity: 0.75; }
-.tab .hk { font-size: 1em; }
-.tab.active .hk { color: inherit; opacity: 0.8; }
-.event-opt .eo-label .hk { color: var(--accent); }
 table.keys .hk { color: var(--text); }
 
 @media (max-width: 700px) {
   .wslot .wname { display: none; }
-  .tab .hk { display: none; }
 }
 
 /* ---------- 1.04.001: palavras-chave em destaque ---------- */
@@ -1497,8 +1489,8 @@ body.m .box-anim.opened .box-lv { grid-column: 1 / -1; }
 .subpane.active { display: block; }
 .army-intro { margin: 0 0 8px; padding: 8px 10px; font-size: var(--fs-text); line-height: 1.5; color: var(--muted); border-left: 3px solid #c9a929; background: rgba(201, 169, 41, 0.07); border-radius: 0 6px 6px 0; }
 .army-intro b:first-child { color: #f3d36a; }
-.champ-howto { margin: 0 0 10px; }
-.champ-howto summary { cursor: var(--cur-hand); color: var(--text); }
+.champ-howto, .shop-howto { margin: 0 0 10px; }
+.champ-howto summary, .shop-howto summary { cursor: var(--cur-hand); color: var(--text); }
 .cls-head { margin: 14px 0 6px; font-size: var(--fs-text); color: #f3d36a; border-bottom: 1px solid var(--border); padding-bottom: 3px; }
 
 /* grade dos heróis de campo: um cartão por herói; clicar mostra os detalhes embaixo */
@@ -1677,6 +1669,16 @@ body.m .box-anim.opened .box-lv { grid-column: 1 / -1; }
 /* aviso de pausa: tempo restante (Pesadelo/Apocalipse) e a dica de que o grupo fica travado */
 .pause-badge .pb-sub { font-size: var(--fs-text); font-weight: 400; letter-spacing: 0; color: #cfc8b0; text-shadow: none; }
 .pause-badge.nope { animation: nope 0.35s; border-color: var(--warn); }
+/* pausado: a partida inteira para de responder e fica apagada; ficam vivos só o aviso de pausa (continuar), o rodapé
+   (Menu, Atalhos, salvar...) e, no topo, som e Configurações. As janelas (Configurações, Atalhos) ficam fora da .layout. */
+body.is-paused .layout, body.is-paused .hub-btns > *, body.is-paused .heli-pill, body.is-paused .season-pill { pointer-events: none; }
+body.is-paused .layout footer, body.is-paused #pause-badge { pointer-events: auto; }
+body.is-paused .side > .tabs, body.is-paused .panes, body.is-paused .quick, body.is-paused .strip, body.is-paused .hub-btns > *,
+body.is-paused .heli-pill, body.is-paused .season-pill { opacity: 0.45; filter: grayscale(0.6); transition: opacity 0.2s, filter 0.2s; }
+/* o que é só de olhar ou cosmético continua livre na pausa: Bestiário, Visual, Conquistas e Loja (só as skins) */
+body.is-paused .hub-btns > :is(#btn-codex, #btn-locker, #btn-ach, #btn-shop) { pointer-events: auto; opacity: 1; filter: none; }
+body.is-paused.hub-open .panes { pointer-events: auto; opacity: 1; filter: none; }
+body.is-paused.hub-open .panes [data-subpane="cash"] { pointer-events: none; opacity: 0.45; filter: grayscale(0.6); }
 
 /* corpo do líder (masculino / feminino) no seletor de skins */
 .skin-body { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; font-size: var(--fs-text); }
@@ -1858,10 +1860,12 @@ body.m .box-anim.opened .box-lv { grid-column: 1 / -1; }
 .good-text { color: var(--good, #8fd14f); }
 .cx-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 14px; align-items: start; }
 @media (max-width: 720px) { .cx-wrap { grid-template-columns: 1fr; } }
-.cx-list { max-height: 60vh; overflow-y: auto; padding-right: 4px; }
+.cx-list { max-height: 60vh; overflow-y: auto; overflow-x: hidden; padding-right: 4px; }   /* só rolagem vertical */
+.cx-tile { min-width: 0; }
+.cx-tile .cx-name { max-width: 100%; }
 .cx-list h4 { margin: 10px 0 6px; font-size: var(--fs-text); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
 .cx-list h4:first-child { margin-top: 0; }
-.cx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); gap: 6px; }
+.cx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }   /* 118px: cabe o nome mais longo (Arremessador) sem cortar a palavra */
 .cx-tile { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border-radius: 8px; cursor: var(--cur-hand);
   background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); color: var(--text); font-size: var(--fs-text); line-height: 1.2; }
 .cx-tile:hover { border-color: rgba(255, 255, 255, 0.25); }
@@ -1872,6 +1876,7 @@ body.m .box-anim.opened .box-lv { grid-column: 1 / -1; }
 .cx-k { color: var(--muted); font-size: var(--fs-text); min-height: 12px; }
 .cx-side { position: sticky; top: 0; padding: 10px 12px; border-radius: 10px; background: rgba(0, 0, 0, 0.2); border: 1px solid rgba(255, 255, 255, 0.08); }
 .cx-detail canvas { display: block; width: 120px; height: 120px; margin: 0 auto 4px; image-rendering: pixelated; }
+.cx-detail .cx-voice { display: block; margin: 0 auto 8px; }   /* ▶ Ouvir: a voz do inimigo (passo 8) */
 .cx-detail h3 { margin: 2px 0; text-align: center; color: var(--accent); }
 .cx-detail h4 { margin: 10px 0 4px; font-size: var(--fs-text); color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
 .cx-detail p { margin: 6px 0; font-size: var(--fs-text); line-height: 1.45; }
@@ -1960,7 +1965,7 @@ button.person.pet small { opacity: .6; font-size: var(--fs-text); }
 
 /* abas: a partir da 5ª, numa linha só com ícone e contador (o nome fica na dica do mouse) */
 .side > .tabs.compact { grid-template-columns: repeat(var(--tabs, 7), 1fr); }
-.side > .tabs.compact .tab-name, .side > .tabs.compact .hk { display: none; }
+.side > .tabs.compact .tab-name { display: none; }
 .side > .tabs.compact .tab { font-size: var(--fs-text); padding: 8px 0; }
 .side > .tabs.compact .tab.active { padding-bottom: 9px; }
 .side > .tabs.compact .tab .badge { font-size: var(--fs-text); }
@@ -2166,7 +2171,7 @@ body.m .strip .card { padding: 5px 8px; font-size: var(--fs-text); }
 body.m .side { flex-direction: row; border-radius: 8px; }
 body.m .side > .tabs { display: flex; flex-direction: column; gap: 3px; padding: 4px 3px; width: 46px; flex: none; border-bottom: 0; border-right: 1px solid var(--border); overflow-y: auto; }
 body.m .side > .tabs .tab { min-height: 40px; padding: 0; border-radius: 8px; border: 1px solid #2a312a; display: grid; place-items: center; font-size: var(--fs-text); }
-body.m .side > .tabs .tab .tab-name, body.m .side > .tabs .tab .hk { display: none; }
+body.m .side > .tabs .tab .tab-name { display: none; }
 body.m .side > .tabs .tab.active { margin: 0; padding: 0; box-shadow: inset 3px 0 0 var(--accent); }
 body.m .side > .tabs .tab.active::before { display: none; }
 body.m .side > .tabs .tab .badge { position: absolute; top: 1px; right: 1px; font-size: var(--fs-text); min-width: 14px; padding: 0 3px; line-height: 14px; }
@@ -2212,7 +2217,7 @@ body.m .side > .tabs .tab[hidden] { display: none; }
 body.m .side > .tabs { scrollbar-width: none; }
 body.m .side > .tabs::-webkit-scrollbar { display: none; }
 body.m.in-horde .weapon-bar { top: 50px; }
-body.m .wslot .wtag, body.m .wslot .hk { display: none; }
+body.m .wslot .wtag { display: none; }
 /* menu principal no celular deitado: logo e rádio à esquerda, opções à direita (todas cabem na altura) */
 body.m .main-menu { padding: 8px; padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); }
 body.m .main-menu.at-home { justify-content: center; }
@@ -2256,8 +2261,7 @@ body.m .row > button { flex: none; min-width: 0; min-height: 38px; padding: 6px 
 .m-x { display: none; }
 body.m .m-x:not([hidden]) { display: grid; place-items: center; position: sticky; top: 0; float: right; z-index: 5; width: 40px; height: 40px; margin: -6px -6px 0 8px; padding: 0;
   font-size: var(--fs-text); border-radius: 10px; background: #1e231e; border: 1px solid var(--border); color: var(--text); }
-/* botões de baixo no celular: sem os atalhos de teclado; 2x estreito */
-body.m .quick .hk { display: none; }
+/* botões de baixo no celular: 2x estreito */
 body.m .quick #btn-scavenge { flex: 2.2; }
 body.m .quick #btn-recruit { flex: 1.3; }
 body.m .quick #btn-repair { flex: 1.2; }
@@ -2379,12 +2383,22 @@ body.calm .res-plus { display: none; }
 .evac-box .evac-box-art { width: 72px; height: 60px; flex: none; animation: baIdle 1.6s ease-in-out infinite; filter: drop-shadow(0 0 8px #ffd84a88); }
 
 /* objetivos da primeira cidade, compactos na coluna da esquerda */
-.mini-goals { display: grid; gap: 6px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.mini-goals { display: grid; gap: 4px; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
 .mini-goals[hidden] { display: none; }
-.mini-goals .mg-head { font-weight: 400; color: var(--accent); text-shadow: var(--px-bold); }
-.mini-goals .mg-head small { display: block; font-weight: 400; color: var(--muted); font-size: var(--fs-text); text-shadow: none; }
-.mini-goals .mg { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: var(--fs-text); }
+.mini-goals .mg-head { font-weight: 400; color: var(--accent); text-shadow: var(--px-bold); cursor: help; }
+.mini-goals .mg { display: grid; grid-template-columns: 1fr auto; gap: 1px 8px; font-size: var(--fs-text); line-height: 1.3; }
 .mini-goals .mg .bar { grid-column: 1 / -1; margin: 0; }
+.bar.thin { height: 3px; }
+/* o cartão de baixo só com os avisos; sem aviso, uma linha calma */
+#surv-info .calm { color: var(--muted); }
+/* os objetivos nunca rolam; se houver avisos demais, só a área dos avisos rola */
+.strip .card.group-card { display: flex; flex-direction: column; overflow: hidden; }
+.group-card .mini-goals { flex: none; }
+.group-card #surv-info { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+/* aba Equipe: total do grupo no título e a linha dos ociosos com expedição e distribuição automática */
+.group-count { color: var(--muted); font-size: var(--fs-text); cursor: help; }
+.jobs-idle { flex-wrap: wrap; }
+.jobs-idle .ji-auto { flex-basis: 100%; text-align: right; }
 .mini-goals .mg.done { color: var(--good); }
 
 /* marcos do resgate no selo do helicóptero (primeira cidade) */
@@ -2424,6 +2438,10 @@ body.calm .res-plus { display: none; }
   /* C3: mão de luva de pixel sobre o que é clicável (assets/cursors/luva.png, ponta do dedo em 10,1); sem a imagem, a mãozinha do sistema */
   --cur-hand: url("../assets/cursors/luva.png") 10 1, pointer;
 }
+/* a luva vale em todo lugar no PC (nunca a seta, o texto ou o "proibido" do navegador); a única exceção é a mira
+   desenhada pelo jogo sobre o cenário durante a horda (.aiming, scene.js) */
+body:not(.m), body:not(.m) *, body:not(.m) *::before, body:not(.m) *::after { cursor: var(--cur-hand) !important; }
+body:not(.m) .stage canvas.aiming { cursor: none !important; }
 /* painéis e janelas: só a moldura, sem a borda de 1px */
 .card, .side, .modal-box {
   border: 0; border-radius: 0; clip-path: var(--px-clip); box-shadow: var(--px-bevel);
@@ -2477,6 +2495,14 @@ button.small { padding: 4px 9px; }
 
 /* abas: pastilhas com moldura; a escolhida fica com a luz verde (no lugar da faixa que cresce) */
 .tab { border: 0; border-radius: 0; clip-path: var(--px-clip); background: var(--px-panel); box-shadow: var(--px-bevel); }
+/* abas do PC: a aba não passa da barra. Cada coluna tem a largura do conteúdo (Construir é o mais longo) e, se
+   mesmo assim faltar espaço, o nome ganha "…"; ícone e contador ficam inteiros, ao lado do nome, como antes */
+body:not(.m) .side > .tabs:not(.compact) { grid-template-columns: repeat(var(--tabs, 4), minmax(0, auto)); }
+body:not(.m) .side > .tabs.compact { grid-template-columns: repeat(var(--tabs, 7), minmax(0, 1fr)); }
+body:not(.m) .side > .tabs .tab { display: flex; align-items: center; justify-content: center; min-width: 0; }
+body:not(.m) .side > .tabs .tab[hidden] { display: none; }
+body:not(.m) .side > .tabs .tab-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; margin-left: 0.3em; }
+body:not(.m) .side > .tabs .tab-ico, body:not(.m) .side > .tabs .tab .badge { flex: none; }
 .tab::before { display: none; }
 .tab:hover:not(:disabled):not(.active) { background: #2a3228; border-color: transparent; }
 .tab.active { background: #2e3a2a; color: var(--px-logo); box-shadow: inset 3px 3px 0 var(--px-main-light), inset -3px 0 0 var(--px-shadow); }
@@ -2547,3 +2573,55 @@ button.small { padding: 4px 9px; }
 /* celular: as opções do menu ocupam a coluna da direita */
 body.m .mm-go { width: 100%; font-size: var(--fs-text); padding: 6px 12px 6px 26px; }
 .mm-season { font-family: var(--font-text); font-size: var(--fs-text); letter-spacing: 0; }
+
+/* ---------- barra de cima numa linha só no PC (também com evento) ----------
+   botões do topo só com ícone (o nome aparece ao passar o mouse); selo do helicóptero curto; logo em 16px;
+   o selo do evento saiu: as fichas do evento ficam no botão da Loja */
+body:not(.m) .hub-btn span { display: none; }
+body:not(.m) .hub-btn { padding: 5px 9px; }
+body:not(.m) .heli-pill .hp-name, body:not(.m) .heli-pill .hp-st, body:not(.m) .heli-pill .hp-gl { display: none; }
+body:not(.m) .heli-pill .hp-short { display: inline; }
+/* selo do evento no PC: só o ícone, em destaque, e clicável (abre a aba Evento da Loja) */
+body:not(.m) .season-pill { padding: 3px 8px; cursor: var(--cur-hand); }
+body:not(.m) .season-pill:hover { filter: brightness(1.2); }
+body:not(.m) header h1 { font-size: var(--fs-title); text-shadow: 1px 1px 0 var(--px-logo-shadow); }
+.badge.ev { background: #3a2210; color: #ffd08a; }
+.badge.ev.gain { animation: pillGain 0.5s var(--ease-spring); }
+/* cada recurso só com a largura do conteúdo; menos espaço entre os itens da barra */
+body:not(.m) .res { min-width: 0; }
+body:not(.m) header { gap: 7px; }
+body:not(.m) .resources { gap: 6px; }
+body:not(.m) .audio-ctl { gap: 4px; }
+
+/* ---------- 2.06.050: passo 7, botões (escolhas no artefato de possibilidades) ----------
+   1C: desativado chapado e listrado, texto legível (antes: 40% transparente, o preço sumia) */
+button:not(:is(.tab, .subtab, .hub-tab, .link, .mm-go, .mm-cont, .lk-opt, .lk-o, .lk-sw, .diff-card, .cx-tile, .cx-mem, .cx-g,
+  .sk-node, .sk-mini, .skin-card, .mod-card, .cg-card, .frag-opt, .event-opt, .pet, .person, .pause-badge, .heli-pill,
+  .bf-box, .bf-ready, .wslot, .wsk-wep, .wsk-rf, .wsk-cat, .lw-skin, .deploy, .st-skip, .dbg-switch, .sh-sup, .sh-pts)):disabled {
+  opacity: 1; filter: none; color: #a3ae9c; text-shadow: none;
+  background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(255, 255, 255, 0.035) 6px 12px), #1b2019;
+  box-shadow: inset 0 0 0 2px #2f382c;
+}
+/* 3B: − número + numa peça só, botões de 32px */
+.stepper { display: flex; align-items: stretch; flex: none; background: #141812; box-shadow: inset 0 0 0 2px #2f382c; clip-path: var(--px-clip); }
+.stepper button { width: 32px; height: 32px; padding: 0; font-size: 20px; line-height: 1; display: grid; place-items: center; }
+.stepper .count { min-width: 34px; align-self: center; text-align: center; font-family: var(--font-num); font-size: var(--fs-num-big); line-height: 1; text-shadow: none; }
+body.m .stepper button { width: 30px; height: 30px; }
+body.m .stepper .count { min-width: 26px; font-size: var(--fs-num); }
+/* 5A: selos (nomes do grupo, Equipada, funções da arma, prévia) em pixel, com relevo fino de 2px para não parecer botão */
+.person, .lw-tag, .lw-role, .chip, .row[data-demo] .title::after {
+  --cl: #46523f; border: 0; border-radius: 0;
+  clip-path: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  box-shadow: inset 2px 2px 0 var(--cl), inset -2px -2px 0 #141812;
+}
+.person { background: #2a3028; padding: 3px 9px; }
+.person.gifted { --cl: #8a7424; }
+.person.hurt { --cl: #8a3a32; }
+.person.honored { --cl: #c9a929; }
+.person.pet { --cl: #8a6a3a; }
+.lw-tag { --cl: #8a7424; background: #2e2810; padding: 1px 7px; }
+.lw-role { --cl: #4d7a2a; background: #1f2a1a; padding: 2px 8px; }
+.chip { --cl: #4d7a2a; background: #1f2a1a; }
+.row[data-demo] .title::after { --cl: #4d7a2a; background: #1f2a1a; padding: 2px 7px; }
+/* 6A: botão selecionado pelo teclado (Tab): moldura amarela por dentro (o contorno do navegador é cortado pelo recorte de pixel) */
+button:focus-visible { outline: none; box-shadow: inset 3px 3px 0 var(--bl, #56644e), inset -3px -3px 0 var(--bs, #1c221a), inset 0 0 0 5px #ffd45a !important; }

@@ -1,6 +1,6 @@
 'use strict';
 
-const VERSION = '2.06.039';
+const VERSION = '2.06.056';
 const SAVE_KEY = 'ultimoAbrigo.v1';   // save único das versões até a 1.06 (migrado para o espaço 1)
 const SLOT_COUNT = 3;                 // espaços de salvamento
 const REPO_URL = 'https://github.com/FernandoFiorini/Void-Fall';
@@ -34,7 +34,7 @@ const HOPE_EXP = 1.5, HOPE_SURV = 0.02, HOPE_SURV_MAX = 0.5, HOPE_BOSS = 0.05, H
 const SEASONS = {
   halloween: {
     nome: 'Noite das Bruxas', icon: '🎃', de: [10, 20], ate: [11, 3], coin: { icon: '🍬', nome: 'Doces' },
-    shop: { icon: '🎃', nome: 'Barraca', full: 'Barraca de Doces' }, costumePl: 'Zumbis Fantasiados',
+    shop: { icon: '🎃', nome: 'Evento', full: 'Barraca de Doces' }, costumePl: 'Zumbis Fantasiados',
     titulo: 'Sobrevivente da Noite das Bruxas', prefs: { title: 'hwTitle', frame: 'hwFrame' },
     box: { kind: 'abobora', nome: '🎃 Caixa de Abóbora', icon: '🎃' },   // caixa do evento (os chefes soltam; única fonte dos heróis do evento)
     costume: 'fantasiado', costumeRate: 0.05, night: 'bruxas', nightRate: 0.35, nightWave: 8, nightChance: 0.3, drop: { costume: 1, boss: 10 },
@@ -53,7 +53,7 @@ const SEASONS = {
   // (off: true deixaria o evento só no debug, sem ligar pela data: use enquanto um evento novo estiver em construção)
   natal: {
     nome: 'Natal', icon: '🎄', de: [12, 1], ate: [1, 6], coin: { icon: '🍪', nome: 'Biscoitos' },
-    shop: { icon: '🎄', nome: 'Oficina', full: 'Oficina do Noel' }, costumePl: 'Zumbis Natalinos',
+    shop: { icon: '🎄', nome: 'Evento', full: 'Oficina do Noel' }, costumePl: 'Zumbis Natalinos',
     costume: 'natalino', costumeRate: 0.05, night: 'feliz', nightRate: 0.35, nightWave: 8, nightChance: 0.3, drop: { costume: 1, boss: 10 },
     titulo: 'Sobrevivente do Natal', prefs: { title: 'xmTitle', frame: 'xmFrame' },
     guardian: { title: 'Guardião do Natal', skin: 'xm_guardiao' },   // todas as conquistas do evento
@@ -718,7 +718,7 @@ const LWEAPONS = {
   // pierceAll: atravessa a fila inteira · knock: empurra os atingidos para trás · burst: balas por clique (rajada)
   // heat: sem pente; cada tiro esquenta isso (1 = trava) · cool: quanto esfria por segundo · lock: segundos travada
   pistola: {
-    nome: 'Pistola', icon: '🔫', type: 'bullet', dmg: 0.35, cd: 0.3, mag: 5, reload: 1.5, use: 0, range: 120, spread: 0, wave: 1, maxLvl: 3, grow: 0.12,
+    nome: 'Pistola', icon: '🪀', type: 'bullet', dmg: 0.35, cd: 0.3, mag: 5, reload: 1.5, use: 0, range: 120, spread: 0, wave: 1, maxLvl: 3, grow: 0.12,
     roles: ['res'], cost: { sucata: 60 }, desc: 'Fraca, mas nunca gasta munição do abrigo: a reserva para quando a munição acaba. Sobe só até o nível 3.'
   },
   revolver: {
@@ -726,31 +726,31 @@ const LWEAPONS = {
     roles: ['one', 'head'], cost: { sucata: 100 }, desc: 'Seis tiros pesados. Tiro na cabeça vale ×2,5 o dano. Gasta só 1 🔫 por tambor.'
   },
   espingarda: {
-    nome: 'Espingarda', icon: '💥', type: 'bullet', dmg: 0.3, cd: 0.75, mag: 2, reload: 1.8, use: 2, range: 90, pellets: 7, spread: 16, magnet: 9, falloff: true, falloffMin: 0.4, wave: 4,
+    nome: 'Espingarda', icon: '🦆', type: 'bullet', dmg: 0.3, cd: 0.75, mag: 2, reload: 1.8, use: 2, range: 90, pellets: 7, spread: 16, magnet: 9, falloff: true, falloffMin: 0.4, wave: 4,
     roles: ['group', 'wall'], cost: { sucata: 150 }, desc: 'Sete chumbos num leque bem aberto, de cano duplo: cada chumbo pega o zumbi mais perto de onde cai. A arma dos grupos colados no muro; de longe, perde força.'
   },
   pregadeira: {
-    nome: 'Pregadeira', icon: '📌', type: 'bullet', dmg: 0.28, cd: 0.2, mag: 12, reload: 2, use: 0.5, ammoRes: 'sucata', range: 110, spread: 2.5, magnet: 3, slow: 3, wave: 5,
+    nome: 'Pregadeira', icon: '🪛', type: 'bullet', dmg: 0.28, cd: 0.2, mag: 12, reload: 2, use: 0.5, ammoRes: 'sucata', range: 110, spread: 2.5, magnet: 3, slow: 3, wave: 5,
     roles: ['ctrl', 'group'], cost: { sucata: 180 }, desc: 'Dispara pregos usando sucata, não munição. Cada prego deixa o zumbi 35% mais lento por 3 s.'
   },
   rifle: {
-    nome: 'Rifle de caça', icon: '🎯', type: 'bullet', dmg: 1.35, cd: 1.95, mag: 5, reload: 2.9, use: 3, range: 196, rangeGrow: 0.03, pierce: 1, spread: 0, wave: 6,
+    nome: 'Rifle de caça', icon: '🫎', type: 'bullet', dmg: 1.35, cd: 1.95, mag: 5, reload: 2.9, use: 3, range: 196, rangeGrow: 0.03, pierce: 1, spread: 0, wave: 6,
     roles: ['one'], cost: { sucata: 250, municao: 40 }, desc: 'Tiro pesado de meio-campo que atravessa o zumbi da frente e pega o de trás.'
   },
   besta: {
-    nome: 'Besta', icon: '🏹', type: 'bullet', dmg: 1.9, cd: 0.4, mag: 1, reload: 1.5, use: 0, range: 200, spread: 0, armorPierce: true, wave: 8,
+    nome: 'Besta', icon: '🪃', type: 'bullet', dmg: 1.9, cd: 0.4, mag: 1, reload: 1.5, use: 0, range: 200, spread: 0, armorPierce: true, wave: 8,
     roles: ['armor', 'one'], cost: { sucata: 300, municao: 20 }, desc: 'Um virote por vez, que fura armadura e escudo: blindados e escudeiros sentem o tiro inteiro. Não gasta munição (os virotes são recolhidos).'
   },
   smg: {
-    nome: 'Submetralhadora', icon: '🔥', type: 'bullet', dmg: 0.27, cd: 0.09, mag: 30, reload: 2, use: 0.35, range: 120, spread: 3.5, magnet: 4, auto: true, wave: 9,
+    nome: 'Submetralhadora', icon: '🪇', type: 'bullet', dmg: 0.27, cd: 0.09, mag: 30, reload: 2, use: 0.35, range: 120, spread: 3.5, magnet: 4, auto: true, wave: 9,
     roles: ['group'], cost: { sucata: 400, municao: 80 }, desc: 'Segure para despejar balas: a que mais derruba zumbis por segundo enquanto o pente dura. Pouco dano por bala.'
   },
   arpao: {
-    nome: 'Arpão', icon: '🪝', type: 'bullet', dmg: 1.4, cd: 0.5, mag: 1, reload: 2.6, use: 2, range: 180, spread: 0, pin: 2, magnet: 4, wave: 11,
+    nome: 'Arpão', icon: '🎣', type: 'bullet', dmg: 1.4, cd: 0.5, mag: 1, reload: 2.6, use: 2, range: 180, spread: 0, pin: 2, magnet: 4, wave: 11,
     roles: ['ctrl', 'boss'], cost: { sucata: 600, municao: 60 }, desc: 'Crava um arpão e prende o zumbi no lugar por 2 s (chefes: 1,2 s). Interrompe o salto e a rolagem dos chefes e o pulo do Saltador menor.'
   },
   granadas: {
-    nome: 'Lança-granadas', icon: '💣', type: 'grenade', dmg: 1, cd: 1, mag: 2, reload: 4, use: 0, special: 'grenade', range: 200, radius: 22, wave: 12,
+    nome: 'Lança-granadas', icon: '🍍', type: 'grenade', dmg: 1, cd: 1, mag: 2, reload: 4, use: 0, special: 'grenade', range: 200, radius: 22, wave: 12,
     roles: ['group', 'armor'], cost: { sucata: 700, municao: 120 }, desc: 'Explode onde você mirar e fere todos em volta. Só 2 granadas por carga, recarga lenta e granadas raras.'
   },
   escopeta: {
@@ -758,11 +758,11 @@ const LWEAPONS = {
     roles: ['group', 'wall'], cost: { sucata: 900, municao: 150 }, desc: 'A espingarda grande: tambor de 8 tiros e leque de 8 chumbos que pegam grupos e empurram os atingidos para trás.'
   },
   chamas: {
-    nome: 'Lança-chamas', icon: '🌋', type: 'flame', dmg: 1, cd: 0.12, mag: 40, reload: 3, use: 0, special: 'fuel', range: 50, radius: 16, burn: 3, auto: true, wave: 16,
+    nome: 'Lança-chamas', icon: '🌶️', type: 'flame', dmg: 1, cd: 0.12, mag: 40, reload: 3, use: 0, special: 'fuel', range: 50, radius: 16, burn: 3, auto: true, wave: 16,
     roles: ['wall', 'group'], cost: { sucata: 1200, municao: 200 }, desc: 'Segure para incendiar uma área perto do muro. Cada tanque de combustível enche o lança-chamas, e combustível é raro.'
   },
   fuzil: {
-    nome: 'Fuzil de assalto', icon: '🎖️', type: 'bullet', dmg: 0.62, cd: 0.5, mag: 30, reload: 2.4, use: 0.4, range: 190, spread: 2, magnet: 3, burst: 3, wave: 18,
+    nome: 'Fuzil de assalto', icon: '🪓', type: 'bullet', dmg: 0.62, cd: 0.5, mag: 30, reload: 2.4, use: 0.4, range: 190, spread: 2, magnet: 3, burst: 3, wave: 18,
     roles: ['one', 'group'], cost: { sucata: 1500, municao: 250 }, desc: 'Cada clique dispara uma rajada de 3 balas. Bom alcance e bom volume.'
   },
   metralhadora: {
@@ -770,12 +770,12 @@ const LWEAPONS = {
     roles: ['group'], cost: { sucata: 2500, municao: 400 }, desc: 'Não tem pente: esquenta enquanto atira e esfria quando para. Passou do limite (cerca de 22 tiros seguidos), trava por 5 s; esfria em uns 4 s. Gasta 🔫 a cada tiro.'
   },
   rifle50: {
-    nome: 'Rifle .50', icon: '🔭', type: 'bullet', dmg: 2.5, cd: 1.2, mag: 3, reload: 4.5, use: 8, range: 300, spread: 0, pierceAll: true, armorPierce: true, wave: 22,
+    nome: 'Rifle .50', icon: '🦏', type: 'bullet', dmg: 2.5, cd: 1.2, mag: 3, reload: 4.5, use: 8, range: 300, spread: 0, pierceAll: true, armorPierce: true, wave: 22,
     roles: ['one', 'armor'], cost: { sucata: 3500, municao: 500 }, desc: 'Um tiro que atravessa a fila (até 5 zumbis, perdendo um pouco de força em cada um), blindados e escudos inclusive, e alcança o campo todo. Recarga lenta e munição cara.'
   },
   // special: não usa a munição do abrigo, e sim munição especial (raríssima: veja SPECIAL_AMMO)
   bazuca: {
-    nome: 'Bazuca', icon: '🚀', type: 'rocket', dmg: 0, cd: 1, mag: 1, reload: 8, use: 0, special: 'rocket', range: 230, radius: 36, wave: 25, bosses: 5,
+    nome: 'Bazuca', icon: '🎇', type: 'rocket', dmg: 0, cd: 1, mag: 1, reload: 8, use: 0, special: 'rocket', range: 230, radius: 36, wave: 25, bosses: 5,
     roles: ['boss', 'group'],
     cost: { sucata: 5000, municao: 600, remedio: 10 }, desc: 'Um único foguete e recarga muito lenta. Mata qualquer zumbi comum da área e tira 40% da vida de um chefe (até de um blindado). Guarde para os chefes.'
   },

@@ -166,7 +166,7 @@ function showLocker(tab = 'armas', focus = null) {
         ${inGame && O ? `<button class="tab${tab === 'sobrev' ? ' active' : ''}" data-ltab="sobrev">👥 Grupo</button><button class="tab${tab === 'herois' ? ' active' : ''}" data-ltab="herois">⭐ Heróis</button>` : ''}
       </div>
       ${inGame ? `<div class="lk-pane" data-lpane="armas"${tab === 'armas' ? '' : ' hidden'}>
-        <p class="hint">Clique numa skin para usar. As 🔒 bloqueadas ainda não são suas: o clique leva à loja, na aba da arma. Atalho: <b class="hk">(K)</b>.</p>
+        <p class="hint">Clique numa skin para usar. As 🔒 bloqueadas ainda não são suas: o clique leva à loja, na aba da arma.</p>
         <div id="lk-weapons">${weaponsHtml()}</div></div>` : ''}
       <div class="lk-pane" data-lpane="lider"${tab === 'lider' ? '' : ' hidden'}>
         ${inGame ? `<h3 class="look-h">Seu personagem <small>(neste save)</small></h3><div id="look-root">${lookEditorHtml(S.meta.look || (S.meta.look = Profile.lastLook()))}</div>

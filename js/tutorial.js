@@ -26,21 +26,22 @@ const Tutorial = (() => {
     { id: 'airdrop', icon: '🪂', title: 'Airdrop!', when: () => S.horde.active && S.horde.drop && S.horde.drop.st === 'ground' && !S.horde.drop.r,
       text: '🪂 <b>Clique na caixa</b> para buscar. Dê cobertura: os zumbis vão atrás de quem for.' },
     { id: 'armas', icon: '🔫', title: 'Armas do líder', tab: 'armas', when: () => !S.horde.active && Unlocks.tab('armas'),
-      text: '🔫 Compre armas que ficam para sempre. Leve até 3 por noite: <b>(Q) (W) (E)</b>.' },
+      text: '🔫 Compre armas que ficam para sempre. Leve até 3 por noite e troque entre elas durante a horda.' },
     { id: 'vasculhar', icon: '🔍', title: 'Mãos à obra', when: () => seen('equipe'),
-      text: 'Use <b>Vasculhar</b> para juntar comida e sucata. Atalho: <b>(V)</b>.' },
+      text: 'Use <b>Vasculhar</b> para juntar comida e sucata.' },
     { id: 'construir', icon: '🏗️', title: 'Construa', tab: 'construir', when: () => S.res.sucata >= 25,
       text: 'Construa para crescer: ⛺ mais gente, 🧱 muro mais forte, 🥬 🛠️ mais produção.' },
+    // aviso único, logo no começo: os atalhos não aparecem na tela, só nesta lista (só no PC; o celular não tem teclado)
+    { id: 'atalhos', icon: '⌨️', title: 'Atalhos de teclado', when: () => seen('construir') && !S.horde.active && !Mobile.on(),
+      text: 'Quase tudo no jogo tem atalho de teclado. Veja a lista em <b>Atalhos</b>, no rodapé, ou aperte <b>(H)</b>.' },
     { id: 'comida', icon: '🥫', title: 'Comida no vermelho', tab: 'equipe', when: () => rates().comida < 0 && S.res.comida < 40,
       text: 'O grupo come mais do que produz. Coloque mais forrageiros 🌾 antes que a comida acabe.' },
     { id: 'muro', icon: '🧱', title: 'Muro danificado', when: () => !S.horde.active && S.wallHp < maxWall() * 0.6,
-      text: 'Use <b>Reparar muro</b> para consertar (custa sucata). Atalho: <b>(C)</b>.' },
+      text: 'Use <b>Reparar muro</b> para consertar (custa sucata).' },
     { id: 'expedicoes', icon: '🎒', title: 'Expedições', tab: 'cidade', when: () => !S.horde.active && Unlocks.tab('cidade') && !hasMod('semexp'),
       text: 'Na aba <b>Cidade</b>, mande ociosos buscar suprimentos. Cada um corre o risco de não voltar.' },
-    { id: 'atalhos', icon: '⌨️', title: 'Atalhos de teclado', when: () => S.best >= 3,
-      text: '⌨️ Aperte <b>(H)</b> para ver todos os atalhos.' },
     { id: 'backup', icon: '💾', title: 'Guarde seu progresso', when: () => S.best >= 5,
-      text: 'O jogo salva sozinho. Use <b>Exportar</b>, no rodapé, para levar o save a outro aparelho.' },
+      text: 'O jogo salva sozinho. Use <b>Exportar</b>, em Configurações › Dados, para levar o save a outro aparelho.' },
     { id: 'evacuar', icon: '🚁', title: 'Evacuação liberada', tab: 'evacuacao', when: () => S.best >= EVAC_WAVE,
       text: 'Agora você pode evacuar: recomece numa cidade nova, mas leve ✨ <b>Esperança</b>, que dá bônus para sempre.' },
   ];
@@ -146,55 +147,44 @@ const SHORTCUTS = [
 function showShortcuts() {
   openDialog({
     title: '⌨️ Atalhos de teclado',
-    // mesmo formato dos botões: (R), (1), (Q)...
+    // teclas no formato (R), (1), (Q)...
     body: `<table class="keys">${SHORTCUTS.map(([k, d]) => `<tr><td>${k.split(' ').map(x => ['ou', 'e', '–'].includes(x) ? x : `<b class="hk">(${x})</b>`).join(' ')}</td><td>${d}</td></tr>`).join('')}</table>`,
     cancel: 'Fechar',
   });
 }
 
 // ---------- pausa ----------
-// A pausa é só para interromper a partida por um instante: pausado, não dá para mexer nos sobreviventes
-// (funções, recrutar, expedições, ataques a distritos). Nas dificuldades mais altas ela tem limite e espera.
-const PAUSE_RULES = { pesadelo: { max: 30, cd: 120 }, apocalipse: { max: 30, cd: 120 } };   // segundos (tempo real)
-const PAUSE_LOCKED = ['jobAdd', 'jobSub', 'recruit', 'expGo', 'opGo'];
-let pauseEnd = 0, pauseReady = 0;
-const pauseRule = () => (typeof S !== 'undefined' && S ? PAUSE_RULES[S.diff] : null);
-const clockS = s => `${Math.floor(s / 60)}:${String(Math.ceil(s % 60) === 60 ? 0 : Math.ceil(s % 60)).padStart(2, '0')}`;
+// A pausa é para sair da frente do jogo, não para planejar com o tempo parado: sem limite de tempo, em todas as
+// dificuldades, e pausado nada que mude a partida responde (body.is-paused no CSS desliga os cliques). Continuam
+// livres o que é só de olhar ou cosmético: Bestiário, Visual (skins), Conquistas, a parte de skins da Loja,
+// Configurações, Menu e Atalhos. No teclado: continuar, Atalhos, som, Esc, Bestiário (B), Visual (K),
+// Conquistas (9) e Loja (0).
+const PAUSE_KEYS = [' ', 'h', '?', 'm', 'escape', 'b', 'k', '9', '0'];
+// ações que não mudam a partida: resgatar conquistas e comprar, equipar e testar skins (armas e roupas)
+const PAUSE_FREE = ['claim', 'claimAll', 'wskBuy', 'wskEquip', 'wskTest', 'wskTab', 'wskRar', 'wskCat', 'oskBuy', 'oskEquip', 'lwSkin'];
 
 // quiet: sem mensagem no registro (pausa automática das Configurações)
 function togglePause(force, quiet) {
-  const want = force ?? !paused, rule = pauseRule(), now = Date.now();
+  const want = force ?? !paused;
   if (want === paused) return;
-  if (want && rule && now < pauseReady) {
-    if (!quiet) addLog(`⏸ A pausa volta em ${clockS((pauseReady - now) / 1000)} (no ${DIFFS[S.diff].nome}, a pausa tem limite).`, 'warn');
-    render();
-    return;
-  }
   paused = want;
-  if (rule) {
-    if (paused) pauseEnd = now + rule.max * 1000;
-    else { pauseReady = now + rule.cd * 1000; pauseEnd = 0; }
-  }
-  if (!quiet) addLog(paused ? `⏸ Jogo pausado.${rule ? ` Volta sozinho em ${rule.max}s.` : ''}` : '▶ Jogo retomado.');
+  document.body.classList.toggle('is-paused', paused);
+  if (!quiet) addLog(paused ? '⏸ Jogo pausado.' : '▶ Jogo retomado.');
   render();
 }
 
-// chamado no render: fim do tempo de pausa e texto do aviso
+// chamado no render: texto do aviso de pausa
 function pauseTick() {
-  const rule = pauseRule(), badge = $('pause-badge');
-  if (paused && rule && pauseEnd && Date.now() >= pauseEnd) { togglePause(false); return; }
-  if (!badge || !paused) return;
-  const txt = `⏸ PAUSADO${rule && pauseEnd ? ` ${clockS(Math.max(0, (pauseEnd - Date.now()) / 1000))}` : ''}`;
-  const head = badge.querySelector('.pb-head');
-  if (head) { if (head.textContent !== txt) head.textContent = txt; }
-  else badge.innerHTML = `<span class="pb-head">${txt}</span><small class="pb-sub">Pausado não dá para mexer nos sobreviventes</small>`;
+  const badge = $('pause-badge');
+  if (!badge || !paused || badge.querySelector('.pb-head')) return;
+  badge.innerHTML = '<span class="pb-head">⏸ PAUSADO</span><small class="pb-sub">Tudo parado. Clique para continuar.</small>';
 }
 
-// pausado: as ações que mexem nos sobreviventes não funcionam (o aviso de pausa treme)
+// pausado: nenhuma ação da partida funciona, mesmo por algum caminho que escape do CSS (o aviso de pausa treme)
 function lockWhilePaused() {
-  for (const n of PAUSE_LOCKED) {
+  for (const n of Object.keys(actions)) {
     const f = actions[n];
-    if (!f || f.locked) continue;
+    if (typeof f !== 'function' || f.locked || PAUSE_FREE.includes(n)) continue;
     actions[n] = Object.assign((...a) => {
       if (!paused) return f(...a);
       const b = $('pause-badge');
@@ -212,7 +202,13 @@ function setupKeys() {
 
     if (e.key === 'Escape') { if (dialogEsc()) e.preventDefault(); return; }
     const k = e.key.toLowerCase();
-    // nas janelas, os números escolhem as opções marcadas com (1), (2)...
+    // pausado: só continuar, Atalhos e som (o resto do jogo não responde)
+    if (paused && !modalOpen && !PAUSE_KEYS.includes(k)) {
+      const b = $('pause-badge');
+      if (b && !e.repeat) { b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); }
+      return;
+    }
+    // nas janelas, os números escolhem as opções na ordem (1 = a primeira)
     if (modalOpen && /^[0-9]$/.test(k)) {
       const b = document.querySelector(`#dialog:not(.hidden) [data-hotkey="${k}"]`);
       if (b && !b.disabled) { b.click(); e.preventDefault(); }

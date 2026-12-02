@@ -1611,10 +1611,10 @@ const Scene = (() => {
         texts.push({ x: CHAMP_POS.x, y: CHAMP_POS.y - 28, t: `nível ${d.lvl}!`, c: '#ffe066', life: 1.6 });
         break;
       case 'champActReady':
-        texts.push({ x: CHAMP_POS.x + 20, y: CHAMP_POS.y - 30, t: 'ATIVA PRONTA (A)', c: '#9fd0ff', life: 1.4 });
+        texts.push({ x: CHAMP_POS.x + 20, y: CHAMP_POS.y - 30, t: 'ATIVA PRONTA', c: '#9fd0ff', life: 1.4 });
         break;
       case 'champReady':
-        texts.push({ x: CHAMP_POS.x + 20, y: CHAMP_POS.y - 30, t: 'SUPREMA PRONTA (S)', c: '#ffe066', life: 1.8 });
+        texts.push({ x: CHAMP_POS.x + 20, y: CHAMP_POS.y - 30, t: 'SUPREMA PRONTA', c: '#ffe066', life: 1.8 });
         break;
       case 'district':
         banner = { t: '🏴 DISTRITO LIBERTADO', sub: Endgame.DISTRICTS[d.k].nome + ': ' + Endgame.DISTRICTS[d.k].bonus, c: '#6fe39a', life: 3.5, max: 3.5 };
@@ -2912,16 +2912,18 @@ const Scene = (() => {
   }
 
   // retrato de um inimigo para o Bestiário (sil: só a silhueta, para quem você ainda não abateu)
-  function zportrait(c, type, sil) {
-    const oc = ctx, on = night, ot = time;
-    ctx = c.getContext('2d'); night = 0; time = 0.4;
+  // t: momento da animação (sem t, o retrato parado de sempre); variando t, o zumbi anda no lugar
+  // (ou ataca, com state 'attack'), na velocidade dele
+  function zportrait(c, type, sil, t, state = 'walk') {
+    const oc = ctx, on = night, ot = time, anim = t != null;
+    ctx = c.getContext('2d'); night = 0; time = anim ? t : 0.4;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, c.width, c.height);
     ctx.imageSmoothingEnabled = false;
     const Z = ZTYPES[type], s = Z.scale || 1;
     const k = Math.min(c.height / (23 * s + 3), c.width / ((Z.wide || 16) * s + 3));   // wide: chefes largos (Trenó Fantasma)
     ctx.setTransform(k, 0, 0, k, 0, 0);
-    const z = { id: 4242 + type.length * 31, type, x: c.width / k / 2 - (Z.wideDx || 0) * s, y: c.height / k - 2, state: 'walk', speed: 0, hp: 1, maxHp: 1, t: 0, portrait: true };
+    const z = { id: 4242 + type.length * 31, type, x: c.width / k / 2 - (Z.wideDx || 0) * s, y: c.height / k - 2, state: anim ? state : 'walk', speed: anim ? (Z.speed || 13) : 0, hp: 1, maxHp: 1, t: anim ? t : 0, portrait: true };
     try { drawZombie(z); } catch (e) { /* algum chefe depende do estado da horda */ }
     lookCache.delete(z.id);
     if (sil) {
@@ -3567,7 +3569,7 @@ const Scene = (() => {
     ctx.textAlign = 'right'; ctx.font = 'bold 8px sans-serif';
     // dica de tiro só nas 2 primeiras ondas do jogador (melhor onda de todas as cidades, não volta ao evacuar)
     if (Hd.active && ((S.meta.stats && S.meta.stats.bestWave) || 0) < 2) {
-      ctx.fillStyle = '#ffd070'; ctx.fillText(Mobile.on() ? '🎯 Toque nos zumbis para atirar · armas na coluna ao lado' : '🎯 Mire e clique para atirar · (Q) (W) (E) trocam de arma', W - 6, 14);
+      ctx.fillStyle = '#ffd070'; ctx.fillText(Mobile.on() ? '🎯 Toque nos zumbis para atirar · armas na coluna ao lado' : '🎯 Mire e clique para atirar · clique numa arma para trocar', W - 6, 14);
     }
   }
 
@@ -3728,7 +3730,8 @@ const Scene = (() => {
     dtAlive = dt > 0;
     time += dt;
     dayHintT = Math.max(0, dayHintT - dt);
-    if (cv) cv.classList.toggle('aiming', S.horde.active && ptr.in);
+    // a mira desenhada só vale na horda, sobre o cenário e sem pausa; no resto, a luva (CSS)
+    if (cv) cv.classList.toggle('aiming', S.horde.active && ptr.in && !paused);
     if (ptr.down && S.horde.active && dt > 0 && Weapons.isAuto()) Weapons.fire(ptr.x, ptr.y);
     // zumbis em chamas soltam fogo
     if (S.horde.zs) for (const z of S.horde.zs) if (z.burn > 0 && Math.random() < dt * 14)

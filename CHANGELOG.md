@@ -6,6 +6,89 @@ As versões seguem o formato `MAIOR.MÉDIA.PEQUENA`:
 - **Média** (`1.00.000` → `1.01.000`): novos recursos ou mudanças grandes.
 - **Maior** (`1.00.000` → `2.00.000`): as maiores atualizações, que mudam o jogo como um todo.
 
+## 2.06.056
+
+- **🔫 Todas as armas com ícone próprio:** o Lança-chamas (a lança com a chama no bico e os dois tanques) e a Bazuca (tubo de metal cinza com a ogiva vermelha) fecham a lista. Agora as 15 armas mostram a própria arma, em pixel, e nenhuma divide o ícone com outra coisa do jogo.
+
+## 2.06.055
+
+- **🔫 Mais dois ícones de arma:** o Lança-granadas (no estilo M79, de cano curto e grosso) e o Fuzil de assalto (uma M4A1 em miniatura) agora mostram a própria arma. Faltam o Lança-chamas e a Bazuca.
+
+## 2.06.054
+
+- **🔫 Mais dois ícones de arma:** o Arpão (com a ponta farpada) e o Rifle .50 (com luneta, freio de boca e bipé) agora mostram a própria arma. Faltam o Lança-granadas, o Lança-chamas, o Fuzil de assalto e a Bazuca.
+
+## 2.06.053
+
+- **🔫 Ícones das armas:** a Pistola, a Espingarda, a Pregadeira, o Rifle de caça, a Besta e a Submetralhadora agora mostram a própria arma, em pixel, como o Revólver e a Escopeta de tambor. Antes usavam ícones emprestados (a Pistola tinha o mesmo da munição, a Submetralhadora o fogo da Fúria). As outras 6 armas vêm nas próximas versões.
+- **🖐️ Ícone novo do jogo:** uma mão de zumbi saindo da terra na frente da lua cheia, em pixel, no lugar do símbolo de risco biológico. Vale para a aba do navegador, o atalho na tela do celular e o jogo instalado.
+
+## 2.06.052
+
+- **⏸ Pausa mais justa:** pausado, continua travado só o que muda a partida (funções, construir, pesquisar, armas, Loja › Cash...). O que é só de olhar ou cosmético volta a funcionar: 📖 Bestiário, 🎨 Visual (trocar skins), 🏆 Conquistas (inclusive resgatar) e a Loja › Skins e Evento. No teclado, B, K, 9 e 0 também funcionam pausado.
+
+## 2.06.051
+
+- **📖 Bestiário vivo:** a ficha de cada inimigo agora se mexe, com o mesmo desenho da horda e na velocidade dele.
+  - comuns: com 10 abates ele anda; com 50 aparece o botão "▶ Ouvir", com o som que ele faz; com 100 a animação mostra também o ataque (anda uns segundos, ataca e volta a andar);
+  - chefes: andam já no primeiro abate, o som vem no 3º e o ataque no 10º;
+  - os não descobertos continuam como silhueta parada, e a grade de inimigos continua com os retratos parados;
+  - o aviso de cada ficha diz o que o próximo nível libera (a descrição e a animação, os números e o som...).
+- No "▶ Ouvir", os chefes e os de evento tocam o som próprio, e os inimigos comuns, o gemido da horda.
+
+## 2.06.050
+
+- **🔘 Botões mais claros:**
+  - botão desativado agora é chapado e listrado, com o texto legível (antes ficava quase transparente e o preço sumia);
+  - o que dá para pagar fica com o botão verde (Construir, Pesquisar, Melhorar, armas e Loja); o que não dá mostra quanto falta, por exemplo "Faltam 20 🔩";
+  - os botões − e + das funções ficaram maiores e juntos do número, numa peça só;
+  - ao navegar com a tecla Tab, o botão selecionado ganha uma moldura amarela.
+- **🏷️ Selos em pixel:** os nomes do grupo, "Equipada", as funções das armas e o "▶ prévia" deixaram de ser pílulas redondas e ganharam moldura de pixel fina.
+- **📏 Rodapé numa linha:** ficaram só Atalhos, Menu e Reportar bug. Salvar, Exportar e Importar estão em Configurações › Dados (o jogo já salva sozinho).
+
+## 2.06.049
+
+- **⏸ Pausa nova, igual em todas as dificuldades:** a pausa agora serve para sair da frente do jogo, não para planejar com o tempo parado.
+  - acabou o limite de 30 segundos (e os 2 minutos de espera) do Pesadelo e do Apocalipse: dá para pausar pelo tempo que precisar;
+  - pausado, nada da partida responde: abas, botões, construções, pesquisa, Loja e o cenário ficam apagados e sem clique. Antes dava para construir e pesquisar com o jogo pausado, mas não para mudar funções;
+  - continuam funcionando só o aviso de pausa (clique para continuar), as Configurações, o som e o rodapé (Menu, Atalhos, Salvar).
+
+## 2.06.048
+
+- **🔢 Abas sem vazar:** com o contador de coisas a fazer (ex.: Construir 4), as abas passavam da barra no PC e a última ficava cortada. O visual é o mesmo, mas agora cada aba tem a largura do conteúdo e, se faltar espaço, o nome encolhe com "…" (o ícone e o contador ficam sempre inteiros).
+
+## 2.06.047
+
+- **🎨 Do Visual para a Loja:** ao clicar numa skin bloqueada no Visual, a Loja abre com ela em primeiro lugar na lista, piscando. Antes ela ficava no meio dos outros itens e a Loja nem sempre rolava até ela.
+- **🏷️ Loja mais enxuta:** a explicação das Tampinhas virou um "Como conseguir Tampinhas", que abre ao clicar (e agora lembra que dá para comprar com cash). Na aba Evento, o mesmo para a moeda do evento. O aviso de que as skins de arma são só visuais ficou numa linha.
+
+## 2.06.046
+
+- **🧤 Luva de pixel sempre:** no PC, o cursor agora é sempre a mão de luva, em qualquer lugar da tela (antes ela só aparecia sobre botões, e no resto ficava a seta do navegador). A mira só aparece durante a horda, sobre o cenário; de dia o cenário também mostra a luva.
+- **⏸ Cursor na pausa:** pausar durante a horda fazia o cursor sumir em cima do cenário; agora volta a luva enquanto o jogo está pausado.
+
+## 2.06.045
+
+- **🎯 Objetivos da cidade sem rolagem:** o cartão de baixo à esquerda não rola mais no PC.
+  - os objetivos ficaram mais compactos: o título numa linha (o bônus de ✨ Esperança aparece ao passar o mouse) e barras de progresso finas;
+  - embaixo deles ficam só os avisos importantes (comida acabando, muro fraco, feridos sem médico...). Sem aviso, aparece "Tudo em ordem no abrigo".
+- **👥 Informações do grupo na aba Equipe:** o total de sobreviventes e vagas foi para o título "O grupo" (o consumo de comida aparece ao passar o mouse), e quem está em expedição, os feridos em tratamento e a distribuição automática aparecem na linha dos ociosos.
+
+## 2.06.044
+
+- **🗂️ Atalhos só na lista de Atalhos:** a tecla de atalho não aparece mais na tela (abas, botões, armas, habilidades do herói, opções das janelas, dicas, dicas do mouse e Configurações), o que deixava tudo apertado. Os atalhos continuam valendo, e a lista completa fica em **Atalhos**, no rodapé (ou na tecla H).
+  - os espaços de arma na aba Armas agora se chamam 1, 2 e 3 (antes Q, W e E).
+- **⌨️ Aviso dos atalhos no começo:** a dica dos atalhos de teclado agora aparece logo no início da primeira partida (antes só vinha na onda 3) e aponta para a lista. No celular ela não aparece.
+
+## 2.06.043
+
+- **📏 Barra de cima numa linha só no PC:** antes ela quebrava em duas linhas em qualquer tela de PC (e mais ainda com evento).
+  - os botões do topo mostram só o ícone (o nome aparece ao passar o mouse);
+  - o selo do helicóptero ficou curto, e a taxa dos recursos aparece sem o "/s" (o valor por segundo está na dica);
+  - o selo do evento ficou só com o ícone (🎄 ou 🎃): o nome e a data aparecem ao passar o mouse, e clicar nele abre a aba Evento da Loja. As fichas do evento (🍪 Biscoitos, 🍬 Doces) agora aparecem no botão da Loja, ao lado do cash e das Tampinhas.
+- **🎄 Aba Evento na Loja:** a sub-aba "Oficina" (ou "Barraca") agora se chama "Evento", com o ícone do evento atual.
+- **🥫 Dica dos recursos:** passar o mouse num recurso mostra para que ele serve e quanto rende por segundo.
+
 ## 2.06.039
 
 - **🧩 Últimos ícones refeitos:** a neblina mostra um zumbi entre faixas de névoa, a briga por comida virou a comida com um sinal de raiva, e o gato está sentado de perfil.
