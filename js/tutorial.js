@@ -156,7 +156,7 @@ function showShortcuts() {
 // ---------- pausa ----------
 // A pausa é para sair da frente do jogo, não para planejar com o tempo parado: sem limite de tempo, em todas as
 // dificuldades, e pausado nada que mude a partida responde (body.is-paused no CSS desliga os cliques). Continuam
-// livres o que é só de olhar ou cosmético: Bestiário, Visual (skins), Conquistas, a parte de skins da Loja,
+// livres o que é só de olhar ou cosmético: Bestiário, Visual (skins), Conquistas, a Loja › Evento,
 // Configurações, Menu e Atalhos. No teclado: continuar, Atalhos, som, Esc, Bestiário (B), Visual (K),
 // Conquistas (9) e Loja (0).
 const PAUSE_KEYS = [' ', 'h', '?', 'm', 'escape', 'b', 'k', '9', '0'];

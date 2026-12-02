@@ -113,38 +113,109 @@ function bindLookEditor(root, a, onChange) {
 // quantas skins você tem (armas + roupas): passando do que já viu no Visual, o botão ganha a bolinha
 const lockerOwned = () => ((S.meta.wsk && S.meta.wsk.own.length) || 0) + ((S.meta.osk && S.meta.osk.own.length) || 0);
 const lockerNew = () => typeof S !== 'undefined' && S && S.meta && lockerOwned() > (S.meta.lockSeen || 0);
+// Visual › Armas: grupos da lista da esquerda (arma nova que não estiver aqui entra sozinha em "Outras"),
+// filtros da grade e o que ficou escolhido (lembrado enquanto a página estiver aberta)
+const LK_GROUPS = [['Leves', ['pistola', 'revolver', 'smg']], ['Espingardas', ['espingarda', 'escopeta']],
+  ['Precisão', ['rifle', 'besta', 'rifle50', 'arpao']], ['Pesadas e especiais', ['fuzil', 'metralhadora', 'granadas', 'chamas', 'bazuca', 'pregadeira']]];
+const LK_FILTERS = [['all', 'Todas'], ['missing', 'Não tenho'], ['afford', 'Dá para comprar'], ['mine', 'Tenho']];
+const LK_STATE = { w: null, f: 'all', s: null };
+const LK_OSTATE = { lider: { s: null, f: 'all' }, sobrev: { s: null, f: 'all' }, herois: { k: null, s: null, f: 'all' } };
+
 function showLocker(tab = 'armas', focus = null) {
   const inGame = typeof S !== 'undefined' && S && S.meta;
   if (inGame) S.meta.lockSeen = lockerOwned();
   if (!inGame) tab = 'lider';
-  const weaponsHtml = () => Object.keys(LWEAPONS).map(w => {
-    const W = LWEAPONS[w], all = WSkins.DEFS.filter(d => d.w === w && WSkins.visible(d)), mine = all.filter(d => WSkins.owned(d.id)), cur = WSkins.equipped(w);
-    const opt = (id, nome, rar) => `<button class="lk-opt${(cur ? cur.id : null) === id ? ' on' : ''}${rar ? ' r-' + rar : ''}" data-eq="${w}|${id || ''}" title="${nome}">
-        <canvas width="${WSkins.SW}" height="${WSkins.SH}" data-prev="${w}|${id || ''}"></canvas><span>${nome}</span></button>`;
-    // ainda não comprada: aparece bloqueada; o clique leva à loja, na aba desta arma
-    const locked = d => `<button class="lk-opt locked r-${d.rar}" data-buy="${w}|${d.id}" title="Bloqueada: clique para ver na loja">
-        <canvas width="${WSkins.SW}" height="${WSkins.SH}" data-prev="${w}|${d.id}"></canvas><span class="lk-lock">🔒</span><span>${d.nome}</span><small>🏷️ ${WSkins.PRICE[d.rar]} · ver na loja</small></button>`;
-    return `<section class="lk-w${focus === w ? ' focus' : ''}" id="lkw-${w}">
-      <div class="lk-wh"><b>${W.icon} ${W.nome}</b><span class="lvl">${cur ? `em uso: ${cur.nome}` : 'em uso: padrão'}</span>
-        <span class="lvl lk-count">${mine.length}/${all.length} suas</span></div>
-      <div class="lk-opts">${opt(null, 'Padrão')}${mine.map(d => opt(d.id, d.nome, d.rar)).join('')}${all.filter(d => !WSkins.owned(d.id)).map(locked).join('')}</div>
-    </section>`;
-  }).join('');
-  const paint = root => root.querySelectorAll('canvas[data-prev]').forEach(c => { const [w, id] = c.dataset.prev.split('|'); WSkins.showcase(c, id || null, w, 0); });
-  // roupas: uma linha (líder, grupo) ou uma linha por herói; padrão + as suas + bloqueadas (o clique leva à loja)
-  const O = typeof OSkins !== 'undefined' ? OSkins : null;
-  const outfitRow = (cat, k, title, list) => {
-    const cur = O.equipped(cat, k), mine = list.filter(d => O.owned(d.id)), lockd = list.filter(d => !O.owned(d.id));
-    const defName = cat === 'herois' ? 'Original' : cat === 'sobrev' ? 'Sem uniforme' : 'Roupa do perfil';
-    const def = `<button class="lk-opt lk-o${cur ? '' : ' on'}" data-oeq="${cat}||${k || ''}"><div class="osk-prev one"><canvas width="48" height="48" data-odef="${cat}|${k || ''}"></canvas></div><span>${defName}</span></button>`;
-    const opt = d => `<button class="lk-opt lk-o r-${d.rar}${cur === d ? ' on' : ''}" data-oeq="${cat}|${d.id}|${k || ''}">${O.previewHtml(d, 48)}<span>${d.nome}</span></button>`;
-    const lock = d => `<button class="lk-opt lk-o locked r-${d.rar}" data-obuy="${cat}|${d.id}" title="Bloqueada: clique para ver na loja">${O.previewHtml(d, 48)}<span class="lk-lock">🔒</span><span>${d.nome}</span><small>🏷️ ${O.PRICE[d.rar]} · ver na loja</small></button>`;
-    return `<section class="lk-w"><div class="lk-wh"><b>${title}</b><span class="lvl">em uso: ${cur ? cur.nome : defName.toLowerCase()}</span><span class="lvl lk-count">${mine.length}/${list.length} suas</span></div>
-      <div class="lk-opts">${def}${mine.map(opt).join('')}${lockd.map(lock).join('')}</div></section>`;
+  // ---- Armas: lista de armas (esquerda), grade de skins (meio) e ficha da escolhida (direita) ----
+  const caps = () => (inGame && S.meta.champ && S.meta.champ.caps) || 0;
+  const skinsOf = w => WSkins.DEFS.filter(d => d.w === w && WSkins.visible(d));
+  const coinOf = d => (d.season ? SEASONS[d.season].coin.icon : '🏷️');
+  const haveFor = d => (d.season ? (typeof Season !== 'undefined' && Season.current() === d.season ? Season.coin() : 0) : caps());
+  const canBuy = d => !WSkins.owned(d.id) && haveFor(d) >= WSkins.PRICE[d.rar];
+  const weaponsOk = Object.keys(LWEAPONS).filter(w => skinsOf(w).length);
+  const groups = LK_GROUPS.map(([n, ws]) => [n, ws.filter(w => weaponsOk.includes(w))]);
+  const rest = weaponsOk.filter(w => !LK_GROUPS.some(g => g[1].includes(w)));   // armas novas entram sozinhas no fim
+  if (rest.length) groups.push(['Outras', rest]);
+  const L = LK_STATE;
+  if (focus && weaponsOk.includes(focus)) { L.w = focus; L.s = null; }
+  if (!weaponsOk.includes(L.w)) { L.w = weaponsOk[0]; L.s = null; }
+  const fits = (d, f) => f === 'all' || (f === 'mine' ? WSkins.owned(d.id) : f === 'missing' ? !WSkins.owned(d.id) : canBuy(d));
+  const listHtml = () => groups.filter(g => g[1].length).map(([n, ws]) => `<div class="lk2-grp">${n}</div>` + ws.map(w => {
+    const all = skinsOf(w), mine = all.filter(d => WSkins.owned(d.id)).length, eq = WSkins.equipped(w);
+    return `<button class="lk2-w${w === L.w ? ' on' : ''}" data-lw="${w}" title="${LWEAPONS[w].nome}${eq ? ` · em uso: ${eq.nome}` : ''}"><span class="lk2-wi">${LWEAPONS[w].icon}</span><span class="lk2-wn">${LWEAPONS[w].nome}</span><small>${mine}/${all.length}</small></button>`;
+  }).join('')).join('');
+  const statusOf = d => {
+    const eq = WSkins.equipped(d.w);
+    if (eq && eq.id === d.id) return '<span class="good-text">Em uso</span>';
+    if (WSkins.owned(d.id)) return '<span class="good-text">Tenho</span>';
+    return `<span class="${canBuy(d) ? '' : 'bad-text'}">${coinOf(d)} ${WSkins.PRICE[d.rar]}</span>`;
   };
-  const outfitsHtml = cat => !O ? '' : cat === 'herois'
-    ? Object.keys(CHAMPS).filter(k => O.CATS.herois.some(d => d.k === k)).map(k => outfitRow('herois', k, `${CHAMPS[k].icon} ${CHAMPS[k].nome}`, O.CATS.herois.filter(d => d.k === k))).join('')
-    : outfitRow(cat, null, cat === 'lider' ? '🛒 Roupas da loja' : '👥 Uniforme do grupo', O.CATS[cat].filter(O.visible));
+  const gridHtml = () => {
+    const all = skinsOf(L.w), n = f => all.filter(d => fits(d, f)).length;
+    const chips = LK_FILTERS.map(([k, t]) => `<button class="lk2-f${L.f === k ? ' on' : ''}" data-lf="${k}">${t} · ${n(k)}</button>`).join('');
+    const eq = WSkins.equipped(L.w), list = all.filter(d => fits(d, L.f));
+    const padrao = L.f === 'all' || L.f === 'mine' ? `<button class="lk2-t${L.s === '' ? ' sel' : ''}" data-ls=""><canvas width="${WSkins.SW}" height="${WSkins.SH}" data-prev="${L.w}|"></canvas><span class="lk2-tn">Padrão</span><span class="lk2-ts"><span>sem skin</span>${eq ? '' : '<span class="good-text">Em uso</span>'}</span></button>` : '';
+    const tiles = list.map(d => `<button class="lk2-t r-${d.rar}${L.s === d.id ? ' sel' : ''}" data-ls="${d.id}"><canvas width="${WSkins.SW}" height="${WSkins.SH}" data-prev="${L.w}|${d.id}"></canvas><span class="lk2-tn">${d.nome}</span><span class="lk2-ts"><span class="lk2-r">${WSkins.RAR[d.rar]}</span>${statusOf(d)}</span></button>`).join('');
+    return `<div class="lk2-fs">${chips}</div><div class="lk2-g">${padrao}${tiles || '<p class="hint">Nenhuma skin neste filtro.</p>'}</div>`;
+  };
+  const detailHtml = () => {
+    const eq = WSkins.equipped(L.w);
+    if (!L.s) return `<div class="lk2-big"><canvas width="${WSkins.SW}" height="${WSkins.SH}" data-prev="${L.w}|"></canvas></div>
+      <h3>${LWEAPONS[L.w].icon} ${LWEAPONS[L.w].nome}: padrão</h3><p class="hint">A arma como ela é, sem skin. Skin é só visual: dano, alcance e recarga continuam iguais.</p>
+      <div class="lk2-acts">${eq ? '<button class="primary" data-leq="">Usar a padrão</button>' : '<button disabled>Em uso</button>'}</div>`;
+    const d = WSkins.byId[L.s], own = WSkins.owned(d.id), on = eq && eq.id === d.id, price = WSkins.PRICE[d.rar], have = haveFor(d);
+    const buy = own ? (on ? '<button data-leq="">Em uso · voltar à padrão</button>' : `<button class="primary" data-leq="${d.id}">Equipar</button>`)
+      : have >= price ? `<button class="primary" data-lbuy="${d.id}">Comprar · ${coinOf(d)} ${price}</button>`
+      : `<button disabled>Faltam ${coinOf(d)} ${price - Math.floor(have)}</button>`;
+    return `<div class="lk2-big"><canvas width="${WSkins.SW}" height="${WSkins.SH}" data-track="${d.id}"></canvas></div>
+      <h3>${d.nome}</h3><div class="lk2-meta"><span class="lk2-r r-${d.rar}">${WSkins.RAR[d.rar]}</span> · ${d.tema}</div>
+      <ul class="lk2-fx"><li><b>Visual:</b> ${d.fx[0]}</li><li><b>Tiro:</b> ${d.fx[1]}</li><li><b>Som:</b> ${d.fx[2]}</li></ul>
+      <div class="lk2-acts"><button data-lt="${d.id}">▶ Testar</button>${buy}</div>
+      ${own || d.season ? '' : '<p class="hint lk2-how">Tampinhas vêm das caixas de herói (fragmentos e heróis repetidos viram Tampinhas) e do pacote da Loja › Cash.</p>'}`;
+  };
+  const weaponsHtml = () => `<div class="lk2"><nav class="lk2-list" aria-label="Armas">${listHtml()}</nav><div class="lk2-main">${gridHtml()}</div><aside class="lk2-det">${detailHtml()}</aside></div>`;
+  const paint = root => root.querySelectorAll('canvas[data-prev]').forEach(c => { const [w, id] = c.dataset.prev.split('|'); WSkins.showcase(c, id || null, w, 0); });
+  // roupas (líder, grupo, heróis): o mesmo layout das armas, compradas aqui mesmo. Nos heróis, a lista da esquerda são os heróis.
+  const O = typeof OSkins !== 'undefined' ? OSkins : null;
+  const defNameOf = cat => (cat === 'herois' ? 'Original' : cat === 'sobrev' ? 'Sem uniforme' : 'Roupa do perfil');
+  const haveO = d => (d.season ? (typeof Season !== 'undefined' && Season.current() === d.season ? Season.coin() : 0) : caps());
+  const canBuyO = d => !O.owned(d.id) && !d.reward && haveO(d) >= O.PRICE[d.rar];
+  const fitsO = (d, f) => f === 'all' || (f === 'mine' ? O.owned(d.id) : f === 'missing' ? !O.owned(d.id) : canBuyO(d));
+  const outfitsHtml = cat => {
+    if (!O) return '';
+    const st = LK_OSTATE[cat];
+    const heroKeys = Object.keys(CHAMPS).filter(k => O.CATS.herois.some(d => d.k === k && O.visible(d)));
+    if (cat === 'herois' && !heroKeys.includes(st.k)) { st.k = heroKeys[0]; st.s = null; }
+    const k = cat === 'herois' ? st.k : undefined;
+    const all = O.CATS[cat].filter(d => O.visible(d) && (cat !== 'herois' || d.k === k));
+    const cur = O.equipped(cat, k);
+    if (st.s == null) st.s = cur ? cur.id : '';
+    const defName = defNameOf(cat);
+    const list = cat !== 'herois' ? '' : `<nav class="lk2-list" aria-label="Heróis">${heroKeys.map(h => {
+      const hs = O.CATS.herois.filter(d => d.k === h && O.visible(d)), mine = hs.filter(d => O.owned(d.id)).length;
+      return `<button class="lk2-w${h === k ? ' on' : ''}" data-ok="${h}"><span class="lk2-wi">${CHAMPS[h].icon}</span><span class="lk2-wn">${CHAMPS[h].nome}</span><small>${mine}/${hs.length}</small></button>`;
+    }).join('')}</nav>`;
+    const n = f => all.filter(d => fitsO(d, f)).length;
+    const chips = LK_FILTERS.map(([f, t]) => `<button class="lk2-f${st.f === f ? ' on' : ''}" data-of="${f}">${t} · ${n(f)}</button>`).join('');
+    const status = d => cur === d ? '<span class="good-text">Em uso</span>' : O.owned(d.id) ? '<span class="good-text">Tenho</span>'
+      : d.reward ? '<span>prêmio</span>' : `<span class="${canBuyO(d) ? '' : 'bad-text'}">${coinOf(d)} ${O.PRICE[d.rar]}</span>`;
+    const def = st.f === 'all' || st.f === 'mine' ? `<button class="lk2-t${st.s === '' ? ' sel' : ''}" data-os=""><div class="osk-prev one"><canvas width="48" height="48" data-odef="${cat}|${k || ''}"></canvas></div><span class="lk2-tn">${defName}</span><span class="lk2-ts"><span>padrão</span>${cur ? '' : '<span class="good-text">Em uso</span>'}</span></button>` : '';
+    const tiles = all.filter(d => fitsO(d, st.f)).map(d => `<button class="lk2-t r-${d.rar}${st.s === d.id ? ' sel' : ''}" data-os="${d.id}">${O.previewHtml(d, 48)}<span class="lk2-tn">${d.nome}</span><span class="lk2-ts"><span class="lk2-r">${O.RAR[d.rar]}</span>${status(d)}</span></button>`).join('');
+    let det;
+    if (!st.s) det = `<div class="lk2-big"><div class="osk-prev one"><canvas width="96" height="96" data-odef="${cat}|${k || ''}"></canvas></div></div>
+      <h3>${defName}</h3><p class="hint">${cat === 'lider' ? 'A roupa do seu perfil, sem roupa da loja.' : cat === 'sobrev' ? 'Cada função com a roupa de sempre.' : 'A roupa original do herói.'}</p>
+      <div class="lk2-acts">${cur ? '<button class="primary" data-oeq2="">Usar a padrão</button>' : '<button disabled>Em uso</button>'}</div>`;
+    else {
+      const d = O.byId[st.s], own = O.owned(d.id), price = O.PRICE[d.rar];
+      const act = own ? (cur === d ? '<button data-oeq2="">Em uso · tirar</button>' : `<button class="primary" data-oeq2="${d.id}">Vestir</button>`)
+        : d.reward ? '<button disabled>Prêmio do evento</button>'
+        : canBuyO(d) ? `<button class="primary" data-obuy2="${d.id}">Comprar · ${coinOf(d)} ${price}</button>`
+        : `<button disabled>Faltam ${coinOf(d)} ${price - Math.floor(haveO(d))}</button>`;
+      det = `<div class="lk2-big">${O.previewHtml(d, 96)}</div><h3>${d.nome}</h3>
+        <div class="lk2-meta"><span class="lk2-r r-${d.rar}">${O.RAR[d.rar]}</span> · ${cat === 'herois' ? CHAMPS[d.k].nome : d.tema || ''}</div>
+        <p class="hint" style="margin:0">${d.desc || ''}</p><div class="lk2-acts">${act}</div>`;
+    }
+    return `<div class="lk2${cat === 'herois' ? '' : ' two'}">${list}<div class="lk2-main"><div class="lk2-fs">${chips}</div><div class="lk2-g">${def}${tiles || '<p class="hint">Nenhuma neste filtro.</p>'}</div></div><aside class="lk2-det">${det}</aside></div>`;
+  };
   const paintOutfits = rootEl => {
     if (!O || !rootEl) return;
     O.paintPreviews(rootEl);
@@ -159,65 +230,70 @@ function showLocker(tab = 'armas', focus = null) {
     title: '🎨 Visual',
     staticBody: true, plain: true, wide: true,
     // saldo de Tampinhas: as skins 🔒 custam Tampinhas na loja
-    body: `${inGame ? `<div class="lk-wallet" title="As skins bloqueadas se compram com Tampinhas na 🛒 Loja">🏷️ <b>${fmt((S.meta.champ && S.meta.champ.caps) || 0)}</b> <small>Tampinhas</small></div>` : ''}
+    body: `${inGame ? `<div class="lk-wallet" title="As skins se compram aqui mesmo, com Tampinhas">🏷️ <b id="lk-caps">${fmt((S.meta.champ && S.meta.champ.caps) || 0)}</b> <small>Tampinhas</small></div>` : ''}
       <div class="tabs set-tabs lk-tabs" role="tablist">
         ${inGame ? `<button class="tab${tab === 'armas' ? ' active' : ''}" data-ltab="armas">🔫 Armas <small>(${owned} skin${owned === 1 ? '' : 's'})</small></button>` : ''}
         <button class="tab${tab === 'lider' ? ' active' : ''}" data-ltab="lider">🧍 Personagem e roupa</button>
         ${inGame && O ? `<button class="tab${tab === 'sobrev' ? ' active' : ''}" data-ltab="sobrev">👥 Grupo</button><button class="tab${tab === 'herois' ? ' active' : ''}" data-ltab="herois">⭐ Heróis</button>` : ''}
       </div>
       ${inGame ? `<div class="lk-pane" data-lpane="armas"${tab === 'armas' ? '' : ' hidden'}>
-        <p class="hint">Clique numa skin para usar. As 🔒 bloqueadas ainda não são suas: o clique leva à loja, na aba da arma.</p>
-        <div id="lk-weapons">${weaponsHtml()}</div></div>` : ''}
+        <div id="lk-weapons"></div></div>` : ''}
       <div class="lk-pane" data-lpane="lider"${tab === 'lider' ? '' : ' hidden'}>
         ${inGame ? `<h3 class="look-h">Seu personagem <small>(neste save)</small></h3><div id="look-root">${lookEditorHtml(S.meta.look || (S.meta.look = Profile.lastLook()))}</div>
-        ${O ? `<div class="lk-outfits" data-ocat="lider">${outfitsHtml('lider')}</div>` : ''}
+        ${O ? '<h3 class="look-h">Roupas</h3><div class="lk-outfits" data-ocat="lider"></div>' : ''}
         <h3 class="look-h">Roupas de vitória</h3>` : ''}<div id="skin-root">${skinPickerHtml()}</div>
       </div>
-      ${inGame && O ? `<div class="lk-pane" data-lpane="sobrev"${tab === 'sobrev' ? '' : ' hidden'}><p class="hint">O uniforme vale para todo o grupo no cenário; cada função continua com um detalhe próprio.</p><div class="lk-outfits" data-ocat="sobrev">${outfitsHtml('sobrev')}</div></div>
-      <div class="lk-pane" data-lpane="herois"${tab === 'herois' ? '' : ' hidden'}><p class="hint">Trajes alternativos dos heróis de campo: o rosto e o que identifica cada um ficam; só a roupa muda.</p><div class="lk-outfits" data-ocat="herois">${outfitsHtml('herois')}</div></div>` : ''}`,
+      ${inGame && O ? `<div class="lk-pane" data-lpane="sobrev"${tab === 'sobrev' ? '' : ' hidden'}><p class="hint">O uniforme vale para todo o grupo no cenário; cada função continua com um detalhe próprio.</p><div class="lk-outfits" data-ocat="sobrev"></div></div>
+      <div class="lk-pane" data-lpane="herois"${tab === 'herois' ? '' : ' hidden'}><p class="hint">Trajes alternativos dos heróis de campo: o rosto e o que identifica cada um ficam; só a roupa muda.</p><div class="lk-outfits" data-ocat="herois"></div></div>` : ''}`,
     onMount: () => {
       const body = $('dialog-body');
       bindSkinPicker($('skin-root'));
       if ($('look-root')) bindLookEditor($('look-root'), S.meta.look, a => { Profile.setLastLook(a); bindSkinPicker($('skin-root')); save(); });
       const wr = $('lk-weapons');
       if (wr) {
-        paint(wr);
-        if (focus && $('lkw-' + focus)) $('lkw-' + focus).scrollIntoView({ block: 'center' });
+        // redesenha lista, grade e ficha mantendo a rolagem da lista e da grade
+        const redraw = () => {
+          const ls = wr.querySelector('.lk2-list'), gs = wr.querySelector('.lk2-main'), a = ls ? ls.scrollTop : 0, b = gs ? gs.scrollTop : 0;
+          wr.innerHTML = weaponsHtml(); paint(wr);
+          const t = wr.querySelector('canvas[data-track]');
+          if (t) WSkins.track(t, t.dataset.track);
+          wr.querySelector('.lk2-list').scrollTop = a; wr.querySelector('.lk2-main').scrollTop = b;
+          const cp = $('lk-caps'); if (cp) cp.textContent = fmt(caps());
+        };
+        if (L.s == null) { const q = WSkins.equipped(L.w); L.s = q ? q.id : ''; }
+        redraw();
+        const onW = wr.querySelector('.lk2-w.on'); if (onW) onW.scrollIntoView({ block: 'nearest' });
         wr.onclick = e => {
-          const eq = e.target.closest('[data-eq]'), sh = e.target.closest('[data-buy]');
-          if (eq) {
-            const [w, id] = eq.dataset.eq.split('|');
-            WSkins.setEquip(w, id || null);
-            const sc = wr.scrollTop; wr.innerHTML = weaponsHtml(); paint(wr); wr.scrollTop = sc;
-            save(); render();
-          } else if (sh) {
-            // bloqueada: vai para a loja, na aba da arma, com a skin em destaque
-            const [w, id] = sh.dataset.buy.split('|');
-            dialogEsc();
-            WSkins.setCat('armas'); WSkins.setTab(w); WSkins.setRar('all'); WSkins.spotlight(id);
-            if (window.openShop) openShop('skins');
-            render();
-          }
+          const b = e.target.closest('[data-lw],[data-lf],[data-ls],[data-lt],[data-lbuy],[data-leq]');
+          if (!b) return;
+          const ds = b.dataset;
+          if (ds.lw != null) { L.w = ds.lw; const q = WSkins.equipped(L.w); L.s = q ? q.id : ''; }
+          else if (ds.lf != null) L.f = ds.lf;
+          else if (ds.ls != null) L.s = ds.ls;
+          else if (ds.lt != null) { WSkins.test(ds.lt); return; }
+          else if (ds.lbuy != null) { if (!WSkins.buy(ds.lbuy)) return; save(); render(); }
+          else if (ds.leq != null) { WSkins.setEquip(L.w, ds.leq || null); save(); render(); }
+          redraw();
         };
       }
       body.querySelectorAll('.lk-outfits').forEach(box => {
-        paintOutfits(box);
+        const cat = box.dataset.ocat, st = LK_OSTATE[cat];
+        const redrawO = () => { box.innerHTML = outfitsHtml(cat); paintOutfits(box); const cp = $('lk-caps'); if (cp) cp.textContent = fmt(caps()); };
+        redrawO();
         box.onclick = e => {
-          const eq = e.target.closest('[data-oeq]'), bu = e.target.closest('[data-obuy]');
-          if (eq) {
-            const [cat, id, k] = eq.dataset.oeq.split('|');
-            if (id) { if (O.equipped(cat, k || undefined) !== O.byId[id]) O.equip(id, true); }
-            else O.unequip(cat, k || undefined);
-            box.innerHTML = outfitsHtml(box.dataset.ocat); paintOutfits(box);
-            if (cat === 'lider') bindSkinPicker($('skin-root'));
+          const b = e.target.closest('[data-ok],[data-of],[data-os],[data-oeq2],[data-obuy2]');
+          if (!b) return;
+          const ds = b.dataset;
+          if (ds.ok != null) { st.k = ds.ok; const q = O.equipped('herois', st.k); st.s = q ? q.id : ''; }
+          else if (ds.of != null) st.f = ds.of;
+          else if (ds.os != null) st.s = ds.os;
+          else if (ds.obuy2 != null) { if (!O.buy(ds.obuy2)) return; save(); render(); }
+          else if (ds.oeq2 != null) {
+            if (ds.oeq2) O.equip(ds.oeq2, true); else O.unequip(cat, cat === 'herois' ? st.k : undefined);
             save(); render();
-          } else if (bu) {
-            const [cat, id] = bu.dataset.obuy.split('|');
-            dialogEsc();
-            WSkins.setCat(cat); WSkins.spotlight(id);
-            if (window.openShop) openShop('skins');
-            render();
           }
+          if (ds.obuy2 != null || ds.oeq2 != null) { if (cat === 'lider') bindSkinPicker($('skin-root')); }
+          redrawO();
         };
       });
       body.querySelector('.lk-tabs').onclick = e => {

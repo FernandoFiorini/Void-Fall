@@ -1,7 +1,7 @@
 'use strict';
 
 // Skins das armas do líder: só visual (cores da arma, detalhes, efeito do tiro e som). Dano, alcance e recarga não mudam.
-// Compradas com 🏷️ Tampinhas na Loja › Skins e equipadas uma por arma. Ficam no save (S.meta.wsk), inclusive no Novo Mundo.
+// Compradas com 🏷️ Tampinhas na janela 🎨 Visual (antes, na Loja › Skins) e equipadas uma por arma. Ficam no save (S.meta.wsk), inclusive no Novo Mundo.
 // Os protótipos aprovados vieram da página "Arsenal de Skins".
 const WSkins = (() => {
   const rand = (a, b) => a + Math.random() * (b - a);

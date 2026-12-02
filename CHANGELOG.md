@@ -6,6 +6,19 @@ As versões seguem o formato `MAIOR.MÉDIA.PEQUENA`:
 - **Média** (`1.00.000` → `1.01.000`): novos recursos ou mudanças grandes.
 - **Maior** (`1.00.000` → `2.00.000`): as maiores atualizações, que mudam o jogo como um todo.
 
+## 2.06.058
+
+- **🤠 Cangaceiro:** o chapéu da roupa de Cangaceiro ficava 1 pixel acima da cabeça, descolado. Agora assenta na cabeça, no cenário e no Visual.
+
+## 2.06.057
+
+- **🎨 Skins com casa própria:** as skins saíram da Loja e agora ficam todas no **Visual**, numa janela larga, onde dá para ver, testar, comprar e equipar no mesmo lugar.
+  - **Armas:** à esquerda, as armas agrupadas (leves, espingardas, precisão, pesadas e especiais), com quantas skins você tem de cada uma; no meio, as skins em quadradinhos com a moldura na cor da raridade e o preço (em vermelho quando faltam Tampinhas); à direita, a ficha da escolhida, com a prévia animada, o visual, o tiro e o som, ▶ Testar e Comprar ou Equipar.
+  - **Filtros:** Todas, Não tenho, Dá para comprar e Tenho, cada um com a contagem.
+  - **Roupas do líder, uniformes do grupo e trajes dos heróis** no mesmo formato (nos heróis, a lista da esquerda são os heróis).
+- A janela do Visual tem altura fixa e não rola por fora: só a lista, a grade, a ficha e a aba do personagem rolam por dentro.
+- **🛒 Loja mais enxuta:** ficou só com o Cash e o Evento. Clicar nas Tampinhas (no botão da Loja ou no saldo dela) abre o Visual.
+
 ## 2.06.056
 
 - **🔫 Todas as armas com ícone próprio:** o Lança-chamas (a lança com a chama no bico e os dois tanques) e a Bazuca (tubo de metal cinza com a ogiva vermelha) fecham a lista. Agora as 15 armas mostram a própria arma, em pixel, e nenhuma divide o ícone com outra coisa do jogo.

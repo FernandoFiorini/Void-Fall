@@ -163,7 +163,8 @@ function buildUI() {
     subGroups[nav.id] = show;
   });
   window.openArmy = sub => { openTab('herois'); subGroups['army-tabs'](sub); };
-  window.openShop = sub => { openTab('loja'); subGroups['shop-tabs'](sub); };
+  // as skins saíram da Loja (ficam no 🎨 Visual): quem ainda pedir a sub-aba Skins cai no Visual
+  window.openShop = sub => { if (sub === 'skins') { showLocker('armas'); return; } openTab('loja'); subGroups['shop-tabs'](sub); };
   window.openCity = sub => { openTab('cidade'); subGroups['city-tabs'](sub); };
   window.citySub = sub => subGroups['city-tabs'](sub);
 
@@ -175,6 +176,11 @@ function buildUI() {
   $('btn-keys').onclick = showShortcuts;
   $('btn-settings').onclick = openSettings;
   $('btn-locker').onclick = () => showLocker('armas');
+  // Tampinhas (no botão da Loja e no saldo da Loja): elas compram skins, que ficam no Visual
+  for (const el of [$('tb-caps'), document.querySelector('.shop-wallet .w-caps')]) if (el) {
+    el.style.cursor = 'var(--cur-hand)';
+    el.addEventListener('click', e => { e.stopPropagation(); showLocker('armas'); });
+  }
   $('btn-codex').onclick = () => Codex.open();
   $('btn-daily').onclick = () => Daily.open();
   $('heli-pill').onclick = () => Heli.board();
@@ -326,7 +332,7 @@ function render() {
   if (S.merchant) setHtml(mc, `🛒 Comerciante · ${Math.ceil(S.merchant.t)}s`);
   $('diff-chip').style.setProperty('--c', D().color);
   // o cash fica no selo do botão 🛒 Loja, no topo
-  $('btn-shop').title = `Loja: cash e skins · você tem 💵 ${S.meta.cash} de cash e 🏷️ ${(S.meta.champ && S.meta.champ.caps) || 0} Tampinhas`;
+  $('btn-shop').title = `Loja: cash e evento · você tem 💵 ${S.meta.cash} de cash e 🏷️ ${(S.meta.champ && S.meta.champ.caps) || 0} Tampinhas (para skins, no Visual)`;
   const B = S.meta.boosts;
   $('boosts').innerHTML =
     (B.prod > 0 ? `<span class="boost prod">⚡ 2x ${fmtClock(B.prod)}</span>` : '') +
@@ -558,8 +564,8 @@ function render() {
       evEl.textContent = `${Sx.coin.icon} ${fmt(coin)}`;
       if (evEl._c != null && coin > evEl._c && !uiCalm()) { evEl.classList.remove('gain'); void evEl.offsetWidth; evEl.classList.add('gain'); }
       evEl._c = coin;
-      $('btn-shop').title = `Loja: cash, skins e o evento ${Sx.nome} (até ${Season.until(evK)})`;
-    } else $('btn-shop').title = 'Loja: cash e skins';
+      $('btn-shop').title = `Loja: cash e o evento ${Sx.nome} (até ${Season.until(evK)})`;
+    } else $('btn-shop').title = 'Loja: cash e evento';
   }
   // selo do evento sazonal (season.js): só aparece durante o evento
   Mobile.sync();   // celular: na horda o painel recolhe e as armas viram coluna
@@ -586,7 +592,7 @@ function render() {
   if (sTab) {
     sTab.hidden = !sk;
     $('shop-tabs').classList.toggle('has-season', !!sk);
-    if (!sk && sTab.classList.contains('active')) document.querySelector('#shop-tabs .subtab[data-sub="skins"]').click();
+    if (!sk && sTab.classList.contains('active')) document.querySelector('#shop-tabs .subtab[data-sub="cash"]').click();
     $('shop-season').hidden = !sk;
     if (sk) {
       const coin = Season.coin(), Sx = SEASONS[sk];

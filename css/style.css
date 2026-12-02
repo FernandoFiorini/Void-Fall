@@ -2625,3 +2625,58 @@ body.m .stepper .count { min-width: 26px; font-size: var(--fs-num); }
 .row[data-demo] .title::after { --cl: #4d7a2a; background: #1f2a1a; padding: 2px 7px; }
 /* 6A: botão selecionado pelo teclado (Tab): moldura amarela por dentro (o contorno do navegador é cortado pelo recorte de pixel) */
 button:focus-visible { outline: none; box-shadow: inset 3px 3px 0 var(--bl, #56644e), inset -3px -3px 0 var(--bs, #1c221a), inset 0 0 0 5px #ffd45a !important; }
+
+/* ---------- Visual › Armas (2.06.057): lista de armas, grade de skins e ficha, numa janela larga ----------
+   As skins saíram da Loja; aqui se vê, testa, compra e equipa. A moldura de cada quadradinho tem a cor da raridade. */
+.dialog-box.wide:has(#lk-weapons) { width: min(1120px, 100%); }
+.lk2 { display: grid; grid-template-columns: 236px minmax(0, 1fr) 270px; gap: 12px; height: min(560px, 62vh); }
+.lk2 .r-comum { --rc: #b8bdb5; } .lk2 .r-rara { --rc: #4aa3ff; } .lk2 .r-epica { --rc: #b46cff; } .lk2 .r-lendaria { --rc: #f2b33d; }
+.lk2-list, .lk2-det { background: var(--px-panel); box-shadow: var(--px-bevel); clip-path: var(--px-clip); }
+.lk2-list { overflow-y: auto; padding: 6px 4px; display: flex; flex-direction: column; }
+.lk2-grp { padding: 8px 8px 3px; color: var(--px-title); font-family: var(--font-title); font-size: var(--fs-text); }
+.lk2 .lk2-w { display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 8px; background: none; box-shadow: none; clip-path: none; color: var(--px-text); text-align: left; }
+.lk2 .lk2-w:hover { background: #2a3228; filter: none; }
+.lk2 .lk2-w.on { background: #2e3a2a; box-shadow: inset 3px 0 0 var(--px-main-light); }
+.lk2-wi { font-size: 32px; line-height: 1; flex: none; }
+.lk2-wn { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lk2-w small { color: var(--muted); font-size: var(--fs-text); }
+.lk2-main { overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; min-width: 0; }
+.lk2-fs { display: flex; flex-wrap: wrap; gap: 6px; }
+.lk2 .lk2-f { padding: 3px 9px; background: #2a3028; color: var(--text); box-shadow: inset 2px 2px 0 #46523f, inset -2px -2px 0 #141812; clip-path: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px)); }
+.lk2 .lk2-f.on { background: #1f2a1a; color: #c8f08f; box-shadow: inset 2px 2px 0 var(--px-main-light), inset -2px -2px 0 #141812; }
+.lk2-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.lk2 .lk2-t { display: flex; flex-direction: column; gap: 4px; padding: 8px; text-align: left; background: var(--px-panel); color: var(--px-text);
+  box-shadow: inset 2px 2px 0 var(--rc, #46523f), inset -2px -2px 0 #141812; }
+.lk2 .lk2-t.sel { background: #2e3a2a; box-shadow: inset 3px 3px 0 var(--px-title), inset -3px -3px 0 var(--px-bar-dark); }
+.lk2-t canvas, .lk2-big canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.lk2-tn { line-height: 1.2; }
+.lk2-ts { display: flex; justify-content: space-between; gap: 6px; color: var(--muted); font-size: var(--fs-text); }
+.lk2-r { color: var(--rc, var(--muted)); }
+.lk2-det { padding: 12px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+.lk2-big { background: #141812; padding: 16px 8px; }
+.lk2-det h3 { margin: 0; }
+.lk2-meta { color: var(--muted); }
+.lk2-fx { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; }
+.lk2-fx b { color: var(--px-text); }
+.lk2-acts { display: grid; gap: 6px; margin-top: auto; }
+.lk2-how { margin: 0; }
+@media (max-width: 900px) {
+  .lk2 { grid-template-columns: 1fr; height: auto; }
+  .lk2-list { flex-direction: row; overflow-x: auto; max-height: none; }
+  .lk2-grp { display: none; }
+  .lk2 .lk2-w { width: auto; flex: none; }
+}
+/* roupas no mesmo layout: sem a lista da esquerda (só os heróis têm), e um pouco mais baixo (o líder divide a aba com o editor do personagem) */
+.lk2.two { grid-template-columns: minmax(0, 1fr) 270px; height: min(460px, 56vh); }
+.lk2 .osk-prev { justify-content: center; }
+.lk2-big .osk-prev { display: flex; justify-content: center; gap: 6px; }
+@media (max-width: 900px) { .lk2.two { grid-template-columns: 1fr; height: auto; } }
+/* Visual sem rolagem por fora: a janela tem altura fixa e só rolam as partes de dentro (lista, grade, ficha e a aba do personagem) */
+.dialog-box:has(.lk-tabs) { height: min(820px, calc(100vh - 32px)); overflow: hidden; display: flex; flex-direction: column; }
+.dialog-box:has(.lk-tabs) #dialog-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.dialog-box:has(.lk-tabs) .lk-pane:not([hidden]) { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.dialog-box:has(.lk-tabs) .lk-pane[data-lpane="lider"]:not([hidden]) { display: block; overflow-y: auto; overflow-x: hidden; padding-right: 4px; }
+.dialog-box:has(.lk-tabs) #lk-weapons, .dialog-box:has(.lk-tabs) .lk-outfits[data-ocat="sobrev"], .dialog-box:has(.lk-tabs) .lk-outfits[data-ocat="herois"] { flex: 1; min-height: 0; max-height: none; overflow: hidden; display: flex; padding-right: 0; }
+.dialog-box:has(.lk-tabs) #lk-weapons > .lk2, .dialog-box:has(.lk-tabs) .lk-outfits[data-ocat="sobrev"] > .lk2, .dialog-box:has(.lk-tabs) .lk-outfits[data-ocat="herois"] > .lk2 { flex: 1; height: auto; min-height: 0; width: 100%; }
+.lk2 > * { min-height: 0; }
+.lk2 .lk2-main { overflow-x: hidden; }

@@ -793,7 +793,7 @@ const Champions = (() => {
         <div class="bx-amt">${T.nome}</div><div class="bx-name">${T.desc}</div>` });
     }
     // Tampinhas fixas da caixa
-    if (r.caps) card('caps', 'Tampinhas', '🏷️', `+${r.caps} 🏷️`, 'Tampinhas', '<small>para skins na Loja</small>');
+    if (r.caps) card('caps', 'Tampinhas', '🏷️', `+${r.caps} 🏷️`, 'Tampinhas', '<small>para skins no Visual</small>');
     // caixa do evento: moeda do evento e, às vezes, uma skin do evento
     if (out.coin) card('new', 'Evento', SEASONS[r.season].coin.icon, `+${out.coin}`, SEASONS[r.season].coin.nome, `<small>para a aba ${SEASONS[r.season].shop.icon} ${SEASONS[r.season].shop.nome} da Loja</small>`);
     if (out.skin) { const sd = WSkins.byId[out.skin] || OSkins.byId[out.skin]; card('hero', 'Skin do evento!', '🎁', sd.nome, WSkins.byId[out.skin] ? LWEAPONS[sd.w].nome : 'Roupa', '<small>já está nas suas skins</small>'); }

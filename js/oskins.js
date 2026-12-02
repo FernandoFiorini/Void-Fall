@@ -1,7 +1,7 @@
 'use strict';
 
 // Skins de personagem: roupas do líder, uniformes dos sobreviventes e trajes alternativos dos heróis de campo.
-// Só visual. Compradas com 🏷️ Tampinhas na Loja › Skins e equipadas na janela 🎨 Visual. Ficam no save (S.meta.osk).
+// Só visual. Compradas com 🏷️ Tampinhas e equipadas na janela 🎨 Visual (a compra das roupas ainda está na Loja até a fase 3). Ficam no save (S.meta.osk).
 // Os protótipos aprovados vieram da página "Guarda-Roupa do Abrigo".
 const OSkins = (() => {
   const GOLD = [230, 190, 60];
@@ -14,7 +14,7 @@ const OSkins = (() => {
   const LIDER = [
     { id: 'cangaceiro', nome: 'Cangaceiro', tema: 'Sertão nordestino', rar: 'lendaria', look: { shirt: [130, 86, 44], pants: [92, 70, 48], belt: [60, 40, 20] },
       body(R, dy) { for (let i = 0; i < 6; i++) { R([170, 130, 50], -3 + i, -11 + dy + i, 1, 1); R([170, 130, 50], 2 - i, -11 + dy + i, 1, 1); } },
-      head(R, dy, o, hx) { R([110, 70, 30], hx - 3, -18 + dy, 11, 1); R([110, 70, 30], hx - 2, -19 + dy, 9, 1); R([130, 86, 40], hx - 1, -21 + dy, 7, 2); R(GOLD, hx + 2, -20 + dy, 1, 1); R(GOLD, hx + 1, -19 + dy, 3, 1); },
+      head(R, dy, o, hx) { R([110, 70, 30], hx - 3, -17 + dy, 11, 1); R([110, 70, 30], hx - 2, -18 + dy, 9, 1); R([130, 86, 40], hx - 1, -20 + dy, 7, 2); R(GOLD, hx + 2, -19 + dy, 1, 1); R(GOLD, hx + 1, -18 + dy, 3, 1); },   // chapéu assentado na cabeça (2.06.058: antes ficava 1px acima)
       desc: 'Chapéu de couro em meia-lua com estrela, gibão de couro e cartucheiras cruzadas no peito.' },
     { id: 'bombeiro', nome: 'Bombeiro', tema: 'Profissões', rar: 'rara', look: { shirt: [200, 170, 100], pants: [190, 160, 92], boots: [30, 30, 30] },
       body(R, dy) { R([235, 235, 140], -3, -8 + dy, 6, 1); R([235, 235, 140], -2, -3, 1, 1); R([235, 235, 140], 1, -3, 1, 1); },
